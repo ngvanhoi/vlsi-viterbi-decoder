@@ -1,0 +1,37 @@
+# Simulation build & waveform outputs
+sim/obj_dir*/
+sim/simv
+sim/*.vcd
+sim/*.log
+
+# Cadence / EDA tool temporary files
+cov_work/
+xcelium.d/
+INCA_libs/
+fv/
+xrun.log
+xrun.history
+xrun.key
+genus.log*
+genus.cmd*
+innovus.log*
+innovus.cmd*
+imc.log
+imc.key
+*.trn
+*.dsn
+
+# Spec & reports (keep only original specs and top-level PDFs in spec/report/)
+spec/*
+!spec/Requirements.pdf
+!spec/requirement - functional_spec - Vplan - Viterbi.pdf
+!spec/requirements.md
+!spec/report/
+spec/report/*
+!spec/report/*.pdf
+
+# Python / Word / OS artifacts
+__pycache__/
+*.pyc
+~$*.docx
+.DS_Store

@@ -1,8 +1,15 @@
 # Simulation build & waveform outputs
 sim/obj_dir*/
+sim/questa_work/
+sim/cov_html/
 sim/simv
 sim/*.vcd
 sim/*.log
+sim/*.ucdb
+sim/questa_cov_detail.txt
+transcript
+vsim.wlf
+modelsim.ini
 
 # Cadence / EDA tool temporary files
 cov_work/

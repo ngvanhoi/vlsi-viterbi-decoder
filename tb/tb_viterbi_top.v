@@ -584,6 +584,34 @@ module tb_viterbi_top;
             corner_fail = corner_fail + 1;
         end
 
+        // Corner 5: Async rstn=0 mid-ST_LOAD (covers FSM transition ST_LOAD -> ST_IDLE) + recovery
+        c_ok = 1'b1;
+        @(negedge clk);
+        rstn = 1'b1; viterbi_enable = 1'b1; input_data = 16'hEF52;
+        @(posedge clk); // enters ST_LOAD
+        #2;
+        if (dut.u_fsm.state !== 2'b01 || dut.u_fsm.init !== 1'b1) begin
+            $display("FAIL: Corner 5 did not enter ST_LOAD before async reset");
+            c_ok = 1'b0;
+        end
+        rstn = 1'b0;
+        #1;
+        if (output_done !== 1'b0 || output_data !== 8'h00 ||
+            dut.u_fsm.state !== 2'b00 || dut.u_fsm.init !== 1'b0) begin
+            $display("FAIL: Corner 5 async reset in ST_LOAD did not return to ST_IDLE");
+            c_ok = 1'b0;
+        end
+        @(posedge clk);
+        @(negedge clk);
+        rstn = 1'b1; viterbi_enable = 1'b0; input_data = 16'h0000;
+        @(posedge clk);
+        run_single_frame(16'hEF52, 8'h9A, f_pass, f_acsu_tie, f_min_tie);
+        if (!f_pass) begin
+            $display("FAIL: Corner 5 recovery frame 16'hEF52 -> 8'h9A failed");
+            c_ok = 1'b0;
+        end
+        if (c_ok) corner_pass = corner_pass + 1; else corner_fail = corner_fail + 1;
+
         // -----------------------------------------------------------------
         // Final Summary
         // -----------------------------------------------------------------

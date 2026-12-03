@@ -30,13 +30,11 @@ module min_selector (
     assign best   = (m01 <= m23) ? id01 : id23;
 
     always @(*) begin
-        output_data = hist_s00;
-        case (best)
-            2'b00: output_data = hist_s00;
-            2'b01: output_data = hist_s01;
-            2'b10: output_data = hist_s10;
-            2'b11: output_data = hist_s11;
-        endcase
+        if (best[1]) begin
+            output_data = best[0] ? hist_s11 : hist_s10;
+        end else begin
+            output_data = best[0] ? hist_s01 : hist_s00;
+        end
     end
 
 endmodule

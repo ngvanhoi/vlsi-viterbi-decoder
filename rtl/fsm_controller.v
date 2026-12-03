@@ -61,23 +61,9 @@ module fsm_controller (
 
     // 3. Moore Output Logic
     always @(*) begin
-        output_done = 1'b0;
-        init        = 1'b0;
-        en          = 1'b0;
-        case (state)
-            ST_IDLE: begin
-                output_done = 1'b0;
-            end
-            ST_LOAD: begin
-                init = 1'b1;
-            end
-            ST_DECODE: begin
-                en = 1'b1;
-            end
-            ST_DONE: begin
-                output_done = 1'b1;
-            end
-        endcase
+        init        = (state == ST_LOAD);
+        en          = (state == ST_DECODE);
+        output_done = (state == ST_DONE);
     end
 
     // Datapath Registers: step_cnt[2:0] and in_shift_reg[15:0]

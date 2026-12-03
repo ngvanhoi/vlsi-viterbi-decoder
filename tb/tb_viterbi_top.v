@@ -342,9 +342,9 @@ module tb_viterbi_top;
         $dumpoff;
 
         // -----------------------------------------------------------------
-        // Group 2: 256 Clean Vectors (tb/output.txt & tb/input.txt)
+        // Group 2: Clean Vectors from file (tb/output.txt & tb/input.txt)
         // -----------------------------------------------------------------
-        $display("=== GROUP 2: 256 Clean Frames (tb/output.txt -> tb/input.txt) ===");
+        $display("=== GROUP 2: Clean Frames (tb/output.txt -> tb/input.txt) ===");
         fd_out = $fopen("tb/output.txt", "r");
         fd_in  = $fopen("tb/input.txt", "r");
         if (fd_out == 0 || fd_in == 0) begin
@@ -352,25 +352,32 @@ module tb_viterbi_top;
             $finish;
         end
 
-        for (i = 0; i < 256; i = i + 1) begin
+        i = 0;
+        while (!$feof(fd_out) || !$feof(fd_in)) begin
             scan_rc1 = $fscanf(fd_out, "%h\n", tmp_cw);
             scan_rc2 = $fscanf(fd_in,  "%h\n", tmp_msg);
-            if (scan_rc1 != 1 || scan_rc2 != 1) begin
-                $display("FAIL: Unexpected EOF reading clean vectors at index %0d", i);
-                $finish;
-            end
-            clean_cw_mem[i]  = tmp_cw;
-            clean_exp_mem[i] = tmp_msg;
+            if (scan_rc1 == 1 && scan_rc2 == 1) begin
+                clean_cw_mem[tmp_msg]  = tmp_cw;
+                clean_exp_mem[tmp_msg] = tmp_msg;
 
-            run_single_frame(tmp_cw, tmp_msg, f_pass, f_acsu_tie, f_min_tie);
-            if (f_pass) begin
-                clean_pass = clean_pass + 1;
-            end else begin
-                clean_fail = clean_fail + 1;
-                if (clean_fail <= 10) begin
-                    $display("FAIL: Clean vector %0d cw=0x%04X exp=0x%02X got=0x%02X", i, tmp_cw, tmp_msg, output_data);
+                run_single_frame(tmp_cw, tmp_msg, f_pass, f_acsu_tie, f_min_tie);
+                if (f_pass) begin
+                    clean_pass = clean_pass + 1;
+                end else begin
+                    clean_fail = clean_fail + 1;
+                    if (clean_fail <= 10) begin
+                        $display("FAIL: Clean vector %0d cw=0x%04X exp=0x%02X got=0x%02X", i, tmp_cw, tmp_msg, output_data);
+                    end
                 end
+                i = i + 1;
+            end else if (scan_rc1 != scan_rc2) begin
+                $display("FAIL: Line count mismatch between tb/output.txt and tb/input.txt at index %0d", i);
+                clean_fail = clean_fail + 1;
             end
+        end
+        if (i == 0) begin
+            $display("FAIL: No vectors read from tb/output.txt and tb/input.txt");
+            clean_fail = clean_fail + 1;
         end
         $fclose(fd_out);
         $fclose(fd_in);

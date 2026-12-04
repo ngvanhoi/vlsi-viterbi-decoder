@@ -15,12 +15,13 @@ module acsu (
 );
 
     wire [4:0] sum_a0;
-    wire [4:0] sum_b0;
     wire [4:0] sum_a1;
-    wire [4:0] sum_b1;
     wire [4:0] sum_a2;
-    wire [4:0] sum_b2;
     wire [4:0] sum_a3;
+
+    wire [4:0] sum_b0;
+    wire [4:0] sum_b1;
+    wire [4:0] sum_b2;
     wire [4:0] sum_b3;
 
     wire [4:0] pm_next_s00;

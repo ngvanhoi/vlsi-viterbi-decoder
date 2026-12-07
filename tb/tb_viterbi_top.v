@@ -90,9 +90,9 @@ module tb_viterbi_top;
         begin
             case (st)
                 2'b00: state_to_str = "ST_IDLE  ";
-                2'b01: state_to_str = "ST_LOAD  ";
                 2'b10: state_to_str = "ST_DECODE";
-                2'b11: state_to_str = "ST_DONE  ";
+                2'b11: state_to_str = "ST_WAIT  ";
+                2'b01: state_to_str = "ST_DONE  ";
             endcase
         end
     endfunction
@@ -152,17 +152,17 @@ module tb_viterbi_top;
             end
             @(posedge clk);
 
-            // C2: ST_LOAD (keep input_data stable)
+            // C2: Step 1 (input_data can already change; C1 latched 13:0)
             @(negedge clk);
             viterbi_enable = 1'b0;
-            input_data     = cw;
+            input_data     = 16'h0000;
             #4;
             if (output_done !== 1'b0) begin
                 pass_flag = 1'b0;
             end
             @(posedge clk);
 
-            // C3..C10: 8 cycles of ST_DECODE
+            // C3..C10: Steps 2..7 + ST_DECODE(cnt=7) + ST_WAIT
             for (k = 0; k < 8; k = k + 1) begin
                 @(negedge clk);
                 viterbi_enable = 1'b0;
@@ -171,10 +171,11 @@ module tb_viterbi_top;
                 if (output_done !== 1'b0) begin
                     pass_flag = 1'b0;
                 end
-                if ((dut.u_acsu.sum_a0 == dut.u_acsu.sum_b0 && (k > 0 || dut.u_acsu.sum_a0 < 3'd4)) ||
-                    (dut.u_acsu.sum_a1 == dut.u_acsu.sum_b1 && (k > 0 || dut.u_acsu.sum_a1 < 3'd4)) ||
-                    (dut.u_acsu.sum_a2 == dut.u_acsu.sum_b2 && (k > 0 || dut.u_acsu.sum_a2 < 3'd4)) ||
-                    (dut.u_acsu.sum_a3 == dut.u_acsu.sum_b3 && (k > 0 || dut.u_acsu.sum_a3 < 3'd4))) begin
+                if (dut.u_fsm.en &&
+                    ((dut.u_acsu.sum_a0 == dut.u_acsu.sum_b0) ||
+                     (dut.u_acsu.sum_a1 == dut.u_acsu.sum_b1) ||
+                     (dut.u_acsu.sum_a2 == dut.u_acsu.sum_b2) ||
+                     (dut.u_acsu.sum_a3 == dut.u_acsu.sum_b3))) begin
                     acsu_tie_flag = 1'b1;
                 end
                 @(posedge clk);
@@ -496,13 +497,13 @@ module tb_viterbi_top;
         end
         if (c_ok) corner_pass = corner_pass + 1; else corner_fail = corner_fail + 1;
 
-        // Corner 2: viterbi_enable=1 while busy + input_data changing after C2
+        // Corner 2: viterbi_enable=1 while busy + input_data changing immediately at C2
         c_ok = 1'b1;
         @(negedge clk);
         rstn = 1'b1; viterbi_enable = 1'b1; input_data = 16'hEF52;
-        @(posedge clk); // C1 end
+        @(posedge clk); // C1 end (Step 0 decoded & 13:0 latched)
         @(negedge clk);
-        viterbi_enable = 1'b1; input_data = 16'hEF52; // C2 (ST_LOAD): enable=1 ignored, input_data still EF52
+        viterbi_enable = 1'b1; input_data = 16'h1234; // C2: enable=1 ignored, input_data changed immediately
         @(posedge clk); // C2 end
         for (c_idx = 3; c_idx <= 10; c_idx = c_idx + 1) begin
             @(negedge clk);
@@ -532,21 +533,14 @@ module tb_viterbi_top;
             end else begin
                 tmp_cw  = 16'h0000; tmp_msg = 8'h00;
             end
-            // Cycle 1: ST_IDLE -> ST_LOAD
+            // Cycle 1: ST_IDLE -> ST_DECODE
             @(negedge clk);
             viterbi_enable = 1'b1;
             input_data     = tmp_cw;
             #4;
             if (output_done !== 1'b0 || dut.u_fsm.state !== 2'b00) c_ok = 1'b0;
             @(posedge clk);
-            // Cycle 2: ST_LOAD -> ST_DECODE
-            @(negedge clk);
-            viterbi_enable = 1'b1;
-            input_data     = tmp_cw;
-            #4;
-            if (output_done !== 1'b0 || dut.u_fsm.state !== 2'b01) c_ok = 1'b0;
-            @(posedge clk);
-            // Cycles 3..10: ST_DECODE
+            // Cycles 2..9: ST_DECODE
             for (cyc = 0; cyc < 8; cyc = cyc + 1) begin
                 @(negedge clk);
                 viterbi_enable = 1'b1;
@@ -555,12 +549,19 @@ module tb_viterbi_top;
                 if (output_done !== 1'b0 || dut.u_fsm.state !== 2'b10) c_ok = 1'b0;
                 @(posedge clk);
             end
+            // Cycle 10: ST_WAIT -> ST_DONE
+            @(negedge clk);
+            viterbi_enable = 1'b1;
+            input_data     = 16'h5A5A;
+            #4;
+            if (output_done !== 1'b0 || dut.u_fsm.state !== 2'b11) c_ok = 1'b0;
+            @(posedge clk);
             // Cycle 11: ST_DONE -> ST_IDLE (enable=1 at ST_DONE must be ignored)
             @(negedge clk);
             viterbi_enable = 1'b1;
             input_data     = 16'hFFFF;
             #4;
-            if (output_done !== 1'b1 || output_data !== tmp_msg || dut.u_fsm.state !== 2'b11) begin
+            if (output_done !== 1'b1 || output_data !== tmp_msg || dut.u_fsm.state !== 2'b01) begin
                 $display("FAIL: Corner 3 frame %0d expected done=1 out=0x%02X, got done=%0b out=0x%02X",
                          c_idx, tmp_msg, output_done, output_data);
                 c_ok = 1'b0;
@@ -591,21 +592,26 @@ module tb_viterbi_top;
             corner_fail = corner_fail + 1;
         end
 
-        // Corner 5: Async rstn=0 mid-ST_LOAD (covers FSM transition ST_LOAD -> ST_IDLE) + recovery
+        // Corner 5: Async rstn=0 in ST_WAIT (C10, covers FSM transition ST_WAIT -> ST_IDLE) + recovery
         c_ok = 1'b1;
         @(negedge clk);
         rstn = 1'b1; viterbi_enable = 1'b1; input_data = 16'hEF52;
-        @(posedge clk); // enters ST_LOAD
+        @(posedge clk); // enters ST_DECODE (Step 0)
+        for (c_idx = 0; c_idx < 8; c_idx = c_idx + 1) begin
+            @(negedge clk);
+            viterbi_enable = 1'b0; input_data = 16'h0000;
+            @(posedge clk);
+        end
         #2;
-        if (dut.u_fsm.state !== 2'b01 || dut.u_fsm.init !== 1'b1) begin
-            $display("FAIL: Corner 5 did not enter ST_LOAD before async reset");
+        if (dut.u_fsm.state !== 2'b11 || dut.u_fsm.out_en !== 1'b0) begin
+            $display("FAIL: Corner 5 did not enter ST_WAIT before async reset");
             c_ok = 1'b0;
         end
         rstn = 1'b0;
         #1;
         if (output_done !== 1'b0 || output_data !== 8'h00 ||
-            dut.u_fsm.state !== 2'b00 || dut.u_fsm.init !== 1'b0) begin
-            $display("FAIL: Corner 5 async reset in ST_LOAD did not return to ST_IDLE");
+            dut.u_fsm.state !== 2'b00 || dut.u_fsm.en !== 1'b0) begin
+            $display("FAIL: Corner 5 async reset in ST_WAIT did not return to ST_IDLE");
             c_ok = 1'b0;
         end
         @(posedge clk);

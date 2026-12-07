@@ -9,6 +9,7 @@ module viterbi_top (
 
     wire       init;
     wire       en;
+    wire       out_en;
     wire [1:0] rx_pair;
     wire [1:0] bm_00;
     wire [1:0] bm_01;
@@ -26,8 +27,8 @@ module viterbi_top (
     wire       min_en;
     wire [7:0] raw_output_data;
 
-    // Operand isolation: freeze output_data at 8'h00 during async reset, ST_LOAD & ST_DECODE
-    assign min_en      = rstn & ~(en | init);
+    // Operand isolation: freeze output_data at 8'h00 during async reset, ST_DECODE & ST_WAIT
+    assign min_en      = rstn & out_en;
     assign output_data = raw_output_data & {8{min_en}};
 
     fsm_controller u_fsm (
@@ -38,6 +39,7 @@ module viterbi_top (
         .output_done    (output_done),
         .init           (init),
         .en             (en),
+        .out_en         (out_en),
         .rx_pair        (rx_pair)
     );
 

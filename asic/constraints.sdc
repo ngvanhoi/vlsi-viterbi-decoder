@@ -1,5 +1,5 @@
-# Clock: 266 MHz (3.76 ns period)
-create_clock -name clk -period 3.76 [get_ports clk]
+# Clock: 250.0 MHz (4.00 ns period)
+create_clock -name clk -period 4.00 [get_ports clk]
 set_clock_uncertainty -setup 0.15 [get_clocks clk]
 set_clock_uncertainty -hold  0.05 [get_clocks clk]
 set_clock_transition 0.10 [get_clocks clk]

@@ -11,8 +11,8 @@ set init_gnd_net "VSS"
 init_design
 setDesignMode -process 130
 
-# Floorplan: 85% utilization, compact 2.0 um ring margin
-floorPlan -site CoreSite -r 1.0 0.85 2.0 2.0 2.0 2.0
+# Floorplan: 85% utilization, compact 1.6 um ring margin
+floorPlan -site CoreSite -r 1.0 0.85 1.6 1.6 1.6 1.6
 
 # Physical IO pin placement on met3 (LEFT: 19 inputs, RIGHT: 9 outputs)
 editPin -pin {clk rstn viterbi_enable input_data[0] input_data[1] input_data[2] input_data[3] input_data[4] input_data[5] input_data[6] input_data[7] input_data[8] input_data[9] input_data[10] input_data[11] input_data[12] input_data[13] input_data[14] input_data[15]} \
@@ -29,12 +29,12 @@ globalNetConnect VDD -type tiehi -inst *
 globalNetConnect VSS -type tielo -inst *
 
 # Compact power rings (met4 vertical, met3 horizontal)
-# offset 0.55 gives >= 0.55 um clearance from top/bottom VDD follow-pin via2 pads
+# offset 0.45 + width 0.40 + spacing 0.30 + width 0.40 = 1.55 <= 1.60 um margin
 addRing -nets {VDD VSS} -type core_rings -follow core \
   -layer {top met3 bottom met3 left met4 right met4} \
-  -width {top 0.5 bottom 0.5 left 0.5 right 0.5} \
-  -spacing {top 0.35 bottom 0.35 left 0.35 right 0.35} \
-  -offset {top 0.55 bottom 0.55 left 0.55 right 0.55}
+  -width {top 0.40 bottom 0.40 left 0.40 right 0.40} \
+  -spacing {top 0.30 bottom 0.30 left 0.30 right 0.30} \
+  -offset {top 0.45 bottom 0.45 left 0.45 right 0.45}
 
 # Vertical met4 power stripes extending cleanly to top/bottom rings
 setAddStripeMode -extend_to_closest_target ring
@@ -53,7 +53,7 @@ setPlaceMode -fp false
 place_opt_design
 
 # Clock Tree Synthesis (CTS)
-set_ccopt_property buffer_cells {CLKBUFX2 CLKBUFX4 CLKBUFX8}
+set_ccopt_property buffer_cells {CLKBUFX2 CLKBUFX4}
 set_ccopt_property inverter_cells {CLKINVX1 CLKINVX2 CLKINVX4 CLKINVX8}
 set_ccopt_property target_max_trans 0.30
 set_ccopt_property target_skew 0.15

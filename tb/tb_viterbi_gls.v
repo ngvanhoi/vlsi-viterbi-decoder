@@ -22,10 +22,17 @@ module tb_viterbi_gls;
     end
 `endif
 
-    // 200 MHz clock (5.0 ns period) for realistic gate-level timing & power
+`ifndef CLK_HALF_NS
+    `define CLK_HALF_NS 2.5
+`endif
+`ifndef SAMPLE_WAIT_NS
+    `define SAMPLE_WAIT_NS (`CLK_HALF_NS - 0.5)
+`endif
+
+    // Configurable clock (default 200 MHz: 5.0 ns period) for gate-level timing & power
     initial begin
         clk = 1'b0;
-        forever #2.5 clk = ~clk;
+        forever #(`CLK_HALF_NS) clk = ~clk;
     end
 
     integer sim_cycles;
@@ -57,14 +64,14 @@ module tb_viterbi_gls;
             rstn           = 1'b1;
             viterbi_enable = 1'b1;
             input_data     = cw;
-            #2.0;
+            #(`SAMPLE_WAIT_NS);
             if (output_done !== 1'b0) ok = 1'b0;
             @(posedge clk);
 
             @(negedge clk);
             viterbi_enable = 1'b0;
             input_data     = cw;
-            #2.0;
+            #(`SAMPLE_WAIT_NS);
             if (output_done !== 1'b0) ok = 1'b0;
             @(posedge clk);
 
@@ -72,7 +79,7 @@ module tb_viterbi_gls;
                 @(negedge clk);
                 viterbi_enable = 1'b0;
                 input_data     = 16'h0000;
-                #2.0;
+                #(`SAMPLE_WAIT_NS);
                 if (output_done !== 1'b0) ok = 1'b0;
                 @(posedge clk);
             end
@@ -80,7 +87,7 @@ module tb_viterbi_gls;
             @(negedge clk);
             viterbi_enable = 1'b0;
             input_data     = 16'h0000;
-            #2.0;
+            #(`SAMPLE_WAIT_NS);
             if (output_done !== 1'b1 || output_data !== exp_out) ok = 1'b0;
             @(posedge clk);
         end
@@ -166,7 +173,7 @@ module tb_viterbi_gls;
             repeat (8) begin
                 @(negedge clk); viterbi_enable = 1'b1; input_data = 16'h5A5A; @(posedge clk);
             end
-            @(negedge clk); viterbi_enable = 1'b1; input_data = 16'hFFFF; #2.0;
+            @(negedge clk); viterbi_enable = 1'b1; input_data = 16'hFFFF; #(`SAMPLE_WAIT_NS);
             if (output_done !== 1'b1 || output_data !== tmp_msg) c_ok = 1'b0;
             @(posedge clk);
         end

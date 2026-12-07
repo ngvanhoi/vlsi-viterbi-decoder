@@ -1,6 +1,6 @@
 # ####################################################################
 
-#  Created by Genus(TM) Synthesis Solution 21.19-s055_1 on Mon Dec 07 16:18:25 +07 2026
+#  Created by Genus(TM) Synthesis Solution 21.19-s055_1 on Mon Dec 07 16:23:06 +07 2026
 
 # ####################################################################
 
@@ -12,7 +12,7 @@ set_units -time 1000ps
 # Set the current design
 current_design viterbi_top
 
-create_clock -name "clk" -period 4.0 -waveform {0.0 2.0} [get_ports clk]
+create_clock -name "clk" -period 3.76 -waveform {0.0 1.88} [get_ports clk]
 set_clock_transition 0.1 [get_clocks clk]
 set_load -pin_load 0.02 [get_ports {output_data[7]}]
 set_load -pin_load 0.02 [get_ports {output_data[6]}]

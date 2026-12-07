@@ -133,7 +133,7 @@ module tb_viterbi_top;
         output        min_tie_flag;
         integer       k;
         reg           done_seen;
-        reg     [4:0] min_pm;
+        reg     [2:0] min_pm;
         integer       min_cnt;
         begin
             pass_flag     = 1'b1;
@@ -171,10 +171,10 @@ module tb_viterbi_top;
                 if (output_done !== 1'b0) begin
                     pass_flag = 1'b0;
                 end
-                if ((dut.u_acsu.sum_a0 == dut.u_acsu.sum_b0 && dut.u_acsu.sum_a0 < 5'd16) ||
-                    (dut.u_acsu.sum_a1 == dut.u_acsu.sum_b1 && dut.u_acsu.sum_a1 < 5'd16) ||
-                    (dut.u_acsu.sum_a2 == dut.u_acsu.sum_b2 && dut.u_acsu.sum_a2 < 5'd16) ||
-                    (dut.u_acsu.sum_a3 == dut.u_acsu.sum_b3 && dut.u_acsu.sum_a3 < 5'd16)) begin
+                if ((dut.u_acsu.sum_a0 == dut.u_acsu.sum_b0 && (k > 0 || dut.u_acsu.sum_a0 < 3'd4)) ||
+                    (dut.u_acsu.sum_a1 == dut.u_acsu.sum_b1 && (k > 0 || dut.u_acsu.sum_a1 < 3'd4)) ||
+                    (dut.u_acsu.sum_a2 == dut.u_acsu.sum_b2 && (k > 0 || dut.u_acsu.sum_a2 < 3'd4)) ||
+                    (dut.u_acsu.sum_a3 == dut.u_acsu.sum_b3 && (k > 0 || dut.u_acsu.sum_a3 < 3'd4))) begin
                     acsu_tie_flag = 1'b1;
                 end
                 @(posedge clk);
@@ -477,10 +477,10 @@ module tb_viterbi_top;
         rstn = 1'b0;
         #1;
         if (output_done !== 1'b0 || output_data !== 8'h00 || dut.u_fsm.state !== 2'b00 ||
-            dut.u_acsu.pm_s00 !== 5'd0 || dut.u_acsu.pm_s01 !== 5'd0 ||
-            dut.u_acsu.pm_s10 !== 5'd0 || dut.u_acsu.pm_s11 !== 5'd0 ||
-            dut.u_smu.hist_s00 !== 8'h00 || dut.u_smu.hist_s01 !== 8'h00 ||
-            dut.u_smu.hist_s10 !== 8'h00 || dut.u_smu.hist_s11 !== 8'h00) begin
+            dut.u_acsu.pm_s00 !== 3'd0 || dut.u_acsu.pm_s01 !== 3'd0 ||
+            dut.u_acsu.pm_s10 !== 3'd0 || dut.u_acsu.pm_s11 !== 3'd0 ||
+            dut.u_smu.h00 !== 6'd0 || dut.u_smu.h01 !== 6'd0 ||
+            dut.u_smu.h10 !== 6'd0 || dut.u_smu.h11 !== 6'd0) begin
             $display("FAIL: Corner 1 async reset mid-ST_DECODE did not clear state immediately");
             c_ok = 1'b0;
         end

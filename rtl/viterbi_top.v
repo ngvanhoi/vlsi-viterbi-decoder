@@ -15,14 +15,20 @@ module viterbi_top (
     wire [1:0] bm_10;
     wire [1:0] bm_11;
     wire [3:0] surv_dec;
-    wire [4:0] pm_s00;
-    wire [4:0] pm_s01;
-    wire [4:0] pm_s10;
-    wire [4:0] pm_s11;
+    wire [2:0] pm_s00;
+    wire [2:0] pm_s01;
+    wire [2:0] pm_s10;
+    wire [2:0] pm_s11;
     wire [7:0] hist_s00;
     wire [7:0] hist_s01;
     wire [7:0] hist_s10;
     wire [7:0] hist_s11;
+    wire       min_en;
+    wire [7:0] raw_output_data;
+
+    // Operand isolation: freeze output_data at 8'h00 during async reset, ST_LOAD & ST_DECODE
+    assign min_en      = rstn & ~(en | init);
+    assign output_data = raw_output_data & {8{min_en}};
 
     fsm_controller u_fsm (
         .clk            (clk),
@@ -80,7 +86,7 @@ module viterbi_top (
         .hist_s01    (hist_s01),
         .hist_s10    (hist_s10),
         .hist_s11    (hist_s11),
-        .output_data (output_data)
+        .output_data (raw_output_data)
     );
 
 endmodule

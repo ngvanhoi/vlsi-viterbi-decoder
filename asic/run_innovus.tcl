@@ -17,10 +17,10 @@ floorPlan -site CoreSite -r 1.0 0.85 2.0 2.0 2.0 2.0
 # Physical IO pin placement on met3 (LEFT: 19 inputs, RIGHT: 9 outputs)
 editPin -pin {clk rstn viterbi_enable input_data[0] input_data[1] input_data[2] input_data[3] input_data[4] input_data[5] input_data[6] input_data[7] input_data[8] input_data[9] input_data[10] input_data[11] input_data[12] input_data[13] input_data[14] input_data[15]} \
   -side LEFT -layer met3 -pinWidth 0.30 -pinDepth 0.90 \
-  -spreadType CENTER -unit MICRON -spacing 4.0 -snap TRACK -fixOverlap 1 -fixedPin 1
+  -spreadType CENTER -unit MICRON -spacing 3.2 -snap TRACK -fixOverlap 1 -fixedPin 1
 editPin -pin {output_done output_data[0] output_data[1] output_data[2] output_data[3] output_data[4] output_data[5] output_data[6] output_data[7]} \
   -side RIGHT -layer met3 -pinWidth 0.30 -pinDepth 0.90 \
-  -spreadType CENTER -unit MICRON -spacing 8.0 -snap TRACK -fixOverlap 1 -fixedPin 1
+  -spreadType CENTER -unit MICRON -spacing 6.0 -snap TRACK -fixOverlap 1 -fixedPin 1
 
 # Global net connections
 globalNetConnect VDD -type pgpin -pin VDD -inst * -override

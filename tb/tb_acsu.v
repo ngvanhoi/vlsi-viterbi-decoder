@@ -9,10 +9,10 @@ module tb_acsu;
     reg  [1:0] bm_10;
     reg  [1:0] bm_11;
     wire [3:0] surv_dec;
-    wire [4:0] pm_s00;
-    wire [4:0] pm_s01;
-    wire [4:0] pm_s10;
-    wire [4:0] pm_s11;
+    wire [2:0] pm_s00;
+    wire [2:0] pm_s01;
+    wire [2:0] pm_s10;
+    wire [2:0] pm_s11;
 
     acsu dut (
         .clk      (clk),
@@ -56,10 +56,10 @@ module tb_acsu;
 
     task check_pm;
         input [8*24-1:0] label;
-        input [4:0]      e0;
-        input [4:0]      e1;
-        input [4:0]      e2;
-        input [4:0]      e3;
+        input [2:0]      e0;
+        input [2:0]      e1;
+        input [2:0]      e2;
+        input [2:0]      e3;
         begin
             if (pm_s00 === e0 && pm_s01 === e1 && pm_s10 === e2 && pm_s11 === e3) begin
                 pass_cnt = pass_cnt + 1;
@@ -98,10 +98,10 @@ module tb_acsu;
         input [1:0]      i10;
         input [1:0]      i11;
         input [3:0]      exp_surv;
-        input [4:0]      e0;
-        input [4:0]      e1;
-        input [4:0]      e2;
-        input [4:0]      e3;
+        input [2:0]      e0;
+        input [2:0]      e1;
+        input [2:0]      e2;
+        input [2:0]      e3;
         begin
             @(negedge clk);
             init  = 1'b0;
@@ -142,17 +142,17 @@ module tb_acsu;
         bm_10 = 2'd0;
         bm_11 = 2'd0;
         #1;
-        check_pm("T1_async_reset", 5'd0, 5'd0, 5'd0, 5'd0);
+        check_pm("T1_async_reset", 3'd0, 3'd0, 3'd0, 3'd0);
         @(posedge clk);
 
-        // T2: init=1 loads [0, 16, 16, 16]
+        // T2: init=1 loads [0, 4, 4, 4]
         @(negedge clk);
         rstn = 1'b1;
         init = 1'b1;
         en   = 1'b0;
         @(posedge clk);
         #1;
-        check_pm("T2_init", 5'd0, 5'd16, 5'd16, 5'd16);
+        check_pm("T2_init", 3'd0, 3'd4, 3'd4, 3'd4);
 
         // T4 (early): hold when init=0, en=0 even as bm changes
         @(negedge clk);
@@ -161,32 +161,32 @@ module tb_acsu;
         bm_00 = 2'd2; bm_01 = 2'd1; bm_10 = 2'd1; bm_11 = 2'd0;
         @(posedge clk);
         #1;
-        check_pm("T4_hold_after_init", 5'd0, 5'd16, 5'd16, 5'd16);
+        check_pm("T4_hold_after_init", 3'd0, 3'd4, 3'd4, 3'd4);
 
-        // T5: Full 8-step 16'hEF52 sequence (max sum 19 <= 31 at step 1)
-        step_en("T5_EF52_s0", 2'd2, 2'd1, 2'd1, 2'd0, 4'b0000, 5'd2, 5'd17, 5'd0, 5'd17);
-        // Check max intermediate sum = 19 at step 1 before posedge
+        // T5: Full 8-step 16'hEF52 sequence (max sum 7 <= 7 at step 1)
+        step_en("T5_EF52_s0", 2'd2, 2'd1, 2'd1, 2'd0, 4'b0000, 3'd2, 3'd5, 3'd0, 3'd5);
+        // Check max intermediate sum = 7 at step 1 before posedge
         @(negedge clk);
         init = 1'b0; en = 1'b1;
         bm_00 = 2'd1; bm_01 = 2'd2; bm_10 = 2'd0; bm_11 = 2'd1;
         #4;
         record_cmp_coverage();
-        if (dut.sum_b1 === 5'd19 && surv_dec === 4'b0000) begin
+        if (dut.sum_b1 === 3'd7 && surv_dec === 4'b0000) begin
             pass_cnt = pass_cnt + 1;
         end else begin
             fail_cnt = fail_cnt + 1;
-            $display("FAIL [T5_EF52_s1_max19] sum_b1=%0d surv=%04b", dut.sum_b1, surv_dec);
+            $display("FAIL [T5_EF52_s1_max7] sum_b1=%0d surv=%04b", dut.sum_b1, surv_dec);
         end
         @(posedge clk);
         #1;
-        check_pm("T5_EF52_s1", 5'd3, 5'd0, 5'd3, 5'd2);
+        check_pm("T5_EF52_s1", 3'd3, 3'd0, 3'd3, 3'd2);
 
-        step_en("T5_EF52_s2", 2'd2, 2'd1, 2'd1, 2'd0, 4'b1111, 5'd0, 5'd3, 5'd2, 5'd3);
-        step_en("T5_EF52_s3", 2'd2, 2'd1, 2'd1, 2'd0, 4'b0000, 5'd2, 5'd3, 5'd0, 5'd3);
-        step_en("T5_EF52_s4", 2'd1, 2'd0, 2'd2, 2'd1, 4'b0000, 5'd3, 5'd2, 5'd3, 5'd0);
-        step_en("T5_EF52_s5", 2'd1, 2'd0, 2'd2, 2'd1, 4'b1111, 5'd3, 5'd0, 5'd3, 5'd2);
-        step_en("T5_EF52_s6", 2'd0, 2'd1, 2'd1, 2'd2, 4'b1111, 5'd2, 5'd3, 5'd0, 5'd3);
-        step_en("T5_EF52_s7", 2'd1, 2'd2, 2'd0, 2'd1, 4'b0000, 5'd3, 5'd0, 5'd3, 5'd2);
+        step_en("T5_EF52_s2", 2'd2, 2'd1, 2'd1, 2'd0, 4'b1111, 3'd0, 3'd3, 3'd2, 3'd3);
+        step_en("T5_EF52_s3", 2'd2, 2'd1, 2'd1, 2'd0, 4'b0000, 3'd2, 3'd3, 3'd0, 3'd3);
+        step_en("T5_EF52_s4", 2'd1, 2'd0, 2'd2, 2'd1, 4'b0000, 3'd3, 3'd2, 3'd3, 3'd0);
+        step_en("T5_EF52_s5", 2'd1, 2'd0, 2'd2, 2'd1, 4'b1111, 3'd3, 3'd0, 3'd3, 3'd2);
+        step_en("T5_EF52_s6", 2'd0, 2'd1, 2'd1, 2'd2, 4'b1111, 3'd2, 3'd3, 3'd0, 3'd3);
+        step_en("T5_EF52_s7", 2'd1, 2'd2, 2'd0, 2'd1, 4'b0000, 3'd3, 3'd0, 3'd3, 3'd2);
 
         // T4: Hold after decode with changing BM
         @(negedge clk);
@@ -194,7 +194,7 @@ module tb_acsu;
         bm_00 = 2'd2; bm_01 = 2'd2; bm_10 = 2'd2; bm_11 = 2'd2;
         @(posedge clk);
         #1;
-        check_pm("T4_hold_after_dec", 5'd3, 5'd0, 5'd3, 5'd2);
+        check_pm("T4_hold_after_dec", 3'd3, 3'd0, 3'd3, 3'd2);
 
         // T3: Priority init > en when both init=1 and en=1
         @(negedge clk);
@@ -202,23 +202,23 @@ module tb_acsu;
         bm_00 = 2'd2; bm_01 = 2'd1; bm_10 = 2'd1; bm_11 = 2'd0;
         @(posedge clk);
         #1;
-        check_pm("T3_init_over_en", 5'd0, 5'd16, 5'd16, 5'd16);
+        check_pm("T3_init_over_en", 3'd0, 3'd4, 3'd4, 3'd4);
 
         // T6: Directed <, ==, > across all 4 ACS nodes
-        // From [0,16,16,16] + rx=00 -> [0,17,2,17] (lt:0,2; eq:1,3)
-        step_en("T6_stepA", 2'd0, 2'd1, 2'd1, 2'd2, 4'b0000, 5'd0, 5'd17, 5'd2, 5'd17);
-        // From [0,17,2,17] + rx=01 -> [1,4,1,2] (lt:0,1,2,3)
-        step_en("T6_stepB", 2'd1, 2'd0, 2'd2, 2'd1, 4'b0000, 5'd1, 5'd4, 5'd1, 5'd2);
+        // From [0,4,4,4] + rx=00 -> [0,5,2,5] (lt:0,2; eq:1,3)
+        step_en("T6_stepA", 2'd0, 2'd1, 2'd1, 2'd2, 4'b0000, 3'd0, 3'd5, 3'd2, 3'd5);
+        // From [0,5,2,5] + rx=01 -> [1,4,1,2] (lt:0,1,2,3)
+        step_en("T6_stepB", 2'd1, 2'd0, 2'd2, 2'd1, 4'b0000, 3'd1, 3'd4, 3'd1, 3'd2);
         // From [1,4,1,2] + rx=10 -> [2,1,2,2] (gt:3)
-        step_en("T6_stepC", 2'd1, 2'd2, 2'd0, 2'd1, 4'b1000, 5'd2, 5'd1, 5'd2, 5'd2);
+        step_en("T6_stepC", 2'd1, 2'd2, 2'd0, 2'd1, 4'b1000, 3'd2, 3'd1, 3'd2, 3'd2);
         // From [2,1,2,2] + rx=11 -> [1,3,2,3] (gt:0; eq:1,3)
-        step_en("T6_stepD", 2'd2, 2'd1, 2'd1, 2'd0, 4'b0001, 5'd1, 5'd3, 5'd2, 5'd3);
+        step_en("T6_stepD", 2'd2, 2'd1, 2'd1, 2'd0, 4'b0001, 3'd1, 3'd3, 3'd2, 3'd3);
         // From [1,3,2,3] + rx=11 -> [3,3,1,3] (eq:0)
-        step_en("T6_stepE", 2'd2, 2'd1, 2'd1, 2'd0, 4'b0000, 5'd3, 5'd3, 5'd1, 5'd3);
+        step_en("T6_stepE", 2'd2, 2'd1, 2'd1, 2'd0, 4'b0000, 3'd3, 3'd3, 3'd1, 3'd3);
         // From [3,3,1,3] + rx=01 -> [4,3,4,1] (eq:0,1,2; lt:3)
-        step_en("T6_stepF", 2'd1, 2'd0, 2'd2, 2'd1, 4'b0000, 5'd4, 5'd3, 5'd4, 5'd1);
+        step_en("T6_stepF", 2'd1, 2'd0, 2'd2, 2'd1, 4'b0000, 3'd4, 3'd3, 3'd4, 3'd1);
         // From [4,3,4,1] + rx=01 -> [4,1,4,3] (gt:0,1,2,3)
-        step_en("T6_stepG", 2'd1, 2'd0, 2'd2, 2'd1, 4'b1111, 5'd4, 5'd1, 5'd4, 5'd3);
+        step_en("T6_stepG", 2'd1, 2'd0, 2'd2, 2'd1, 4'b1111, 3'd4, 3'd1, 3'd4, 3'd3);
 
         if (seen_lt === 4'b1111 && seen_eq === 4'b1111 && seen_gt === 4'b1111) begin
             pass_cnt = pass_cnt + 1;
@@ -234,7 +234,7 @@ module tb_acsu;
         #2;
         rstn = 1'b0;
         #1;
-        check_pm("T7_async_mid_en", 5'd0, 5'd0, 5'd0, 5'd0);
+        check_pm("T7_async_mid_en", 3'd0, 3'd0, 3'd0, 3'd0);
 
         $display("SUMMARY acsu: PASS=%0d TOTAL FAIL: %0d", pass_cnt, fail_cnt);
         if (fail_cnt == 0) begin

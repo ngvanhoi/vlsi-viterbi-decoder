@@ -1,9 +1,9 @@
 module tb_min_selector;
 
-    reg  [4:0] pm_s00;
-    reg  [4:0] pm_s01;
-    reg  [4:0] pm_s10;
-    reg  [4:0] pm_s11;
+    reg  [2:0] pm_s00;
+    reg  [2:0] pm_s01;
+    reg  [2:0] pm_s10;
+    reg  [2:0] pm_s11;
     reg  [7:0] hist_s00;
     reg  [7:0] hist_s01;
     reg  [7:0] hist_s10;
@@ -26,12 +26,12 @@ module tb_min_selector;
     integer fail_cnt;
 
     function [7:0] ref_min_sel;
-        input [4:0] p0;
-        input [4:0] p1;
-        input [4:0] p2;
-        input [4:0] p3;
-        reg   [4:0] m01;
-        reg   [4:0] m23;
+        input [2:0] p0;
+        input [2:0] p1;
+        input [2:0] p2;
+        input [2:0] p3;
+        reg   [2:0] m01;
+        reg   [2:0] m23;
         reg   [7:0] h01;
         reg   [7:0] h23;
         begin
@@ -51,10 +51,10 @@ module tb_min_selector;
 
     task check_sel;
         input [8*20-1:0] label;
-        input [4:0]      p0;
-        input [4:0]      p1;
-        input [4:0]      p2;
-        input [4:0]      p3;
+        input [2:0]      p0;
+        input [2:0]      p1;
+        input [2:0]      p2;
+        input [2:0]      p3;
         input [7:0]      exp_data;
         begin
             pm_s00 = p0;
@@ -72,7 +72,7 @@ module tb_min_selector;
         end
     endtask
 
-    reg [4:0] vals [0:3];
+    reg [2:0] vals [0:3];
     integer i0, i1, i2, i3;
 
     initial begin
@@ -87,28 +87,28 @@ module tb_min_selector;
         $display("=== UNIT TB: min_selector ===");
 
         // T1: Unique minimum for each state
-        check_sel("T1_win_S00", 5'd1, 5'd5, 5'd7, 5'd9, 8'hA0);
-        check_sel("T1_win_S01", 5'd5, 5'd1, 5'd7, 5'd9, 8'hB1);
-        check_sel("T1_win_S10", 5'd5, 5'd7, 5'd1, 5'd9, 8'hC2);
-        check_sel("T1_win_S11", 5'd5, 5'd7, 5'd9, 5'd1, 8'hD3);
+        check_sel("T1_win_S00", 3'd1, 3'd3, 3'd5, 3'd7, 8'hA0);
+        check_sel("T1_win_S01", 3'd3, 3'd1, 3'd5, 3'd7, 8'hB1);
+        check_sel("T1_win_S10", 3'd3, 3'd5, 3'd1, 3'd7, 8'hC2);
+        check_sel("T1_win_S11", 3'd3, 3'd5, 3'd7, 3'd1, 8'hD3);
 
         // T2: All tie-breaking combinations (S00 > S01 > S10 > S11)
-        check_sel("T2_4tie_0",   5'd0,  5'd0,  5'd0,  5'd0,  8'hA0);
-        check_sel("T2_4tie_31",  5'd31, 5'd31, 5'd31, 5'd31, 8'hA0);
-        check_sel("T2_tie_01",   5'd4,  5'd4,  5'd8,  5'd9,  8'hA0);
-        check_sel("T2_tie_02",   5'd4,  5'd8,  5'd4,  5'd9,  8'hA0);
-        check_sel("T2_tie_03",   5'd4,  5'd8,  5'd9,  5'd4,  8'hA0);
-        check_sel("T2_tie_12",   5'd8,  5'd4,  5'd4,  5'd9,  8'hB1);
-        check_sel("T2_tie_13",   5'd8,  5'd4,  5'd9,  5'd4,  8'hB1);
-        check_sel("T2_tie_23",   5'd8,  5'd9,  5'd4,  5'd4,  8'hC2);
-        check_sel("T2_3tie_012", 5'd3,  5'd3,  5'd3,  5'd9,  8'hA0);
-        check_sel("T2_3tie_123", 5'd9,  5'd3,  5'd3,  5'd3,  8'hB1);
+        check_sel("T2_4tie_0",   3'd0, 3'd0, 3'd0, 3'd0, 8'hA0);
+        check_sel("T2_4tie_7",   3'd7, 3'd7, 3'd7, 3'd7, 8'hA0);
+        check_sel("T2_tie_01",   3'd2, 3'd2, 3'd4, 3'd5, 8'hA0);
+        check_sel("T2_tie_02",   3'd2, 3'd4, 3'd2, 3'd5, 8'hA0);
+        check_sel("T2_tie_03",   3'd2, 3'd4, 3'd5, 3'd2, 8'hA0);
+        check_sel("T2_tie_12",   3'd4, 3'd2, 3'd2, 3'd5, 8'hB1);
+        check_sel("T2_tie_13",   3'd4, 3'd2, 3'd5, 3'd2, 8'hB1);
+        check_sel("T2_tie_23",   3'd4, 3'd5, 3'd2, 3'd2, 8'hC2);
+        check_sel("T2_3tie_012", 3'd3, 3'd3, 3'd3, 3'd6, 8'hA0);
+        check_sel("T2_3tie_123", 3'd6, 3'd3, 3'd3, 3'd3, 8'hB1);
 
-        // T3: 4^4 = 256 grid sweep over {0, 1, 16, 31}
-        vals[0] = 5'd0;
-        vals[1] = 5'd1;
-        vals[2] = 5'd16;
-        vals[3] = 5'd31;
+        // T3: 4^4 = 256 grid sweep over {0, 1, 4, 7}
+        vals[0] = 3'd0;
+        vals[1] = 3'd1;
+        vals[2] = 3'd4;
+        vals[3] = 3'd7;
         for (i0 = 0; i0 < 4; i0 = i0 + 1) begin
             for (i1 = 0; i1 < 4; i1 = i1 + 1) begin
                 for (i2 = 0; i2 < 4; i2 = i2 + 1) begin

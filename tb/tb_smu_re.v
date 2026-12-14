@@ -95,7 +95,7 @@ module tb_smu_re;
         en       = 1'b0;
         surv_dec = 4'b0000;
         #1;
-        check_hist("T1_async_reset", 8'h00, 8'h00, 8'h00, 8'h00);
+        check_hist("T1_async_reset", 8'h00, 8'h02, 8'h01, 8'h03);
         @(posedge clk);
 
         // T2: Init + exact 8-step 16'hEF52 sequence
@@ -103,9 +103,9 @@ module tb_smu_re;
         rstn = 1'b1; init = 1'b1; en = 1'b0;
         @(posedge clk);
         #1;
-        check_hist("T2_init", 8'h00, 8'h00, 8'h00, 8'h00);
+        check_hist("T2_init", 8'h00, 8'h02, 8'h01, 8'h03);
 
-        step_ef52("T2_EF52_s0", 4'b0000, 8'h00, 8'h00, 8'h01, 8'h01);
+        step_ef52("T2_EF52_s0", 4'b0000, 8'h00, 8'h02, 8'h01, 8'h03);
         step_ef52("T2_EF52_s1", 4'b0000, 8'h00, 8'h02, 8'h01, 8'h03);
         step_ef52("T2_EF52_s2", 4'b1111, 8'h04, 8'h06, 8'h05, 8'h07);
         step_ef52("T2_EF52_s3", 4'b0000, 8'h08, 8'h0A, 8'h09, 8'h0B);
@@ -140,21 +140,21 @@ module tb_smu_re;
             ref0 = nxt0; ref1 = nxt1; ref2 = nxt2; ref3 = nxt3;
         end
 
-        // T5: Priority init > en (clears non-zero histories to 0)
+        // T5: Priority init > en (clears non-zero histories to state-implicit LSBs)
         @(negedge clk);
         init = 1'b1; en = 1'b1; surv_dec = 4'b1010;
         @(posedge clk);
         #1;
-        check_hist("T5_init_over_en", 8'h00, 8'h00, 8'h00, 8'h00);
+        check_hist("T5_init_over_en", 8'h00, 8'h02, 8'h01, 8'h03);
 
         // T6: Async reset mid-cycle while en=1
-        step_ef52("T6_pre_reset", 4'b1111, 8'h00, 8'h00, 8'h01, 8'h01);
+        step_ef52("T6_pre_reset", 4'b1111, 8'h04, 8'h06, 8'h05, 8'h07);
         @(negedge clk);
         init = 1'b0; en = 1'b1; surv_dec = 4'b0101;
         #2;
         rstn = 1'b0;
         #1;
-        check_hist("T6_async_mid_en", 8'h00, 8'h00, 8'h00, 8'h00);
+        check_hist("T6_async_mid_en", 8'h00, 8'h02, 8'h01, 8'h03);
 
         $display("SUMMARY smu_re: PASS=%0d TOTAL FAIL: %0d", pass_cnt, fail_cnt);
         if (fail_cnt == 0) begin

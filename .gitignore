@@ -36,6 +36,7 @@ spec/*
 
 report/*
 !report/*.pdf
+!report/*.docx
 !report/README.md
 !report/REPORT_AUDIT_GUIDE.md
 !report/OUTLINE_BAO_CAO_BTL_VLSI.md

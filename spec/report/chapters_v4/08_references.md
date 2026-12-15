@@ -1,0 +1,21 @@
+# REFERENCES
+
+[1] A. J. Viterbi, "Error bounds for convolutional codes and an asymptotically optimum decoding algorithm," *IEEE Transactions on Information Theory*, vol. 13, no. 2, pp. 260-269, Apr. 1967.
+
+[2] G. D. Forney, Jr., "The Viterbi algorithm," *Proceedings of the IEEE*, vol. 61, no. 3, pp. 268-278, Mar. 1973.
+
+[3] S. Lin and D. J. Costello, Jr., *Error Control Coding: Fundamentals and Applications*, 2nd ed. Upper Saddle River, NJ, USA: Pearson Prentice Hall, 2004.
+
+[4] G. Feygin and P. G. Gulak, "Architectural tradeoffs for survivor sequence memory management in Viterbi decoders," *IEEE Transactions on Communications*, vol. 41, no. 3, pp. 425-429, Mar. 1993.
+
+[5] IEEE Standard for Verilog Hardware Description Language, *IEEE Std 1364-2001*, Sep. 2001.
+
+[6] lowRISC, *OpenTitan Hardware IP Documentation & Comportability Framework*, [Online]. Available: https://opentitan.org/book/
+
+[7] Arm Limited, *AMBA APB Protocol Specification*, [Online]. Available: https://developer.arm.com/architectures/system-architectures/amba
+
+[8] Cadence Design Systems, *Genus Synthesis Solution & Innovus Implementation System User Guides (v21.19)* and *Xcelium Logic Simulator User Guide (v24.09)*, San Jose, CA, USA.
+
+[9] Siemens EDA, *QuestaSim User's and Reference Manual (v2021.2_1)*, Wilsonville, OR, USA.
+
+[10] SkyWater Technology & Google, *SkyWater Open Source 130nm PDK (`sky130_scl_9T`) Standard Cell Library Documentation*, [Online]. Available: https://github.com/google/skywater-pdk

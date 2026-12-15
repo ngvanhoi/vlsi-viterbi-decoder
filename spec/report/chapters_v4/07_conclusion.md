@@ -1,0 +1,21 @@
+# 7. CONCLUSION & FUTURE WORK
+
+## 7.1. Conclusion
+
+Đồ án đã hoàn thành trọn vẹn chu trình thiết kế vi mạch số cho bộ giải mã Viterbi (`K = 3, R = 1/2`) từ đặc tả kiến trúc, mô tả phần cứng chuẩn `Verilog-2001 synthesizable`, kiểm chứng chức năng đến tổng hợp logic, đặt và đi dây vật lý, kiểm tra `DRC`/`Connectivity` và mô phỏng hậu layout kèm `SDF` trên công nghệ `SkyWater 130nm` (`sky130_scl_9T`). Toàn bộ kết quả thu được trên phiên bản Sign-off đã đáp ứng đồng thời các yêu cầu chức năng, kiểm chứng và chỉ tiêu vật lý `PPA` của đề bài.
+
+Về chức năng và kiểm chứng `RTL`, khối `viterbi_top` giữ đúng 6 cổng giao diện cố định với các mốc thời gian chuẩn `9` chu kỳ (`output_done`), `10` chu kỳ (`Frame Latency`) và khoảng cách khung tối thiểu `11` chu kỳ. Công cụ `Verilator 5.032` và `Yosys 0.52` xác nhận `0` lỗi cú pháp, `0` cảnh báo và `0` latch ở cả hai phiên bản. Toàn bộ 5 unit-testbench đạt `371/371 PASS`, testbench mức hệ thống đạt `PASS 100%` (`0 FAIL` trên các nhóm mẫu sạch, `34.816` mẫu lỗi 1–2 bit và các ca biên), đặc biệt bản Tối ưu đạt `65.536/65.536 PASS` khi chạy vét cạn toàn bộ không gian đầu vào 16 bit. Trên `Siemens QuestaSim 2021.2_1`, độ phủ mã nguồn trên `DUT` đạt `100,00%` ở cả kiến trúc Baseline (`179/179` bin) và bản Tối ưu (`138/138` bin trên toàn bộ các hạng mục phát sinh bin).
+
+Về hiện thực hóa vật lý và tối ưu `PPA`, việc thu gọn độ rộng `Path Metric` xuống `3` bit không dấu không tràn (`INIT = 4`), rút gọn bộ nhớ `smu_re` xuống `24` Flip-Flop, tái cấu trúc `min_selector` 1 tầng song song kết hợp `Output Gating` đã giảm tổng thanh ghi từ `73` bit xuống `57` Flip-Flop. Nhờ đó, diện tích chip sau `Place & Route` giảm `-18,22%` từ `8322,23 µm²` xuống còn `6805,90 µm²` (đạt ngưỡng $\le 7000\ \mu\text{m}^2$), công suất đo theo `VCD` ở góc danh định `TT` (`1,80V/25°C`) giảm `-17,78%` từ `1,6167 mW` xuống `1,3293 mW` (đạt ngưỡng $\le 1{,}50\text{ mW}$), biên thời gian tại `200,0 MHz` đạt `Setup Slack = +0,950 ns` và `Hold Slack = +0,078 ns`. Khâu ký duyệt vật lý ghi nhận `0` vi phạm `DRC`, `0` lỗi `Connectivity` trên `Cadence Innovus 21.19` và `35.075/35.075 PASS` khi mô phỏng hậu layout kèm trễ `SDF` (`MAXIMUM`) trên `Cadence Xcelium 24.09`.
+
+## 7.2. Limitations & Future Work
+
+Bên cạnh các chỉ tiêu đã đạt ở phiên bản Sign-off `200,0 MHz`, thiết kế hiện tại còn ba giới hạn kỹ thuật chính:
+1. **Thông lượng nối tiếp 8 bước:** Mỗi khung 16 bit cần tối thiểu `11` chu kỳ xung nhịp (`Initiation Interval = 11`, tương ứng `8/11` bit/chu kỳ hay `145,5 Mbps` ở `200 MHz`) nhằm ưu tiên diện tích nhỏ và công suất thấp thay cho giải mã song song tốc độ cao.
+2. **Phạm vi khối lõi (`Core-only IP Block`):** Khối đã hoàn thiện ở mức standard cell (`met1..met5`) kèm kiểm tra `DRC`/`Connectivity` trên `Cadence Innovus`, nhưng chưa tích hợp vòng chân đệm giao tiếp `I/O Pad Ring` cho đóng gói chip và chưa chạy kiểm tra `LVS` mức transistor độc lập trên tệp `GDSII`.
+3. **Giới hạn khôi phục lỗi cuối khung khi không có tail-bit:** Với khung 16 bit không chứa bit đệm kết thúc đưa bộ mã hóa về $S_{00}$, lỗi rơi vào cặp bit cuối tạo trạng thái hòa điểm khiến tỷ lệ khôi phục lại đúng bản tin gốc ở mẫu lỗi 1 bit đạt `93,75%` dù bộ giải mã vẫn khớp `100,00%` với kết quả hợp lý cực đại.
+
+Trên nền tảng khối IP đã ký duyệt ở mức lõi, ba hướng phát triển tiếp theo gồm:
+1. **Tích hợp `Clock Gating` trên thư viện hỗ trợ cell `ICG`:** Do cell `ICGX1` trong bộ `sky130_scl_9T` của phòng lab đang đặt trạng thái `dont_use`, mạng xung nhịp chưa thể chèn cổng ngắt clock tự động. Khi chuyển sang thư viện hỗ trợ cell `ICG` chuẩn, ngắt xung nhịp cho thanh ghi `acsu`/`smu_re` ngoài pha giải mã giúp giảm sâu phần công suất `Sequential` (`50,98%`) và `Clock` (`13,03%`), mở rộng dải làm việc `225–250 MHz` dưới ngưỡng `1,50 mW`.
+2. **Nâng cấp giải mã quyết định mềm (`Soft-Decision`) và giao diện chuẩn SoC:** Mở rộng đầu vào lượng tử hóa 3–4 bit để tăng thêm khoảng `2–3 dB` độ lợi mã hóa trên kênh nhiễu Gaussian, kết hợp bọc giao diện `AXI4-Stream` / `APB` phục vụ tích hợp vào hệ thống trên chip (`SoC`).
+3. **Hoàn thiện đóng gói cấp chip trước Tape-out:** Bổ sung vòng `I/O Pad Ring`, chạy kiểm tra `LVS` mức transistor (*Netgen/Calibre*) và phân tích `IR-Drop` tĩnh/động hoàn chỉnh trên bản vẽ `GDSII`.

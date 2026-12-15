@@ -112,29 +112,41 @@ Ba thay đổi được mô tả qua các phương trình sau:
 
 $$\text{sum}_a = \text{pm}_a + \{1'\text{b}0, \text{bm}_a\}, \quad \text{sum}_b = \text{pm}_b + \{1'\text{b}0, \text{bm}_b\}, \quad \text{surv\_dec} = (\text{sum}_a > \text{sum}_b) \tag{5.1}$$
 
-Do $K = 3$ trên khung cố định 8 bước, sau bước $t_2$ các đường đi từ $S_{00}$ phủ đủ 4 trạng thái với $\text{PM} \le 4$; tổng ứng viên lớn nhất đạt $7 \le 2^3 - 1$, không tràn `3` bit.
+Do $K = 3$ trên khung cố định 8 bước, sau bước $t_2$ các đường đi từ $S_{00}$ phủ đủ 4 trạng thái với $\text{PM} \le 4$; tổng ứng viên lớn nhất đạt $7 \le 2^3 - 1$, không tràn `3` bit (Hình 5.2).
+
+![Kiến trúc nút ACS 3-bit bản Tối ưu](../diagrams/fig_5_opt_acsu_node.png)
+
+**Hình 5.2.** Kiến trúc nút ACS 3-bit không dấu (INIT = 0 / 4) của khối acsu bản Tối ưu
 
 2. **Rút gọn `smu_re` theo 2 bit trạng thái cố định (`32 -> 24` FF):** Từ phương trình (2.3), sau 2 bước giải mã, 2 bit thấp của mỗi `survivor path` trùng với chỉ số trạng thái nên chỉ cần lưu `h00..h11[7:2]` (`4 × 6 = 24` FF):
 
 $$\text{hist\_s00} = \{\text{h00}, 2'\text{b}00\},\ \text{hist\_s01} = \{\text{h01}, 2'\text{b}10\},\ \text{hist\_s10} = \{\text{h10}, 2'\text{b}01\},\ \text{hist\_s11} = \{\text{h11}, 2'\text{b}11\} \tag{5.2}$$
 
-Trong đó $\text{next\_h00} = \{\text{surv\_dec}[0]\ ?\ \text{h01}[6:2] : \text{h00}[6:2],\ \text{surv\_dec}[0]\}$ (tương tự cho $\text{h01..h11}$).
+Trong đó $\text{next\_h00} = \{\text{surv\_dec}[0]\ ?\ \text{h01}[6:2] : \text{h00}[6:2],\ \text{surv\_dec}[0]\}$ (tương tự cho $\text{h01..h11}$, minh họa trong Hình 5.3).
+
+![Kiến trúc khối smu_re 24 Flip-Flop bản Tối ưu](../diagrams/fig_5_opt_smu_re.png)
+
+**Hình 5.3.** Kiến trúc Register Exchange 24 Flip-Flop của khối smu_re bản Tối ưu
 
 3. **Làm phẳng `min_selector` 1 tầng và thêm `Output Gating`:** Thay cây 2 tầng bằng 6 bộ so sánh 3-bit song song $\text{le}_{ij}$ ($i < j$) giải mã sang 4 tín hiệu chọn one-hot:
 
 $$\text{le}_{ij} = (\text{pm}_{s_i} \le \text{pm}_{s_j}), \quad \text{sel}_{00} = \text{le}_{01} \land \text{le}_{02} \land \text{le}_{03} \tag{5.3}$$
 
-Tại `viterbi_top`, cổng đầu ra được khóa về `8'h00` khi giải mã để chặn chuyển mạch giả ra tải `20 fF`:
+Tại `viterbi_top`, cổng đầu ra được khóa về `8'h00` khi giải mã để chặn chuyển mạch giả ra tải `20 fF` (Hình 5.4):
 
 $$\text{min\_en} = \text{rstn} \land \neg(\text{en} \lor \text{init}), \quad \text{output\_data} = \text{raw\_output\_data} \land \{8\{\text{min\_en}\}\} \tag{5.4}$$
 
+![Kiến trúc khối min_selector 1 tầng và Output Gating bản Tối ưu](../diagrams/fig_5_opt_min_selector.png)
+
+**Hình 5.4.** Kiến trúc min_selector so sánh 1 tầng song song và mạch Output Gating bản Tối ưu
+
 ### 5.3.2. Re-Verification of Optimized RTL
 
-Bản Tối ưu được kiểm chứng lại toàn bộ từ tĩnh đến độ phủ mã nguồn trên `QuestaSim` (Hình 5.2):
+Bản Tối ưu được kiểm chứng lại toàn bộ từ tĩnh đến độ phủ mã nguồn trên `QuestaSim` (Hình 5.5):
 
 ![Báo cáo Code Coverage 100% của bản Tối ưu trên QuestaSim](../diagrams/fig_5_3_opt_reverify.png)
 
-**Hình 5.2.** Báo cáo Code Coverage đạt 100% (138/138 bin) của bản Tối ưu trên QuestaSim
+**Hình 5.5.** Báo cáo Code Coverage đạt 100% (138/138 bin) của bản Tối ưu trên QuestaSim
 
 * **Vét cạn không gian vào (`65.536 / 65.536`):** Mô phỏng toàn bộ $2^{16} = 65.536$ khung (`16'h0000..16'hFFFF`) đối chiếu mô hình tham chiếu 5-bit đạt `0` sai khác, `max_cand = 7`, `max_pm = 5`, `0` lần tràn.
 * **Kiểm tra tĩnh & testbench đồng bộ:** `Verilator` `0` error/warning; `Yosys` `0` latch (`434` cell, `57` FF = `21 + 12 + 24`); 5 unit-testbench đạt `371 / 371 PASS`; system testbench đạt `35.091 / 35.091 PASS`.
@@ -142,11 +154,11 @@ Bản Tối ưu được kiểm chứng lại toàn bộ từ tĩnh đến độ
 
 ## 5.4. Optimized Logic Synthesis & Submodule PPA
 
-Chạy lại kịch bản `Cadence Genus 21.19` cho bản Tối ưu thu được kết quả như trong Hình 5.3 và chi tiết trong Bảng 5.3.
+Chạy lại kịch bản `Cadence Genus 21.19` cho bản Tối ưu thu được kết quả như trong Hình 5.6 và chi tiết trong Bảng 5.3.
 
 ![Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19](../diagrams/fig_5_3_genus_term.png)
 
-**Hình 5.3.** Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19 (329 cell, 57 Flip-Flop, Setup Slack +674,7 ps)
+**Hình 5.6.** Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19 (329 cell, 57 Flip-Flop, Setup Slack +674,7 ps)
 
 Chi tiết diện tích và công suất từng nhóm mạch được hệ thống hóa trong Bảng 5.3.
 
@@ -161,11 +173,11 @@ Chi tiết diện tích và công suất từng nhóm mạch được hệ thố
 
 So với Baseline (`Bảng 5.2`), bản Tối ưu giảm `22,2%` số cell (`423 -> 329`), giảm `19,11%` diện tích cell (`6356,89 -> 5141,88 µm²`), tăng `Setup Slack` từ `+5,9 ps` lên `+674,7 ps` và giảm `23,13%` công suất ước lượng (`1,5523 -> 1,1932 mW`).
 
-Để khảo sát tỷ trọng từng khối con, nhóm chạy thêm một lượt tổng hợp giữ phân cấp (`set_db auto_ungroup none`), cho kết quả minh họa trong Hình 5.4 và chi tiết trong Bảng 5.4.
+Để khảo sát tỷ trọng từng khối con, nhóm chạy thêm một lượt tổng hợp giữ phân cấp (`set_db auto_ungroup none`), cho kết quả minh họa trong Hình 5.7 và chi tiết trong Bảng 5.4.
 
 ![Phân bổ Diện tích và Công suất theo 5 Submodule ở bước Tổng hợp Logic](../diagrams/fig_5_5_genus_submodules.png)
 
-**Hình 5.4.** Phân bổ Diện tích và Công suất theo 5 Submodule trên Cadence Genus (lượt giữ phân cấp)
+**Hình 5.7.** Phân bổ Diện tích và Công suất theo 5 Submodule trên Cadence Genus (lượt giữ phân cấp)
 
 **Bảng 5.4.** Thống kê PPA tổng hợp phân rã theo 5 khối Submodule (lượt giữ phân cấp, góc SS, 200 MHz)
 

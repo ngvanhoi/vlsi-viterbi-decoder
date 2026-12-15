@@ -226,17 +226,27 @@ Các `internal signals` tổ hợp của khối `bmu` được liệt kê trong 
 
 ### 3.3.3. Operation & Logic
 
-Với $rx_1 = \text{rx\_pair}[1]$ và $rx_2 = \text{rx\_pair}[0]$, biểu thức dùng chung $s = rx_1 \oplus rx_2$ quyết định bit thấp nhất `[0]` của cả 4 đầu ra `BM`. Bit cao `[1]` chỉ bằng `1` khi cả hai bit của `rx_pair[1:0]` đều sai khác với `expected symbol` tương ứng:
+Với $rx_1 =$ `rx_pair[1]` và $rx_2 =$ `rx_pair[0]`, biểu thức dùng chung $s = rx_1 \oplus rx_2$ quyết định bit thấp nhất `[0]` của cả 4 đầu ra `BM`. Bit cao `[1]` chỉ bằng `1` khi cả hai bit của `rx_pair[1:0]` đều sai khác với `expected symbol` tương ứng:
 
-$$s = rx_1 \oplus rx_2 \tag{3.1}$$
+```math
+s = rx_1 \oplus rx_2 \tag{3.1}
+```
 
-$$\text{bm\_00}[1:0] = \{rx_1 \land rx_2,\, s\} \tag{3.2}$$
+```math
+\text{bm\_00}[1:0] = \{rx_1 \land rx_2,\, s\} \tag{3.2}
+```
 
-$$\text{bm\_01}[1:0] = \{rx_1 \land \overline{rx_2},\, \overline{s}\} \tag{3.3}$$
+```math
+\text{bm\_01}[1:0] = \{rx_1 \land \overline{rx_2},\, \overline{s}\} \tag{3.3}
+```
 
-$$\text{bm\_10}[1:0] = \{\overline{rx_1} \land rx_2,\, \overline{s}\} \tag{3.4}$$
+```math
+\text{bm\_10}[1:0] = \{\overline{rx_1} \land rx_2,\, \overline{s}\} \tag{3.4}
+```
 
-$$\text{bm\_11}[1:0] = \{\overline{rx_1} \land \overline{rx_2},\, s\} \tag{3.5}$$
+```math
+\text{bm\_11}[1:0] = \{\overline{rx_1} \land \overline{rx_2},\, s\} \tag{3.5}
+```
 
 `Truth Table` cho 4 tổ hợp của `rx_pair[1:0]` được trình bày trong Bảng 3.12.
 
@@ -477,7 +487,7 @@ Các `internal signals` tổ hợp của khối `min_selector` được liệt k
 Cây so sánh 2 tầng gồm hai bộ so sánh tầng 1 chạy song song và tầng 2 chọn từ kết quả tầng 1, nhằm giảm số tầng logic nối tiếp và bảo đảm luật `tie-breaking` theo thứ tự $S_{00}, S_{01}, S_{10}, S_{11}$ bằng phép so sánh `<=` theo Bảng 3.24:
 
 * **Tầng 1 (`CMP L1-A` và `CMP L1-B`):** `CMP L1-A` kiểm tra `pm_s00 <= pm_s01` để xuất `(m01, id01)` với `id01 = 2'b00` nếu đúng và `2'b01` nếu sai. Tương tự, `CMP L1-B` kiểm tra `pm_s10 <= pm_s11` để xuất `(m23, id23)` với `id23 = 2'b10` hoặc `2'b11`.
-* **Tầng 2 (`CMP L2`):** So sánh `m01 <= m23` để chọn mã trạng thái cuối cùng `best[1:0] = (m01 <= m23) ? id01 : id23`. Do dùng phép `<=` ở cả hai tầng, khi xảy ra trường hợp bằng `PM` (`tie`), $S_{00}$ luôn được ưu tiên hơn $S_{01}$, $S_{10}$ ưu tiên hơn $S_{11}$, và cặp $\{S_{00}, S_{01}\}$ ưu tiên hơn $\{S_{10}, S_{11}\}$.
+* **Tầng 2 (`CMP L2`):** So sánh `m01 <= m23` để chọn mã trạng thái cuối cùng `best[1:0] = (m01 <= m23) ? id01 : id23`. Do dùng phép `<=` ở cả hai tầng, khi xảy ra trường hợp bằng `PM` (`tie`), $S_{00}$ luôn được ưu tiên hơn $S_{01}$, $S_{10}$ ưu tiên hơn $S_{11}$, và cặp $\lbrace S_{00}, S_{01} \rbrace$ ưu tiên hơn $\lbrace S_{10}, S_{11} \rbrace$.
 
 **Bảng 3.24.** Quy tắc so sánh của bộ CMP trong khối min_selector
 

@@ -63,10 +63,10 @@ Mỗi khối con (`fsm_controller`, `bmu`, `acsu`, `smu_re`, `min_selector`) đ�
 
 | Testbench / Khối kiểm tra | Phạm vi kịch bản kiểm chứng | Số ca kiểm tra | Số PASS | Số FAIL |
 |---|---|---:|---:|---:|
-| `bmu` | `rx_pair[1:0]` $\in \{00..11\}$; kiểm tra `bm_00..11`, `s` | 4 | **4** | **0** |
+| `bmu` | `rx_pair[1:0]` $\in \lbrace 00..11 \rbrace$; kiểm tra `bm_00..11`, `s` | 4 | **4** | **0** |
 | `acsu` | `rstn = 0`, ưu tiên `init > en`, giữ trạng thái, 8 bước `0xEF52`, nhánh `<`, `==`, `>` trên 4 nút (`lt/eq/gt = 4'b1111`) | 37 | **37** | **0** |
-| `smu_re` | `rstn = 0`, ưu tiên `init > en`, giữ trạng thái, 8 bước `0xEF52` (`[98,9A,99,9B]`), `surv_dec` $\in \{4'\text{h}0..4'\text{hF}\}$ | 30 | **30** | **0** |
-| `min_selector` | 4 ca duy nhất, 10 ca hòa 2/3/4 nhánh, lưới $4^4 = 256$ mẫu trên $\{0, 1, 16, 31\}$ kiểm tra $S_{00} > S_{01} > S_{10} > S_{11}$ | 270 | **270** | **0** |
+| `smu_re` | `rstn = 0`, ưu tiên `init > en`, giữ trạng thái, 8 bước `0xEF52` (`[98,9A,99,9B]`), `surv_dec` $\in \lbrace 4'\text{h}0..4'\text{hF} \rbrace$ | 30 | **30** | **0** |
+| `min_selector` | 4 ca duy nhất, 10 ca hòa 2/3/4 nhánh, lưới $4^4 = 256$ mẫu trên $\lbrace 0, 1, 16, 31 \rbrace$ kiểm tra $S_{00} > S_{01} > S_{10} > S_{11}$ | 270 | **270** | **0** |
 | `fsm_controller` | `rstn = 0`, giữ `ST_IDLE`, `C0..C12`, bỏ qua `viterbi_enable` khi bận, `II = 11`, reset giữa `ST_DECODE` | 30 | **30** | **0** |
 | **Tổng mức đơn vị** | **Cả 5 module con** | **371** | **371** | **0** |
 
@@ -88,7 +88,7 @@ Kiểm chứng mức hệ thống trên `viterbi_top` thực hiện đồng th�
 Phân tích nguyên nhân tỷ lệ khôi phục bản tin gốc (`93,75%` với lỗi 1 bit và `74,17%` với lỗi 2 bit):
 
 * **Khớp 100% bộ giải mã ML chuẩn:** Đầu ra của `DUT` khớp **`100,00%` (`34.816 / 34.816`)** với kết quả giải mã Viterbi chuẩn (tối ưu hợp lý cực đại `ML` theo khoảng cách Hamming).
-* **Nguyên nhân tỷ lệ khôi phục `93,75%` ở lỗi 1 bit (không có tail-bit):** Khung 16 bit đầu vào không sử dụng bit đệm kết thúc (*tail-bit*) để ép bộ mã hóa quay về trạng thái $S_{00}$ ở bước cuối $t_8$. Khi bit lỗi duy nhất rơi vào cặp bit cuối cùng (`bit[1:0]`), đường đi sai lệch kết thúc ở trạng thái khác có cùng khoảng cách Hamming bằng `1` với đường đi đúng, tạo ra trạng thái hòa (`tie`) tại nút cuối khiến kết quả tối ưu `ML` không trùng bản tin gốc với xác suất đúng bằng $1 / 16 = 6{,}25\%$.
+* **Nguyên nhân tỷ lệ khôi phục `93,75%` ở lỗi 1 bit (không có tail-bit):** Khung 16 bit đầu vào không sử dụng bit đệm kết thúc (*tail-bit*) để ép bộ mã hóa quay về trạng thái $S_{00}$ ở bước cuối $t_8$. Khi bit lỗi duy nhất rơi vào cặp bit cuối cùng (`bit[1:0]`), đường đi sai lệch kết thúc ở trạng thái khác có cùng khoảng cách Hamming bằng `1` với đường đi đúng, tạo ra trạng thái hòa (`tie`) tại nút cuối khiến kết quả tối ưu `ML` không trùng bản tin gốc với xác suất đúng bằng `1/16 = 6,25%`.
 * **Xác nhận kích hoạt luật phá hòa `<=`:** Các nhóm kiểm thử hòa điểm (`Any-tie`: `26.368/33.536 = 78,63%`, `Min-tie`: `4.608/10.752 = 42,86%`) đều đạt `PASS 100%`, chứng minh mạch thực thi đúng luật ưu tiên trạng thái nhỏ hơn.
 
 Hình 4.2 đặt song song **waveform vẽ đặc tả thiết kế** (`WaveDrom`) và **waveform trích trực tiếp từ tệp mô phỏng RTL thực tế** (`VCD`) cho khung mẫu `16'hEF52 -> 8'h9A`.

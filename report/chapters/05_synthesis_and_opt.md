@@ -108,9 +108,11 @@ Hình 5.1 tóm tắt ba cải tiến vi kiến trúc giúp giảm số thanh ghi
 
 Ba thay đổi được mô tả qua các phương trình sau:
 
-1. **Thu gọn độ rộng Path Metric xuống `3` bit không dấu không tràn (`20 -> 12` FF):** Khởi tạo $\text{pm\_s00} = 3'\text{d}0$, $\text{pm\_s01..s11} = 3'\text{d}4$ và giữ nguyên phép cộng/so sánh nguyên không dấu thông thường (không dùng số học modulo):
+1. **Thu gọn độ rộng Path Metric xuống `3` bit không dấu không tràn (`20 -> 12` FF):** Khởi tạo `pm_s00 = 3'd0`, `pm_s01..s11 = 3'd4` và giữ nguyên phép cộng/so sánh nguyên không dấu thông thường (không dùng số học modulo):
 
-$$\text{sum}_a = \text{pm}_a + \{1'\text{b}0, \text{bm}_a\}, \quad \text{sum}_b = \text{pm}_b + \{1'\text{b}0, \text{bm}_b\}, \quad \text{surv\_dec} = (\text{sum}_a > \text{sum}_b) \tag{5.1}$$
+```math
+\text{sum}_a = \text{pm}_a + \{1'\text{b}0, \text{bm}_a\}, \quad \text{sum}_b = \text{pm}_b + \{1'\text{b}0, \text{bm}_b\}, \quad \text{surv\_dec} = (\text{sum}_a > \text{sum}_b) \tag{5.1}
+```
 
 Do $K = 3$ trên khung cố định 8 bước, sau bước $t_2$ các đường đi từ $S_{00}$ phủ đủ 4 trạng thái với $\text{PM} \le 4$; tổng ứng viên lớn nhất đạt $7 \le 2^3 - 1$, không tràn `3` bit (Hình 5.2).
 
@@ -120,9 +122,11 @@ Do $K = 3$ trên khung cố định 8 bước, sau bước $t_2$ các đường 
 
 2. **Rút gọn `smu_re` theo 2 bit trạng thái cố định (`32 -> 24` FF):** Từ phương trình (2.3), sau 2 bước giải mã, 2 bit thấp của mỗi `survivor path` trùng với chỉ số trạng thái nên chỉ cần lưu `h00..h11[7:2]` (`4 × 6 = 24` FF):
 
-$$\text{hist\_s00} = \{\text{h00}, 2'\text{b}00\},\ \text{hist\_s01} = \{\text{h01}, 2'\text{b}10\},\ \text{hist\_s10} = \{\text{h10}, 2'\text{b}01\},\ \text{hist\_s11} = \{\text{h11}, 2'\text{b}11\} \tag{5.2}$$
+```math
+\text{hist\_s00} = \{\text{h00}, 2'\text{b}00\},\ \text{hist\_s01} = \{\text{h01}, 2'\text{b}10\},\ \text{hist\_s10} = \{\text{h10}, 2'\text{b}01\},\ \text{hist\_s11} = \{\text{h11}, 2'\text{b}11\} \tag{5.2}
+```
 
-Trong đó $\text{next\_h00} = \{\text{surv\_dec}[0]\ ?\ \text{h01}[6:2] : \text{h00}[6:2],\ \text{surv\_dec}[0]\}$ (tương tự cho $\text{h01..h11}$, minh họa trong Hình 5.3).
+Trong đó `next_h00 = {surv_dec[0] ? h01[6:2] : h00[6:2], surv_dec[0]}` (tương tự cho `h01..h11`, minh họa trong Hình 5.3).
 
 ![Kiến trúc khối smu_re 24 Flip-Flop bản Tối ưu](../diagrams/fig_5_opt_smu_re.png)
 
@@ -130,11 +134,15 @@ Trong đó $\text{next\_h00} = \{\text{surv\_dec}[0]\ ?\ \text{h01}[6:2] : \text
 
 3. **Làm phẳng `min_selector` 1 tầng và thêm `Output Gating`:** Thay cây 2 tầng bằng 6 bộ so sánh 3-bit song song $\text{le}_{ij}$ ($i < j$) giải mã sang 4 tín hiệu chọn one-hot:
 
-$$\text{le}_{ij} = (\text{pm}_{s_i} \le \text{pm}_{s_j}), \quad \text{sel}_{00} = \text{le}_{01} \land \text{le}_{02} \land \text{le}_{03} \tag{5.3}$$
+```math
+\text{le}_{ij} = (\text{pm}_{s_i} \le \text{pm}_{s_j}), \quad \text{sel}_{00} = \text{le}_{01} \land \text{le}_{02} \land \text{le}_{03} \tag{5.3}
+```
 
 Tại `viterbi_top`, cổng đầu ra được khóa về `8'h00` khi giải mã để chặn chuyển mạch giả ra tải `20 fF` (Hình 5.4):
 
-$$\text{min\_en} = \text{rstn} \land \neg(\text{en} \lor \text{init}), \quad \text{output\_data} = \text{raw\_output\_data} \land \{8\{\text{min\_en}\}\} \tag{5.4}$$
+```math
+\text{min\_en} = \text{rstn} \land \neg(\text{en} \lor \text{init}), \quad \text{output\_data} = \text{raw\_output\_data} \land \{8\{\text{min\_en}\}\} \tag{5.4}
+```
 
 ![Kiến trúc khối min_selector 1 tầng và Output Gating bản Tối ưu](../diagrams/fig_5_opt_min_selector.png)
 

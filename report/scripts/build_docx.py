@@ -1147,6 +1147,23 @@ def append_markdown_file(
             i += 1
             continue
 
+        # Fenced display math block (GitHub-safe ```math ... ```)
+        if stripped == "```math":
+            math_lines = []
+            i += 1
+            while i < n and not lines[i].strip().startswith("```"):
+                math_lines.append(lines[i])
+                i += 1
+            i += 1
+            math_body = " ".join(x.strip() for x in math_lines).strip()
+            eq_num = None
+            m_tag = re.search(r"\\tag\{([^}]+)\}\s*$", math_body)
+            if m_tag:
+                eq_num = m_tag.group(1).strip()
+                math_body = math_body[: m_tag.start()].strip()
+            _add_display_equation(doc, math_body, eq_num)
+            continue
+
         # Code block
         if stripped.startswith("```"):
             code_lines = []

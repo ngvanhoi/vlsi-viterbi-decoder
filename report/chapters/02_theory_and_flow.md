@@ -4,13 +4,19 @@
 
 ### 2.1.1. Convolutional Encoder (K = 3, R = 1/2)
 
-Bộ mã hóa tích chập có $K = 3$, $R = 1/2$ [3] sử dụng hai thanh ghi dịch 1 bit lưu trạng thái $(S_0, S_1) \in \{0,1\}^2$, tạo nên $2^{K-1} = 4$ trạng thái hợp lệ trên lưới trellis: $S_{00} = 2\text{'b00}$, $S_{01} = 2\text{'b01}$, $S_{10} = 2\text{'b10}$ và $S_{11} = 2\text{'b11}$. Tại bước thứ $k$, với bit đầu vào $u(k) \in \{0,1\}$ và trạng thái hiện tại $(S_0, S_1)$, cặp bit mã hóa đầu ra $(O_1, O_2)$ và trạng thái kế tiếp $(S_0^+, S_1^+)$ được xác định theo hệ phương trình (2.1)–(2.3):
+Bộ mã hóa tích chập có $K = 3$, $R = 1/2$ [3] sử dụng hai thanh ghi dịch 1 bit lưu trạng thái $(S_0, S_1) \in \lbrace 0,1 \rbrace^2$, tạo nên $2^{K-1} = 4$ trạng thái hợp lệ trên lưới trellis: $S_{00} = 2\text{'b00}$, $S_{01} = 2\text{'b01}$, $S_{10} = 2\text{'b10}$ và $S_{11} = 2\text{'b11}$. Tại bước thứ $k$, với bit đầu vào $u(k) \in \lbrace 0,1 \rbrace$ và trạng thái hiện tại $(S_0, S_1)$, cặp bit mã hóa đầu ra $(O_1, O_2)$ và trạng thái kế tiếp $(S_0^+, S_1^+)$ được xác định theo hệ phương trình (2.1)–(2.3):
 
-$$O_1 = u(k) \oplus S_0 \oplus S_1 \tag{2.1}$$
+```math
+O_1 = u(k) \oplus S_0 \oplus S_1 \tag{2.1}
+```
 
-$$O_2 = u(k) \oplus S_1 \tag{2.2}$$
+```math
+O_2 = u(k) \oplus S_1 \tag{2.2}
+```
 
-$$S_0^+ = u(k), \quad S_1^+ = S_0 \tag{2.3}$$
+```math
+S_0^+ = u(k), \quad S_1^+ = S_0 \tag{2.3}
+```
 
 Bảng 2.1 liệt kê đầy đủ 8 chuyển trạng thái hợp lệ trên lưới trellis 4 trạng thái.
 

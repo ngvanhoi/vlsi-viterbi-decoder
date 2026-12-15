@@ -39,6 +39,7 @@ def audit_file(md_path: Path) -> tuple[list[str], list[str], set[str], set[str]]
     is_references = "08_references" in name
 
     in_code = False
+    in_fenced_math = False
     in_disp_math = False
     fig_nums: list[tuple[int, int, str]] = []
     tbl_nums: list[tuple[int, int, str]] = []
@@ -51,7 +52,24 @@ def audit_file(md_path: Path) -> tuple[list[str], list[str], set[str], set[str]]
     for idx, line in enumerate(lines, 1):
         stripped = line.strip()
         if stripped.startswith("```"):
-            in_code = not in_code
+            if in_fenced_math:
+                in_fenced_math = False
+            elif in_code:
+                in_code = False
+            elif stripped == "```math":
+                in_fenced_math = True
+                if is_conclusion:
+                    errors.append(f"{name}:{idx}: display equation not allowed in Conclusion chapter")
+            else:
+                in_code = True
+            continue
+        if in_fenced_math:
+            m_eq = re.search(r"\\tag\{(\d+)\.(\d+)\}", line)
+            if m_eq:
+                eq_nums.append((int(m_eq.group(1)), int(m_eq.group(2)), f"({m_eq.group(1)}.{m_eq.group(2)})"))
+            for tm in re.finditer(r"\\(?:text|textbf|textit|textrm|textsf|texttt|mbox|hbox)\{([^{}]*)\}", line):
+                if re.search(r"(?<!\\)_", tm.group(1)):
+                    errors.append(f"{name}:{idx}: unescaped '_' inside \\text{{...}} in math block")
             continue
         if in_code:
             continue
@@ -94,6 +112,11 @@ def audit_file(md_path: Path) -> tuple[list[str], list[str], set[str], set[str]]
             errors.append(f"{name}:{idx}: double-negative wording ('giảm -N')")
         if LATEX_THOUSAND_COMMA_RE.search(line):
             errors.append(f"{name}:{idx}: mixed comma thousand separator '{{,}}' (use '.' for thousands)")
+        for m_math in re.finditer(r"\$\$[^$\n]+\$\$|\$(?!\$)[^$\n]+\$", no_code):
+            if re.search(r"\\([^A-Za-z\s])", m_math.group(0)):
+                errors.append(
+                    f"{name}:{idx}: punctuation backslash escape inside '$...$'/'$$...$$' breaks GitHub math (use \\lbrace/\\rbrace, backticks, or ```math)"
+                )
         for m_iso in ISO_SPACE_RE.finditer(no_code):
             warnings.append(f"{name}:{idx}: missing space before unit in '{m_iso.group(0)}' (ISO 80000)")
 

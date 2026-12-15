@@ -37,7 +37,7 @@ Tài liệu này quy định quy trình kiểm định báo cáo thiết kế vi
 * **Nguyên tắc:** Câu văn ngắn gọn, ưu tiên phương trình/biểu thức/bảng số liệu khi mô tả logic; tránh câu dài (`> 75` từ), tránh lặp khuôn mẫu liệt kê và bỏ dấu gạch ngang dài (`—`), emoji trang trí (`✅`, `❌`). Chương Kết luận trình bày thuần văn xuôi.
 * **Phép thử khuôn mẫu:** Kiểm tra xem nhiều mục liên tiếp có lặp cùng cấu trúc `* **Nhãn in đậm:** ...`, câu mở/kết sáo rỗng hay danh sách đối xứng gượng ép (ví dụ 3 hạn chế đối 3 hướng phát triển ở phần Kết luận) không.
 * **Ví dụ đối chiếu:**
-  * Đoạn văn mô tả dài 4–5 dòng phép cộng/so sánh $\to$ công thức toán đánh số `\tag{X.Y}` + 1 câu giải thích cận.
+  * Đoạn văn mô tả dài 4–5 dòng phép cộng/so sánh $\to$ công thức toán đánh số `\qquad \text{(X.Y)}` + 1 câu giải thích cận.
   * Hai danh sách đối xứng in đậm ở `7.2. Limitations & Future Work` $\to$ hai đoạn văn xuôi mạch lạc.
 
 ### `G4` — Đúng bản chất kỹ thuật & Biên giới công đoạn

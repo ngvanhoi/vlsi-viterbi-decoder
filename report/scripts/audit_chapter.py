@@ -15,6 +15,7 @@ PLACEHOLDER_RE = re.compile(r"\b(TODO|TBD|FIXME|XXX)\b")
 DOUBLE_MINUS_RE = re.compile(r"\bgiảm\s+`?-\d")
 LATEX_THOUSAND_COMMA_RE = re.compile(r"\b[1-9]\d*\{,\}\d{3}\b")
 ISO_SPACE_RE = re.compile(r"\b\d+(?:,\d+)?(?:°C|V|MHz|mW|ns|ps|µm|µW|µs|Gbps|Mbps)\b")
+EQ_NUM_RE = re.compile(r"\\qquad\s*\\text\{\((\d+)\.(\d+)\)\}")
 VN_DIACRITIC_RE = re.compile(
     r"[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]",
     re.IGNORECASE,
@@ -64,7 +65,9 @@ def audit_file(md_path: Path) -> tuple[list[str], list[str], set[str], set[str]]
                 in_code = True
             continue
         if in_fenced_math:
-            m_eq = re.search(r"\\tag\{(\d+)\.(\d+)\}", line)
+            if re.search(r"\\tag\{", line):
+                errors.append(f"{name}:{idx}: '\\tag{{...}}' collapses vertically on GitHub/Chromium MathML (use '\\qquad \\text{{(X.Y)}}')")
+            m_eq = EQ_NUM_RE.search(line)
             if m_eq:
                 eq_nums.append((int(m_eq.group(1)), int(m_eq.group(2)), f"({m_eq.group(1)}.{m_eq.group(2)})"))
             for tm in re.finditer(r"\\(?:text|textbf|textit|textrm|textsf|texttt|mbox|hbox)\{([^{}]*)\}", line):
@@ -78,7 +81,9 @@ def audit_file(md_path: Path) -> tuple[list[str], list[str], set[str], set[str]]
             in_disp_math = not in_disp_math
             continue
         if in_disp_math:
-            m_eq = re.search(r"\\tag\{(\d+)\.(\d+)\}", line)
+            if re.search(r"\\tag\{", line):
+                errors.append(f"{name}:{idx}: '\\tag{{...}}' collapses vertically on GitHub/Chromium MathML (use '\\qquad \\text{{(X.Y)}}')")
+            m_eq = EQ_NUM_RE.search(line)
             if m_eq:
                 eq_nums.append((int(m_eq.group(1)), int(m_eq.group(2)), f"({m_eq.group(1)}.{m_eq.group(2)})"))
             continue
@@ -117,6 +122,8 @@ def audit_file(md_path: Path) -> tuple[list[str], list[str], set[str], set[str]]
                 errors.append(
                     f"{name}:{idx}: punctuation backslash escape inside '$...$'/'$$...$$' breaks GitHub math (use \\lbrace/\\rbrace, backticks, or ```math)"
                 )
+            if re.search(r"\\tag\{", m_math.group(0)):
+                errors.append(f"{name}:{idx}: '\\tag{{...}}' collapses vertically on GitHub/Chromium MathML (use '\\qquad \\text{{(X.Y)}}')")
         for m_iso in ISO_SPACE_RE.finditer(no_code):
             warnings.append(f"{name}:{idx}: missing space before unit in '{m_iso.group(0)}' (ISO 80000)")
 
@@ -181,7 +188,7 @@ def audit_file(md_path: Path) -> tuple[list[str], list[str], set[str], set[str]]
                 errors.append(f"{name}:{idx}: display equation not allowed in Conclusion chapter")
 
         # 7. Display equation numbering
-        m_eq = re.search(r"\\tag\{(\d+)\.(\d+)\}", line)
+        m_eq = EQ_NUM_RE.search(line)
         if m_eq:
             eq_nums.append((int(m_eq.group(1)), int(m_eq.group(2)), f"({m_eq.group(1)}.{m_eq.group(2)})"))
 

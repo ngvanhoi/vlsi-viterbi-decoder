@@ -229,23 +229,23 @@ Các `internal signals` tổ hợp của khối `bmu` được liệt kê trong 
 Với $rx_1 =$ `rx_pair[1]` và $rx_2 =$ `rx_pair[0]`, biểu thức dùng chung $s = rx_1 \oplus rx_2$ quyết định bit thấp nhất `[0]` của cả 4 đầu ra `BM`. Bit cao `[1]` chỉ bằng `1` khi cả hai bit của `rx_pair[1:0]` đều sai khác với `expected symbol` tương ứng:
 
 ```math
-s = rx_1 \oplus rx_2 \tag{3.1}
+s = rx_1 \oplus rx_2 \qquad \text{(3.1)}
 ```
 
 ```math
-\text{bm\_00}[1:0] = \{rx_1 \land rx_2,\, s\} \tag{3.2}
+\text{bm\_00}[1:0] = \{rx_1 \land rx_2,\, s\} \qquad \text{(3.2)}
 ```
 
 ```math
-\text{bm\_01}[1:0] = \{rx_1 \land \overline{rx_2},\, \overline{s}\} \tag{3.3}
+\text{bm\_01}[1:0] = \{rx_1 \land \overline{rx_2},\, \overline{s}\} \qquad \text{(3.3)}
 ```
 
 ```math
-\text{bm\_10}[1:0] = \{\overline{rx_1} \land rx_2,\, \overline{s}\} \tag{3.4}
+\text{bm\_10}[1:0] = \{\overline{rx_1} \land rx_2,\, \overline{s}\} \qquad \text{(3.4)}
 ```
 
 ```math
-\text{bm\_11}[1:0] = \{\overline{rx_1} \land \overline{rx_2},\, s\} \tag{3.5}
+\text{bm\_11}[1:0] = \{\overline{rx_1} \land \overline{rx_2},\, s\} \qquad \text{(3.5)}
 ```
 
 `Truth Table` cho 4 tổ hợp của `rx_pair[1:0]` được trình bày trong Bảng 3.12.

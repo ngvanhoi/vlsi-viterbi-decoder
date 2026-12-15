@@ -1157,9 +1157,9 @@ def append_markdown_file(
             i += 1
             math_body = " ".join(x.strip() for x in math_lines).strip()
             eq_num = None
-            m_tag = re.search(r"\\tag\{([^}]+)\}\s*$", math_body)
+            m_tag = re.search(r"(?:\\tag\{([^}]+)\}|\\qquad\s*\\text\{\(([^)]+)\)\})\s*$", math_body)
             if m_tag:
-                eq_num = m_tag.group(1).strip()
+                eq_num = (m_tag.group(1) or m_tag.group(2)).strip()
                 math_body = math_body[: m_tag.start()].strip()
             _add_display_equation(doc, math_body, eq_num)
             continue
@@ -1207,9 +1207,9 @@ def append_markdown_file(
                 math_body = " ".join(x.strip() for x in math_lines).strip()
 
             eq_num = None
-            m_tag = re.search(r"\\tag\{([^}]+)\}\s*$", math_body)
+            m_tag = re.search(r"(?:\\tag\{([^}]+)\}|\\qquad\s*\\text\{\(([^)]+)\)\})\s*$", math_body)
             if m_tag:
-                eq_num = m_tag.group(1).strip()
+                eq_num = (m_tag.group(1) or m_tag.group(2)).strip()
                 math_body = math_body[: m_tag.start()].strip()
             _add_display_equation(doc, math_body, eq_num)
             continue

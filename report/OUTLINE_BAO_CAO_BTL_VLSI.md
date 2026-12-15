@@ -13,7 +13,7 @@
 ## CHƯƠNG 1. PROJECT OVERVIEW *(Mục tiêu, Phạm vi, Phân công & Cấu trúc báo cáo)*
 - `1.1. Problem Statement & Design Objectives`:
   - Giới thiệu bài toán bộ giải mã Viterbi `hard-decision` ($K = 3, R = 1/2$, $G_1 = x^2+x+1$, $G_2 = x^2+1$, đầu vào 16 bit `MSB-first`, đầu ra 8 bit, luồng thiết kế khép kín RTL-to-GDSII).
-  - `Hình 1.1`: Sơ đồ khối của `viterbi_top` (6 cổng giao diện cố định).
+  - `Hình 1.1`: Sơ đồ khối của `viterbi_top` (6 cổng tín hiệu cố định).
   - `Bảng 1.1`: Yêu cầu chức năng của thiết kế.
   - `Bảng 1.2`: Yêu cầu phi chức năng (`PPA`: $F_{\text{clk}} \ge 200\text{ MHz}$, $\text{Die Area} \le 7000\ \mu\text{m}^2$, $\text{Power} \le 1{,}5\text{ mW}$) và tiêu chí kiểm chứng.
 - `1.2. Project Scope`:

@@ -1,12 +1,25 @@
 #!/usr/bin/env python3
-"""Redraw non-conforming v4 diagrams and charts using the draw-diagram skill."""
+"""Redraw report diagrams and charts cleanly at 300 DPI."""
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
-SKILL_SCRIPTS = Path("/home/hoinguyen/.gemini/config/skills/draw-diagram/scripts")
+SKILL_SCRIPTS = Path(
+    os.environ.get(
+        "DRAW_DIAGRAM_SCRIPTS",
+        str(Path.home() / ".gemini/config/skills/draw-diagram/scripts"),
+    )
+)
+if not SKILL_SCRIPTS.is_dir():
+    print(
+        f"Note: diagram helper library not found at {SKILL_SCRIPTS}.\n"
+        "Set DRAW_DIAGRAM_SCRIPTS to its directory if you need to redraw charts; "
+        "all 30 final PNGs are already pre-built in report/diagrams/."
+    )
+    raise SystemExit(1)
 sys.path.insert(0, str(SKILL_SCRIPTS))
 
 import matplotlib.pyplot as plt

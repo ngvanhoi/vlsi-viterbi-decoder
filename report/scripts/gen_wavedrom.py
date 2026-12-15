@@ -97,6 +97,12 @@ def _render_svg_to_png(svg_path: Path, png_path: Path, scale: int = 3) -> None:
 
 
 def build_all() -> None:
+    if not SRC_DIR.is_dir():
+        print(
+            f"Note: WaveDrom JSON sources not found at {SRC_DIR} (stored only in local archive).\n"
+            "All timing diagram PNGs are already pre-built in report/diagrams/."
+        )
+        raise SystemExit(1)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for fname, sig_map in OVERRIDES.items():
         data = json.loads((SRC_DIR / fname).read_text(encoding="utf-8"))

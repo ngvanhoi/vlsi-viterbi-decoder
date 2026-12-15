@@ -36,6 +36,8 @@ spec/*
 
 report/*
 !report/*.pdf
+!report/README.md
+!report/REPORT_AUDIT_GUIDE.md
 !report/OUTLINE_BAO_CAO_BTL_VLSI.md
 !report/chapters/
 report/chapters/*
@@ -49,6 +51,9 @@ report/data/*
 !report/scripts/
 report/scripts/*
 !report/scripts/*.py
+!report/templates/
+report/templates/*
+!report/templates/hust_base.docx
 
 # Python / Word / OS artifacts
 __pycache__/

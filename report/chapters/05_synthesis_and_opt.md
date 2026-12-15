@@ -76,7 +76,7 @@ Chức năng từng nhóm lệnh:
 
 * `set_db`, `read_hdl -v2001`: nạp thư viện chậm nhất `sky130_ss_1.62_125_nldm.lib`, tệp vật lý `.tlef`/`.lef` cho ước lượng dây nối (`PLE`) và 6 tệp mã Verilog-2001.
 * `elaborate`, `check_design -unresolved`: dựng cây phân cấp từ `viterbi_top` và kiểm tra cổng hoặc module chưa liên kết.
-* `read_sdc`, `syn_generic`, `syn_map`, `syn_opt`: áp `constraints.sdc` và chạy 3 bước tổng hợp ở mức nỗ lực `high`.
+* `read_sdc`, `syn_generic`, `syn_map`, `syn_opt`: áp `constraints.sdc` và chạy 3 bước tổng hợp ở chế độ tối ưu `high`.
 * `report_*`, `write_hdl`, `write_sdc`: xuất báo cáo QoR, timing, diện tích, công suất và bàn giao netlist cùng SDC sang Innovus.
 
 Kết quả tổng hợp **kiến trúc Baseline** ở mốc `200 MHz` được tổng hợp trong Bảng 5.2.
@@ -87,7 +87,7 @@ Kết quả tổng hợp **kiến trúc Baseline** ở mốc `200 MHz` được 
 |---|---:|---:|---|
 | Tổng số cell (`FF` / Tổ hợp) | `423` (`67` + `356`) | `<= 57` FF sau tối giản | Dư thanh ghi và logic MUX |
 | Diện tích cell (`Cell Area`) | `6356,89 µm²` | Die $\le 7000\ \mu\text{m}^2$ | Đạt `90,8%` trần chip trước khi cộng Core/Ring/CTS |
-| Setup Slack (`view_ss`) | `+5,9 ps` | $> 0\text{ ns}$ | Biên thời gian rất mỏng |
+| Setup Slack (`view_ss`) | `+5,9 ps` | $> 0\text{ ns}$ | Biên thời gian nhỏ (`+5,9 ps`) |
 | Công suất (`SS` Vectorless) | `1,5523 mW` (`43,54%` Reg, `52,39%` Logic) | $\le 1{,}50\text{ mW}$ | Vượt ngưỡng `1,50 mW` ngay ở bước tổng hợp |
 
 Số liệu Bảng 5.2 cho thấy kiến trúc Baseline chưa đạt yêu cầu công suất (`1,5523 mW > 1,50 mW`), sát giới hạn Setup (`+5,9 ps`) và gần chạm trần diện tích trước công đoạn `Place & Route`. *(Kết quả hậu layout của Baseline được đối chiếu riêng trong Bảng 6.6, Mục 6.3.)* Ba nguyên nhân ở mức `RTL`:
@@ -146,18 +146,18 @@ Chạy lại kịch bản `Cadence Genus 21.19` cho bản Tối ưu thu được
 
 ![Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19](../diagrams/fig_5_3_genus_term.png)
 
-**Hình 5.3.** Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19 (`329` cell, `57` Flip-Flop, Setup Slack `+674,7 ps`)
+**Hình 5.3.** Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19 (329 cell, 57 Flip-Flop, Setup Slack +674,7 ps)
 
 Chi tiết diện tích và công suất từng nhóm mạch được hệ thống hóa trong Bảng 5.3.
 
-**Bảng 5.3.** Thống kê PPA tổng hợp khối Top của bản Tối ưu (Genus, góc SS, 200 MHz)
+**Bảng 5.3.** Thống kê PPA tổng hợp module viterbi_top của bản Tối ưu (Genus, góc SS, 200 MHz)
 
 | Nhóm mạch / Chỉ số | Số lượng / Diện tích | Leakage (W) | Internal (mW) | Switching (mW) | Total Power (mW) | Tỷ trọng |
 |---|---:|---:|---:|---:|---:|---:|
 | `Register` (`57 × DFFRX1`) | `2171,02 µm²` | `4,237e-7` | `0,4814` | `0,0971` | `0,5789` | `48,51%` |
 | `Logic` (`272` cell tổ hợp) | `2970,86 µm²` | `2,263e-7` | `0,2215` | `0,3388` | `0,5605` | `46,98%` |
 | `Clock` (mạng xung nhịp ước lượng) | `-` | `0` | `0,0000` | `0,0539` | `0,0539` | `4,51%` |
-| **Tổng khối Top (`viterbi_top`)** | **`329` cell / `5141,88 µm²`** *(Net `7666,37 µm²`)* | **`6,500e-7`** | **`0,7028`** | **`0,4898`** | **`1,1932`** | **`100,00%`** |
+| **Tổng `viterbi_top`** | **`329` cell / `5141,88 µm²`** *(Net `7666,37 µm²`)* | **`6,500e-7`** | **`0,7028`** | **`0,4898`** | **`1,1932`** | **`100,00%`** |
 
 So với Baseline (`Bảng 5.2`), bản Tối ưu giảm `22,2%` số cell (`423 -> 329`), giảm `19,11%` diện tích cell (`6356,89 -> 5141,88 µm²`), tăng `Setup Slack` từ `+5,9 ps` lên `+674,7 ps` và giảm `23,13%` công suất ước lượng (`1,5523 -> 1,1932 mW`).
 

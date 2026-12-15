@@ -1,10 +1,10 @@
 # 3. RTL ARCHITECTURE & DETAILED DESIGN
 
-Chương 3 trình bày trọn vẹn kiến trúc `RTL` của **kiến trúc cơ sở (`Baseline`)**, từ giao diện 6 cổng cố định và sơ đồ khối tổng thể của `viterbi_top` đến thiết kế chi tiết 5 khối con (`fsm_controller`, `bmu`, `acsu`, `smu_re`, `min_selector`) cùng tổng hợp tài nguyên thanh ghi. Phân tích điểm nghẽn `PPA` sau tổng hợp và các bước tối ưu sang phiên bản rút gọn được trình bày tại Chương 5.
+Chương 3 trình bày kiến trúc `RTL` của **kiến trúc cơ sở (`Baseline`)** theo cấu trúc đặc tả phần cứng chuẩn [6], từ 6 cổng tín hiệu cố định và sơ đồ khối tổng thể của `viterbi_top` đến thiết kế chi tiết 5 khối con (`fsm_controller`, `bmu`, `acsu`, `smu_re`, `min_selector`) cùng tổng hợp tài nguyên thanh ghi. Phân tích điểm nghẽn `PPA` sau tổng hợp và các bước tối ưu sang phiên bản rút gọn được trình bày tại Chương 5.
 
 ## 3.1. Top-Level Architecture & Interfaces
 
-Khối `viterbi_top` hoạt động đồng bộ theo cạnh lên xung nhịp (`clk`) với tín hiệu reset bất đồng bộ tích cực mức thấp (`rstn`), gồm 5 khối chức năng bên trong và 6 cổng giao diện cố định bên ngoài.
+Khối `viterbi_top` hoạt động đồng bộ theo cạnh lên xung nhịp (`clk`) với tín hiệu reset bất đồng bộ tích cực mức thấp (`rstn`), gồm 5 khối chức năng bên trong và 6 cổng tín hiệu cố định bên ngoài.
 
 ### 3.1.1. Internal Block Diagram & Interconnects
 

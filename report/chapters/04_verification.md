@@ -1,6 +1,6 @@
 # 4. FUNCTIONAL VERIFICATION
 
-Toàn bộ các phép kiểm chứng từ phân tích tĩnh đến độ phủ mã nguồn trong Chương 4 được thực hiện đồng bộ trực tiếp trên **kiến trúc Baseline** đã thiết kế tại Chương 3.
+Toàn bộ các phép kiểm chứng từ phân tích tĩnh đến độ phủ mã nguồn trong Chương 4 được thực hiện trực tiếp trên **kiến trúc Baseline** đã thiết kế tại Chương 3.
 
 ## 4.1. Verification Approach
 
@@ -14,7 +14,7 @@ Chức năng các thành phần trong Hình 4.1:
 
 * **Test Vectors:** Gồm tập `256` khung mã hóa sạch 16 bit theo thứ tự `MSB-first` trong `output.txt` đối chiếu với `256` bản tin gốc 8 bit trong `input.txt`, mở rộng thêm tập `34.816` khung chèn lỗi 1–2 bit (`error_vectors.txt`) sinh toàn bộ tổ hợp lỗi có thể trên khung 16 bit.
 * **Stimulus Driver:** Cấp xung nhịp, tín hiệu reset bất đồng bộ, xung `viterbi_enable` và khung `input_data[15:0]`, bảo đảm giữ ổn định đầu vào trong `C1..C2` và tạo các kịch bản biên như kích hoạt lại khi đang bận, kích hoạt liên tiếp `II = 11` chu kỳ, thay đổi `input_data` sau `C2` và reset giữa pha giải mã.
-* **Reference Model:** Mô hình tham chiếu giải mã Viterbi chuẩn xác theo thuật toán đã đặc tả ($K = 3$, $R = 1/2$, khởi tạo `[0, 16, 16, 16]`, ưu tiên phá hòa nhánh nhỏ hơn ở cả `acsu` và `min_selector`) để xác định đầu ra kỳ vọng cho mọi mẫu có lỗi trên kênh truyền và ca biên.
+* **Reference Model:** Mô hình tham chiếu giải mã Viterbi chính xác theo thuật toán đã đặc tả ($K = 3$, $R = 1/2$, khởi tạo `[0, 16, 16, 16]`, ưu tiên phá hòa nhánh nhỏ hơn ở cả `acsu` và `min_selector`) để xác định đầu ra kỳ vọng cho mọi mẫu có lỗi trên kênh truyền và ca biên.
 * **Output Monitor:** Theo dõi 2 cổng đầu ra của `DUT`, kiểm tra `output_done` lên mức `1` đúng 1 chu kỳ tại `C11` (sau `9` chu kỳ kể từ cạnh lên lấy mẫu `viterbi_enable = 1`) và lấy mẫu `output_data[7:0]` tại cạnh lên cuối `C11` (`Frame Latency` bằng `10` chu kỳ) để chuyển tới `Scoreboard`.
 * **Scoreboard:** So sánh từng bit `output_data[7:0]` với kết quả kỳ vọng từ `input.txt` hoặc `Reference Model`, báo `FAIL` ngay khi phát hiện sai khác.
 * **Code Coverage Collector:** Thu thập trực tiếp 5 tiêu chí độ phủ `RTL` trên phân cấp thực thể `/tb_viterbi_top/dut` bằng `Siemens QuestaSim 2021.2_1`.
@@ -43,15 +43,15 @@ Danh sách `11` ca kiểm thử mức hệ thống (`TC-01` tới `TC-11`) bao p
 
 ## 4.3. Static Lint & Latch-Free Verification
 
-Trước khi mô phỏng, mã `RTL` của cả 6 module thuộc kiến trúc Baseline được kiểm tra tĩnh bằng `Verilator 5.032` ở chuẩn nghiêm ngặt `IEEE 1364-2001` (`-Wall`) và hạ tầng sớm bằng `Yosys 0.52` để xác nhận không tồn tại phần tử nhớ không mong muốn (`$dlatch*` / `$adlatch*`). Kết quả được tổng hợp trong Bảng 4.2.
+Trước khi mô phỏng, mã `RTL` của cả 6 module thuộc kiến trúc Baseline được kiểm tra tĩnh bằng `Verilator 5.032` theo chuẩn `IEEE 1364-2001` (`-Wall`) và tổng hợp sớm bằng `Yosys 0.52` để xác nhận không tồn tại phần tử nhớ không mong muốn (`$dlatch*` / `$adlatch*`). Kết quả được tổng hợp trong Bảng 4.2.
 
 **Bảng 4.2.** Kết quả kiểm tra tĩnh và tổng hợp sớm không Latch của Baseline
 
 | Cổng kiểm tra | Công cụ | Kết quả đạt được | Thống kê tài nguyên RTL / Gate sớm |
 |---|---|---|---|
-| Cổng 1 — Static Lint (`Verilog-2001 -Wall`) | `Verilator 5.032` | **`0 Error`, `0 Warning`** | 6 module phân cấp hợp lệ (`bmu`, `acsu`, `smu_re`, `min_selector`, `fsm_controller`, `viterbi_top`) |
-| Cổng 2 — Latch Check (`proc; opt; check`) | `Yosys 0.52` | **`0 Latch`** (`$dlatch*` = 0, `$adlatch*` = 0) | Khai báo RTL: `73` bit thanh ghi |
-| Cổng 2 — Early Synthesis (`synth -top viterbi_top`) | `Yosys 0.52` | Tổng hợp sạch | **`519` cell**, gồm **`67` Flip-Flop** (`65` DFFE + `2` DFF) và `452` cổng tổ hợp/MUX |
+| Cổng 1: Static Lint (`Verilog-2001 -Wall`) | `Verilator 5.032` | **`0 Error`, `0 Warning`** | 6 module phân cấp hợp lệ (`bmu`, `acsu`, `smu_re`, `min_selector`, `fsm_controller`, `viterbi_top`) |
+| Cổng 2: Latch Check (`proc; opt; check`) | `Yosys 0.52` | **`0 Latch`** (`$dlatch*` = 0, `$adlatch*` = 0) | Khai báo RTL: `73` bit thanh ghi |
+| Cổng 2: Early Synthesis (`synth -top viterbi_top`) | `Yosys 0.52` | Đạt (`0` lỗi) | **`519` cell**, gồm **`67` Flip-Flop** (`65` DFFE + `2` DFF) và `452` cổng tổ hợp/MUX |
 
 *Giải thích chênh lệch `73` bit RTL so với `67` Flip-Flop tổng hợp sớm:* Ở `smu_re` của kiến trúc Baseline, sau bước dịch đầu tiên một số bit thấp của thanh ghi `survivor path` chứa hằng số suy ra trực tiếp từ trạng thái đích, nên bộ tối ưu logic của `Yosys` tự động rút gọn `6` bit hằng dư thừa từ `73` xuống `67` Flip-Flop.
 
@@ -80,8 +80,8 @@ Kiểm chứng mức hệ thống trên `viterbi_top` thực hiện đồng th�
 |---|---|---:|---:|---|
 | Nhóm 1 (`16'hEF52`) | Đối chiếu từng chu kỳ `C0..C12` (`state`, `step_cnt`, `init`, `en`, `rx_pair`, `surv_dec`, `pm`, `hist`, `output_data`, `output_done`) | **`13 / 13`** | `100,00%` (`8'h9A`) | `PASS` |
 | Nhóm 2 (Sạch `0` lỗi) | Toàn bộ `256` khung mã hóa sạch từ `8'h00..8'hFF` | **`256 / 256`** | `100,00%` | `PASS` |
-| Nhóm 3 (Lỗi `1` bit) | Toàn bộ $256 \times 16 = 4{,}096$ mẫu đảo 1 bit trên 16 vị trí | **`4.096 / 4.096`** | `3.840 / 4.096` (**`93,75%`**) | `PASS` |
-| Nhóm 3 (Lỗi `2` bit) | Toàn bộ $256 \times \binom{16}{2} = 30{,}720$ mẫu đảo 2 bit | **`30.720 / 30.720`** | `22.784 / 30.720` (**`74,17%`**) | `PASS` |
+| Nhóm 3 (Lỗi `1` bit) | Toàn bộ $256 \times 16 = 4.096$ mẫu đảo 1 bit trên 16 vị trí | **`4.096 / 4.096`** | `3.840 / 4.096` (**`93,75%`**) | `PASS` |
+| Nhóm 3 (Lỗi `2` bit) | Toàn bộ $256 \times \binom{16}{2} = 30.720$ mẫu đảo 2 bit | **`30.720 / 30.720`** | `22.784 / 30.720` (**`74,17%`**) | `PASS` |
 | Nhóm 4 (Biên & Tie) | Reset giữa `ST_DECODE`, reset giữa `ST_LOAD`, `viterbi_enable` khi bận, giữ `viterbi_enable = 1` liên tục, 2 khung `II = 11`, phá hòa `16'hFFFF -> 8'h92` | **`6 / 6`** | `-` | `PASS` |
 | **Tổng kết (4 nhóm)** | **Toàn bộ `13 + 256 + 34.816 + 6` lượt kiểm tra** | **`35.091 / 35.091`** (`0 FAIL`) | `-` | **`PASS 100%`** |
 
@@ -105,7 +105,7 @@ Theo Hình 4.2, mọi điểm chuyển trạng thái `ST_IDLE -> ST_LOAD -> ST_D
 
 ## 4.6. Code Coverage Results
 
-Độ phủ mã nguồn được đo trực tiếp bằng `Siemens QuestaSim 2021.2_1` trên toàn bộ thực thể DUT `/tb_viterbi_top/dut`. Kết quả thực tế của kiến trúc Baseline đạt trọn vẹn **`100,00%` (`179 / 179` bin)** trên đủ cả 5 tiêu chí bắt buộc (`Statement`, `Branch`, `FSM`, `Conditions`, `Expressions`), được minh họa trên báo cáo HTML của QuestaSim trong Hình 4.4 và thống kê chi tiết theo từng module trong Bảng 4.5.
+Độ phủ mã nguồn được đo trực tiếp bằng `Siemens QuestaSim 2021.2_1` trên thực thể DUT `/tb_viterbi_top/dut`. Kết quả của kiến trúc Baseline đạt **`100,00%` (`179 / 179` bin)** trên cả 5 tiêu chí bắt buộc (`Statement`, `Branch`, `FSM`, `Conditions`, `Expressions`), được minh họa trên báo cáo HTML của QuestaSim trong Hình 4.4 và thống kê chi tiết theo từng module trong Bảng 4.5.
 
 ![Báo cáo Code Coverage 100% của Baseline trên QuestaSim](../diagrams/fig_4_4_cov_baseline.png)
 

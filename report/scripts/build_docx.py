@@ -14,9 +14,11 @@ from __future__ import annotations
 
 import argparse
 import copy
+import posixpath
 import re
 import sys
 import unicodedata
+import zipfile
 from io import BytesIO
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -730,12 +732,12 @@ def transplant_cover_page(doc: Document, cover_src_path: Path) -> None:
 
     # P3: Report Type
     p3 = _mk_cover_p(jc="center", before_pt=6, after_pt=28)
-    _append_text_runs(p3, ["BÁO CÁO BÀI TẬP VLSI"], 28, bold=True)
+    _append_text_runs(p3, ["BÁO CÁO BÀI TẬP LỚN THIẾT KẾ VLSI"], 28, bold=True)
     cover_ps.append(p3)
 
     # P4: Main Title (24 pt regular, centered 2 lines)
     p4 = _mk_cover_p(jc="center", before_pt=8, after_pt=42, line_val=324)
-    _append_text_runs(p4, ["Đặc tả thiết kế bộ giải mã Viterbi", "(K = 3, R = 1/2)"], 48, bold=False)
+    _append_text_runs(p4, ["Thiết kế Vi mạch Số (RTL-to-GDSII)", "Bộ giải mã Viterbi (K = 3, R = 1/2)"], 48, bold=False)
     cover_ps.append(p4)
 
     # P5..P10: Metadata block (italic labels + bold values aligned at tab stop 3240 dxa)
@@ -760,7 +762,7 @@ def transplant_cover_page(doc: Document, cover_src_path: Path) -> None:
 
     # P11: Bottom Date (bold italic 14 pt)
     p11 = _mk_cover_p(jc="center", before_pt=78, after_pt=0)
-    _append_text_runs(p11, ["Hà Nội, ngày 27 tháng 11 năm 2026"], 28, bold=True, italic=True)
+    _append_text_runs(p11, ["Hà Nội, tháng 12 năm 2026"], 28, bold=True, italic=True)
     cover_ps.append(p11)
 
     # P12: Explicit Page Break after Cover
@@ -1033,13 +1035,13 @@ def patch_front_matter(
         if child.tag.endswith("}p") and "CÁC QUI ĐỊNH CHUNG" in _el_text(child).strip():
             cut_idx = idx
             break
-    if cut_idx is None:
+    if cut_idx is not None:
+        for child in children[cut_idx:]:
+            if child.tag.endswith("}sectPr"):
+                continue
+            body.remove(child)
+    elif cover_src_path is not None or front_src_path is not None:
         raise RuntimeError("Could not locate 'CÁC QUI ĐỊNH CHUNG' anchor in template.")
-
-    for child in children[cut_idx:]:
-        if child.tag.endswith("}sectPr"):
-            continue
-        body.remove(child)
 
     _add_update_fields_setting(doc)
 
@@ -1497,6 +1499,48 @@ def _configure_readable_styles(doc: Document) -> None:
             _insert_in_schema_order(ppr, sp, PPR_ORDER)
 
 
+def _verify_docx_ooxml(out_path: Path, render_omml: bool) -> None:
+    """Validate OOXML integrity, embedded media relationships, math mode, and banned artifacts."""
+    R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    with zipfile.ZipFile(out_path, "r") as zf:
+        names = set(zf.namelist())
+        for name in names:
+            if name.endswith(".xml") or name.endswith(".rels"):
+                etree.fromstring(zf.read(name))
+
+        rels_root = etree.fromstring(zf.read("word/_rels/document.xml.rels"))
+        rid_map = {r.attrib["Id"]: (r.attrib["Target"], r.attrib.get("TargetMode", "")) for r in rels_root}
+        doc_root = etree.fromstring(zf.read("word/document.xml"))
+        for el in doc_root.iter():
+            for k, v in el.attrib.items():
+                if k.startswith(f"{{{R_NS}}}"):
+                    if v not in rid_map:
+                        raise RuntimeError(f"OOXML broken relationship ID '{v}' in document.xml")
+                    tgt, mode = rid_map[v]
+                    if mode != "External":
+                        full = posixpath.normpath(posixpath.join("word", tgt))
+                        if full not in names:
+                            raise RuntimeError(f"OOXML missing relationship target '{full}'")
+
+        omaths = doc_root.findall(f".//{{{M_NS}}}oMath")
+        if not render_omml and omaths:
+            raise RuntimeError(f"Found {len(omaths)} unexpected <m:oMath> elements without --render-omml")
+
+        media_count = sum(1 for n in names if n.startswith("word/media/"))
+
+    d = Document(str(out_path))
+    all_text = "\n".join(
+        [p.text for p in d.paragraphs]
+        + [c.text for t in d.tables for r in t.rows for c in r.cells]
+    )
+    if "**" in all_text:
+        raise RuntimeError("Found leftover raw '**' markdown bold markers in built DOCX")
+    banned = re.findall(r"\b(v8|v9c|v10[abc]|v11a)\b", all_text, re.I)
+    if banned:
+        raise RuntimeError(f"Found internal version tags in built DOCX: {sorted(set(banned))}")
+    print(f"[VERIFY PASS] OOXML valid | media={media_count} | <m:oMath>={len(omaths)} | 0 '**' | 0 internal tags")
+
+
 def build_report(
     template_path: Path,
     chapters: List[Tuple[Path, bool]],
@@ -1556,6 +1600,7 @@ def build_report(
         f"Built {out_path} ({len(chapters)} chapters, {total_figs} figures, "
         f"{total_tbls} tables, TOC={len(tracker.toc_entries)}, TOF={len(tracker.tof_entries)}, TOT={len(tracker.tot_entries)})"
     )
+    _verify_docx_ooxml(out_path, _RENDER_OMML)
 
 
 def _chapter_sort_key(p: Path) -> Tuple[int, str]:
@@ -1566,12 +1611,16 @@ def _chapter_sort_key(p: Path) -> Tuple[int, str]:
 
 
 def main() -> None:
+    report_dir = Path(__file__).resolve().parent.parent
+    default_template = report_dir / "templates" / "hust_base.docx"
+    default_out = report_dir / "Bao_cao_BTL_VLSI_Viterbi_Decoder.docx"
+
     parser = argparse.ArgumentParser(description="Build HUST DOCX from Markdown chapters")
-    parser.add_argument("--template", type=Path, required=True)
+    parser.add_argument("--template", type=Path, default=default_template)
     parser.add_argument("--cover-src", type=Path, default=None)
     parser.add_argument("--front-src", type=Path, default=None)
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--chapters", type=Path, nargs="+", required=True)
+    parser.add_argument("--out", type=Path, default=default_out)
+    parser.add_argument("--chapters", type=Path, nargs="+", default=None)
     parser.add_argument("--render-omml", action="store_true", help="Convert LaTeX math to native Word OMML equations")
     parser.add_argument("--include-all-tot", action="store_true", help="Include unnumbered/appendix tables in TOT")
     args = parser.parse_args()
@@ -1583,12 +1632,13 @@ def main() -> None:
     front_meta = {
         "acknowledgment": (
             "Nhóm 1 xin gửi lời cảm ơn tới TS. Nguyễn Vũ Thắng đã hướng dẫn, góp ý về "
-            "phương pháp tiếp cận và cấu trúc đặc tả trong quá trình thực hiện bài tập thiết kế vi mạch "
+            "phương pháp thiết kế, kiểm chứng và thiết kế vật lý trong quá trình thực hiện bài tập lớn thiết kế vi mạch "
             "bộ giải mã Viterbi."
         ),
     }
 
-    sorted_paths = sorted(args.chapters, key=_chapter_sort_key)
+    chapter_paths = args.chapters or sorted((report_dir / "chapters").glob("*.md"))
+    sorted_paths = sorted(chapter_paths, key=_chapter_sort_key)
     chap_list = []
     for p in sorted_paths:
         unnumbered = p.name.startswith("00_") or any(k in p.name.lower() for k in ("08_tai_lieu", "09_phu_luc", "reference", "tai_lieu"))

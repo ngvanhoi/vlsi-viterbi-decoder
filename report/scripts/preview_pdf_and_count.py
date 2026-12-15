@@ -14,20 +14,7 @@ import markdown
 
 REPORT_DIR = Path(__file__).resolve().parent.parent
 CHAP_DIR = REPORT_DIR / "chapters"
-PDF_OUT = REPORT_DIR / "Bao_cao_Dac_ta_Viterbi_Decoder_preview.pdf"
-
-CHAPTER_FILES = [
-    ("00_danh_muc_ky_hieu.md", False),
-    ("01_chuong1_tong_quan_va_ly_thuyet.md", True),
-    ("02_chuong2_yeu_cau_va_kien_truc.md", True),
-    ("03_chuong3_dac_ta_top_level.md", True),
-    ("04_chuong4_dac_ta_cac_khoi_con.md", True),
-    ("05_chuong5_phan_tich_timing_va_ppa.md", True),
-    ("06_chuong6_ke_hoach_kiem_thu.md", True),
-    ("07_chuong7_ket_luan.md", True),
-    ("08_tai_lieu_tham_khao.md", False),
-    ("09_phu_luc.md", False),
-]
+PDF_OUT = REPORT_DIR / "Bao_cao_BTL_VLSI_Viterbi_Decoder_preview.pdf"
 
 
 def _render_simple_math(md_text: str) -> str:
@@ -48,29 +35,23 @@ def _render_simple_math(md_text: str) -> str:
 def main() -> None:
     sections_html = []
 
-    # 8 front-matter pages matching Mẫu ĐATN_2019_version 1_1.docx + Bao_cao_HW2_Viterbi cover
     front_titles = [
-        "TRANG BÌA (CHUYỂN TỪ BAO_CAO_HW2_VITERBI.DOCX)",
-        "NHIỆM VỤ THIẾT KẾ VI MẠCH",
-        "LỜI CẢM ƠN & TÓM TẮT NỘI DUNG BÁO CÁO",
-        "MỤC LỤC (Trang 1/2)",
-        "MỤC LỤC (Trang 2/2)",
-        "DANH MỤC HÌNH VẼ (21 HÌNH)",
-        "DANH MỤC BẢNG BIỂU (Trang 1/2)",
-        "DANH MỤC BẢNG BIỂU (Trang 2/2)",
+        "TRANG BÌA (BÁO CÁO BÀI TẬP LỚN THIẾT KẾ VLSI)",
+        "LỜI CẢM ƠN",
+        "MỤC LỤC",
+        "DANH MỤC HÌNH VẼ",
+        "DANH MỤC BẢNG BIỂU",
     ]
     for ft in front_titles:
         sections_html.append(f'<div class="front-page"><h2>{ft}</h2></div>')
 
-    chap_num = 0
-    for fname, numbered in CHAPTER_FILES:
-        p = CHAP_DIR / fname
+    for p in sorted(CHAP_DIR.glob("*.md")):
+        numbered = not p.name.startswith("00_") and "reference" not in p.name.lower()
         txt = p.read_text(encoding="utf-8")
         # Resolve relative diagram paths to absolute file:// URLs
         txt = txt.replace("](../diagrams/", f"](file://{(REPORT_DIR / 'diagrams').resolve()}/")
         if numbered:
-            chap_num += 1
-            txt = re.sub(r"^# (.*)$", lambda m: f"# CHƯƠNG {chap_num}. {m.group(1)}", txt, count=1, flags=re.MULTILINE)
+            txt = re.sub(r"^# (.*)$", lambda m: f"# CHƯƠNG {m.group(1)}", txt, count=1, flags=re.MULTILINE)
         txt = _render_simple_math(txt)
         body = markdown.markdown(txt, extensions=["tables", "fenced_code"])
         sections_html.append(f'<div class="chapter">{body}</div>')

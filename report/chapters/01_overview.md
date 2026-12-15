@@ -2,9 +2,9 @@
 
 ## 1.1. Problem Statement & Design Objectives
 
-Khối `viterbi_top` thực hiện bộ giải mã Viterbi `hard-decision` cho mã tích chập có độ dài ràng buộc $K = 3$ và tỷ lệ mã (`code rate`) $R = 1/2$, sử dụng cặp đa thức sinh $G_1(x) = x^2 + x + 1$ và $G_2(x) = x^2 + 1$. Bộ giải mã nhận khung mã hóa 16 bit theo thứ tự cặp 2 bit `MSB-first`, giải mã qua trellis 4 trạng thái dựa trên khoảng cách Hamming và xuất ra bản tin giải mã 8 bit. Báo cáo này trình bày trọn vẹn quá trình thiết kế từ đặc tả kiến trúc, kiểm chứng `RTL` đến hiện thực hóa vật lý ra tệp mặt nạ `GDSII`.
+Khối `viterbi_top` thực hiện bộ giải mã Viterbi `hard-decision` cho mã tích chập có độ dài ràng buộc $K = 3$ và tỷ lệ mã (`code rate`) $R = 1/2$, sử dụng cặp đa thức sinh $G_1(x) = x^2 + x + 1$ và $G_2(x) = x^2 + 1$. Bộ giải mã nhận khung mã hóa 16 bit theo thứ tự cặp 2 bit `MSB-first`, giải mã qua trellis 4 trạng thái dựa trên khoảng cách Hamming và xuất ra bản tin giải mã 8 bit. Báo cáo này trình bày toàn bộ quy trình thiết kế từ đặc tả kiến trúc, kiểm chứng `RTL` đến thiết kế vật lý ra tệp `GDSII`.
 
-Sơ đồ khối của `viterbi_top` cùng 6 cổng giao diện cố định được trình bày trong Hình 1.1.
+Sơ đồ khối của `viterbi_top` cùng 6 cổng tín hiệu cố định được trình bày trong Hình 1.1.
 
 ![Sơ đồ khối của viterbi_top](../diagrams/fig_1_1_top_black_box.png)
 
@@ -52,11 +52,11 @@ Phân công nhiệm vụ giữa các thành viên Nhóm 1 được tổng hợp 
 
 ## 1.4. Report Organization
 
-Nội dung còn lại của báo cáo được tổ chức theo trình tự khép kín của luồng thiết kế ASIC:
+Nội dung còn lại của báo cáo được tổ chức theo trình tự của luồng thiết kế ASIC:
 
 * **Chương 2 (`THEORETICAL BACKGROUND & ASIC DESIGN FLOW`):** Trình bày cơ sở toán học mã tích chập ($K = 3, R = 1/2$), thuật toán giải mã Viterbi, quy ước thiết kế và bộ công cụ EDA trên `SkyWater 130nm`.
-* **Chương 3 (`RTL ARCHITECTURE & DETAILED DESIGN`):** Đặc tả kiến trúc tổng thể, giao diện cổng, giản đồ thời gian và thiết kế chi tiết 5 khối con của kiến trúc Baseline (`73` bit thanh ghi `RTL`).
+* **Chương 3 (`RTL ARCHITECTURE & DETAILED DESIGN`):** Đặc tả kiến trúc tổng thể, các cổng tín hiệu, giản đồ thời gian và thiết kế chi tiết 5 khối con của kiến trúc Baseline (`73` bit thanh ghi `RTL`).
 * **Chương 4 (`FUNCTIONAL VERIFICATION`):** Trình bày phương pháp kiểm chứng tự kiểm, kết quả kiểm tra tĩnh, kiểm chứng đơn vị, kiểm chứng hệ thống, đối chiếu waveform và độ phủ mã nguồn trên kiến trúc Baseline.
 * **Chương 5 (`LOGIC SYNTHESIS & PPA OPTIMIZATION`):** Trình bày ràng buộc `SDC`/`MMMC`, tổng hợp logic Baseline phát hiện nút thắt `PPA`, tối ưu vi kiến trúc xuống `57` Flip-Flop, tái kiểm chứng và tổng hợp bản Tối ưu.
-* **Chương 6 (`PHYSICAL DESIGN, SIGN-OFF & PPA EVALUATION`):** Triển khai quy trình đặt và đi dây 5 bước trên `Cadence Innovus`, kiểm tra `DRC`/`Connectivity`, mô phỏng hậu layout kèm `SDF`, đánh giá `PPA` toàn diện, quét tần số và tổng hợp lỗi thiết kế.
+* **Chương 6 (`PHYSICAL DESIGN, SIGN-OFF & PPA EVALUATION`):** Triển khai quy trình đặt và đi dây 5 bước trên `Cadence Innovus`, kiểm tra `DRC`/`Connectivity`, mô phỏng hậu layout kèm `SDF`, đánh giá `PPA` chi tiết, quét tần số và tổng hợp lỗi thiết kế.
 * **Chương 7 (`CONCLUSION & FUTURE WORK`):** Tổng kết mức độ hoàn thành các chỉ tiêu thiết kế, nêu hạn chế hiện tại và định hướng phát triển.

@@ -6,7 +6,7 @@ Chương 6 trình bày quá trình đặt và đi dây (`Place & Route`) từ ne
 
 ### 6.1.1. Layout Optimization Strategy
 
-Quy trình hiện thực hóa vật lý áp dụng 6 biện pháp thiết kế trên `Cadence Innovus` để giữ diện tích Die dưới `7000 µm²` với `0` lỗi `DRC`:
+Quy trình thiết kế vật lý áp dụng 6 biện pháp thiết kế trên `Cadence Innovus` để giữ diện tích Die dưới `7000 µm²` với `0` lỗi `DRC`:
 
 1. **Mật độ lõi `85%`, lề vòng nguồn `2,0 µm`:** Thu gọn `Core`/`Die` trong khi vẫn chừa hành lang đặt vòng nguồn `VDD`/`VSS`.
 2. **Định hướng chân I/O (`LEFT` inputs, `RIGHT` outputs trên `met3`):** Đặt 19 chân vào bên trái và 9 chân ra bên phải theo chiều datapath từ `fsm_controller` đến `min_selector` để rút ngắn dây tín hiệu.
@@ -107,7 +107,7 @@ optDesign -postCTS -hold
 ```
 
 * `set_ccopt_property`: chỉ cho phép `CCOpt` dùng cell `CLKBUFX*`/`CLKINVX*`, đặt ngưỡng $t_{\text{slew,max}} = 0{,}30\text{ ns}$ và $t_{\text{skew,max}} = 0{,}15\text{ ns}$.
-* `ccopt_design`: tổng hợp cây xung nhịp tới 57 Flip-Flop (`2 × CLKBUFX8`) và chuyển sang chế độ xung nhịp lan truyền thực tế (*propagated clock*).
+* `ccopt_design`: tổng hợp cây xung nhịp tới 57 Flip-Flop (`2 × CLKBUFX8`) và chuyển sang chế độ xung nhịp lan truyền (*propagated clock*).
 * `optDesign -postCTS` và `-postCTS -hold`: cân chỉnh đường dữ liệu theo độ lệch và độ trễ cây xung nhịp thực tế.
 
 Cấu trúc cây xung nhịp sau tổng hợp được hiển thị trong Hình 6.4 và đối chiếu Pre-CTS vs Post-CTS trong Bảng 6.1.
@@ -147,8 +147,8 @@ streamOut viterbi_top.gds -libName DesignLib -units 1000 -mode ALL
 
 * `setNanoRouteMode`, `routeDesign -globalDetail`: đi dây toàn cục và chi tiết trên 5 lớp `met1..met5` theo hướng ưu tiên timing và giảm xuyên âm.
 * `setAnalysisMode -analysisType onChipVariation`, `optDesign -postRoute`: tối ưu lại Setup/Hold sau đi dây dựa trên ký sinh `RC` trích xuất thực tế và sai khác trên chip (`OCV`).
-* `addFiller`, `ecoRoute -fix_drc`: chèn `85` cell `FILL1..FILL64` nối liên tục giếng N-well/ray nguồn và sửa các điểm chạm kim loại phát sinh.
-* `saveDesign`, `saveNetlist`, `write_sdf`, `streamOut`: xuất cơ sở dữ liệu `.enc`, netlist cổng hậu P&R, tệp trễ `SDF` và tệp mặt nạ `GDSII`.
+* `addFiller`, `ecoRoute -fix_drc`: chèn `85` cell `FILL1..FILL64` nối liên tục vùng N-well/ray nguồn và sửa các điểm chạm kim loại phát sinh.
+* `saveDesign`, `saveNetlist`, `write_sdf`, `streamOut`: xuất cơ sở dữ liệu `.enc`, netlist cổng hậu P&R, tệp trễ `SDF` và tệp layout `GDSII`.
 
 Ảnh layout hoàn chỉnh sau cùng được thể hiện trong Hình 6.5.
 
@@ -160,7 +160,7 @@ streamOut viterbi_top.gds -libName DesignLib -units 1000 -mode ALL
 
 ### 6.2.1. Physical Verification
 
-Kiểm tra vật lý trên `Cadence Innovus` đạt sạch lỗi:
+Kiểm tra vật lý trên `Cadence Innovus` không phát sinh lỗi:
 
 * `verify_drc`: `0` vi phạm quy tắc hình học kim loại/via trên `SkyWater 130nm` (*No DRC violations were found*).
 * `verifyConnectivity -type all`: `0` lỗi và `0` cảnh báo hở/ngắn mạch trên toàn bộ `453` net (`Found no problems or warnings`). *(Thực hiện trong phạm vi lõi standard cell; `LVS` mức transistor từ `GDSII` thuộc phần hướng phát triển).*
@@ -171,7 +171,7 @@ Netlist hậu layout `viterbi_top_pnr.v` kèm tệp trễ góc chậm nhất `vi
 
 ![Kết quả mô phỏng hậu layout kèm SDF trên Cadence Xcelium 24.09](../diagrams/fig_6_6_xcelium_term.png)
 
-**Hình 6.6.** Kết quả mô phỏng hậu layout kèm tệp trễ SDF trên Cadence Xcelium 24.09 (`35.075 / 35.075 PASS`)
+**Hình 6.6.** Kết quả mô phỏng hậu layout kèm tệp trễ SDF trên Cadence Xcelium 24.09 (35.075 / 35.075 PASS)
 
 **Bảng 6.2.** Tổng hợp kết quả Physical Verification và Post-Layout SDF GLS (200 MHz)
 
@@ -193,7 +193,7 @@ Kết quả đánh giá biên thời gian `STA` qua các giai đoạn và công 
 
 **Hình 6.7.** Biên thời gian STA qua các giai đoạn và phân rã công suất hậu Layout qua các góc PVT
 
-**Bảng 6.3.** Tổng hợp kết quả PPA hậu layout khối Top của bản Tối ưu (200 MHz)
+**Bảng 6.3.** Tổng hợp kết quả PPA hậu layout module viterbi_top của bản Tối ưu (200 MHz)
 
 | Nhóm chỉ tiêu | Thông số chi tiết | Giá trị đo được | Ngưỡng mục tiêu |
 |---|---|---:|:---:|
@@ -205,9 +205,9 @@ Kết quả đánh giá biên thời gian `STA` qua các giai đoạn và công 
 | **Thời gian tĩnh (`STA`)** | Setup Slack (`view_ss`, `u_fsm_state_reg[0]/QN -> output_data[4]`) | **`+0,950 ns`** (`Arr 3,400`, `Req 4,350 ns`) | $> 0\text{ ns}$ (Đạt) |
 | | Hold Slack (`view_ff`, `u_fsm_state_reg[1]/Q -> u_fsm_state_reg[0]/D`) | **`+0,078 ns`** (`Arr 0,228`, `Req 0,150 ns`) | $> 0\text{ ns}$ (Đạt) |
 | **Công suất (`VCD TT`)** | `Internal` / `Switching` / `Leakage` | `0,8251` (`62,07%`) / `0,5040` (`37,91%`) / `0,00021 mW` (`0,02%`) | - |
-| *(góc danh định `1,80V/25°C`)* | Phân rã nhóm `Seq` / `Comb` / `Clock` | `0,6777` (`50,98%`) / `0,4784` (`35,99%`) / `0,1732 mW` (`13,03%`) | - |
+| *(góc danh định 1,80 V / 25 °C)* | Phân rã nhóm `Seq` / `Comb` / `Clock` | `0,6777` (`50,98%`) / `0,4784` (`35,99%`) / `0,1732 mW` (`13,03%`) | - |
 | | **Tổng công suất (`VCD TT Total Power`)** | **`1,3293 mW`** | **$\le 1{,}50\text{ mW}$ (Đạt)** |
-| **Công suất đa góc PVT** | `VCD SS` (`1,62V/125°C`) / `VCD FF` (`1,98V/0°C`) | `1,0225 mW` / `1,5674 mW` | - |
+| **Công suất đa góc PVT** | `VCD SS` (1,62 V / 125 °C) / `VCD FF` (1,98 V / 0 °C) | `1,0225 mW` / `1,5674 mW` | - |
 | | `Vectorless SS` / `Vectorless TT` | `0,9356 mW` / `1,2584 mW` | - |
 
 Lượt chạy giữ phân cấp trên `Cadence Innovus` (`0` lỗi `DRC`/`Connectivity`, `35.075/35.075` `SDF GLS`, gán `VCD` đạt `459/459 = 100%` net) cho phân rã 5 submodule trong Bảng 6.4.
@@ -221,7 +221,7 @@ Lượt chạy giữ phân cấp trên `Cadence Innovus` (`0` lỗi `DRC`/`Conne
 | `u_fsm` (`fsm_controller`) | 72 | `1359,742` | `0,2277` (`21,09%`) | `0,2466` | `0,0605` | **`0,3071` (`21,99%`)** |
 | `u_min_sel` (`min_selector`) | 65 | `609,408` | `0,0641` (`5,93%`) | `0,0282` | `0,0485` | **`0,0767` (`5,49%`)** |
 | `u_bmu` (`bmu`) | 7 | `60,941` | `0,0150` (`1,39%`) | `0,0055` | `0,0126` | **`0,0181` (`1,30%`)** |
-| **Tổng Top phân cấp** *(gồm clock buffers & output gating)* | **366** | **5537,995** *(Die `7008,83`)* | **1,0801 (`100%`)** | **0,8623** | **0,5343** | **1,3969 (`100%`)** |
+| **Tổng phân cấp (`viterbi_top`)** *(gồm clock buffers & output gating)* | **366** | **5537,995** *(Die `7008,83`)* | **1,0801 (`100%`)** | **0,8623** | **0,5343** | **1,3969 (`100%`)** |
 
 ### 6.3.2. Pre-Layout vs. Post-Layout Comparison
 
@@ -241,15 +241,15 @@ Bảng 6.5 đối chiếu tiền layout (`Genus`) và hậu layout (`Innovus`) t
 
 Nguyên nhân biến động sau Layout trong Bảng 6.5:
 
-* **Số cell `+7,29%` (`+24` cell) và diện tích active `+4,07%`:** Do `Innovus` chèn `2` buffer cây clock `CLKBUFX8` cùng các cell đệm/chỉnh kích thước (`BUFX2`, `INVX2`) khi tối ưu post-route; tổng diện tích Die `6805,902 µm²` đã bao gồm `85` filler và lề vòng nguồn `2,0 µm`.
-* **Setup Slack `+40,80%` (`+0,675 -> +0,950 ns`):** Mô hình tải dây ước lượng (`PLE`) của `Genus` bảo thủ hơn so với điện dung dây thực trích xuất từ `RCDB` trên lõi rộng khoảng `82 µm` sau khi `optDesign -postRoute` cân chỉnh đường găng `u_fsm_state_reg[0] -> output_data[4]`.
-* **Công suất vectorless góc `SS` giảm `-21,59%`, sau đó tăng `+9,29%` khi gán `VCD` (`0,9356 -> 1,0225 mW`):** `Genus` ước lượng điện dung dây cao hơn `RCDB` thực của `Innovus` (tác động riêng của cây clock trên cùng `Innovus` ở Mục 6.1.5 là `+16,44%` tại `SS` và `+17,97%` tại `TT`); khi áp hoạt động chuyển mạch thực `VCD` từ Xcelium, công suất đạt `1,0225 mW` (`SS`) và `1,3293 mW` (`TT`).
+* **Số cell `+7,29%` (`+24` cell) và diện tích active `+4,07%`:** Do `Innovus` chèn `2` buffer cây clock `CLKBUFX8` cùng các cell đệm/chỉnh cỡ (`BUFX2`, `INVX2`) khi tối ưu post-route; tổng diện tích Die `6805,902 µm²` đã bao gồm `85` filler và lề vòng nguồn `2,0 µm`.
+* **Setup Slack `+40,80%` (`+0,675 -> +0,950 ns`):** Mô hình tải dây ước lượng (`PLE`) của `Genus` bảo thủ hơn so với điện dung dây thực trích xuất từ `RCDB` trên lõi có diện tích `6067,42 µm²` sau khi `optDesign -postRoute` cân chỉnh đường găng `u_fsm_state_reg[0] -> output_data[4]`.
+* **Công suất vectorless góc `SS` giảm `21,59%`, sau đó tăng `9,29%` khi gán `VCD` (`0,9356 -> 1,0225 mW`):** `Genus` ước lượng điện dung dây cao hơn `RCDB` thực của `Innovus` (tác động riêng của cây clock trên cùng `Innovus` ở Mục 6.1.5 là `+16,44%` tại `SS` và `+17,97%` tại `TT`); khi áp hoạt động chuyển mạch thực `VCD` từ Xcelium, công suất đạt `1,0225 mW` (`SS`) và `1,3293 mW` (`TT`).
 
 ### 6.3.3. Baseline vs. Optimized PPA Comparison
 
-Bảng 6.6 so sánh toàn diện giữa **Baseline** và **bản Tối ưu** ở cùng mốc `200 MHz` trên công nghệ `SkyWater 130nm`.
+Bảng 6.6 so sánh chi tiết giữa **Baseline** và **bản Tối ưu** ở cùng mốc `200 MHz` trên công nghệ `SkyWater 130nm`.
 
-**Bảng 6.6.** So sánh toàn diện PPA giữa Baseline và bản Tối ưu (200 MHz)
+**Bảng 6.6.** So sánh chi tiết PPA giữa Baseline và bản Tối ưu (200 MHz)
 
 | Thông số đánh giá | Kiến trúc Baseline | Bản Tối ưu | Mức cải thiện (`%`) |
 |---|---:|---:|---:|
@@ -262,9 +262,9 @@ Bảng 6.6 so sánh toàn diện giữa **Baseline** và **bản Tối ưu** ở
 | **`Chip / Die Area` ($\le 7000\ \mu\text{m}^2$)** | **`8322,228` (Vượt)** | **`6805,902` (Đạt)** | **`-1516,33 µm²` (`-18,22%`)** |
 | Tổng chiều dài dây (`Wirelength`) | `10383,46 µm` | `8442,96 µm` | **`-1940,50 µm` (`-18,69%`)** |
 | Setup Slack (`view_ss`) / Hold (`view_ff`) | `+0,073 ns` / `+0,084 ns` | **`+0,950 ns`** / `+0,078 ns` | Setup **`+0,877 ns`** |
-| `VCD Power` góc `SS` (`1,62V/125°C`) | `1,2715 mW` | **`1,0225 mW`** | **`-0,2490 mW` (`-19,58%`)** |
+| `VCD Power` góc `SS` (1,62 V / 125 °C) | `1,2715 mW` | **`1,0225 mW`** | **`-0,2490 mW` (`-19,58%`)** |
 | **`VCD Power` góc `TT` ($\le 1{,}50\text{ mW}$)** | **`1,6167 mW` (Vượt)** | **`1,3293 mW` (Đạt)** | **`-0,2874 mW` (`-17,78%`)** |
-| `VCD Power` góc `FF` (`1,98V/0°C`) | `1,8903 mW` | **`1,5674 mW`** | **`-0,3229 mW` (`-17,08%`)** |
+| `VCD Power` góc `FF` (1,98 V / 0 °C) | `1,8903 mW` | **`1,5674 mW`** | **`-0,3229 mW` (`-17,08%`)** |
 
 ## 6.4. Frequency Sweep Analysis & Design Debugging
 
@@ -288,6 +288,6 @@ Khảo sát đánh đổi `PPA` của bản Tối ưu qua 4 mốc tần số (`2
 Bốn lỗi thực tế đã phát hiện và khắc phục trong quá trình triển khai:
 
 1. **Lỗi DRC giữa vòng nguồn `VDD`, lưới `follow-pin` và filler:** Khoảng đệm `addRing` nhỏ ban đầu làm chân `via2` trên `follow-pin` chạm vòng `met3`, còn `FILL1..FILL64` làm hẹp khe hở tới dây tín hiệu. *Khắc phục:* đặt `offset = 0,55 µm` trong `addRing` và chạy `ecoRoute -fix_drc` sau `addFiller`, đưa số vi phạm `DRC` về `0`.
-2. **Baseline vượt ngưỡng diện tích và công suất:** Baseline có `Die Area = 8322,23 µm²` và `VCD TT Power = 1,6167 mW` đều vượt trần do dư `16` bit thanh ghi và thiếu `Output Gating`. *Khắc phục:* chuyển sang bản `57` FF với `Output Gating`, giảm `-18,22%` diện tích Die và `-17,78%` công suất.
+2. **Baseline vượt ngưỡng diện tích và công suất:** Baseline có `Die Area = 8322,23 µm²` và `VCD TT Power = 1,6167 mW` đều vượt trần do dư `16` bit thanh ghi và thiếu `Output Gating`. *Khắc phục:* chuyển sang bản `57` FF với `Output Gating`, giảm `18,22%` diện tích Die và `17,78%` công suất.
 3. **Đường găng `output_data` và biên Hold góc nhanh:** Đường tổ hợp từ `u_fsm_state_reg[0]` tới `output_data` giới hạn tần số, còn nhánh `u_fsm_state_reg[1] -> u_fsm_state_reg[0]` có biên Hold mỏng ở góc `FF`. *Khắc phục:* dùng `min_selector` 1 tầng song song tăng Setup Slack `+0,877 ns`, kết hợp phân tích `OCV` và `optDesign -postRoute -hold` giữ `Hold = +0,078 ns`.
 4. **Nhánh chết trong Code Coverage:** Ở các lần đo đầu trên `QuestaSim`, chuyển trạng thái `ST_LOAD -> ST_IDLE` khi reset bất đồng bộ chưa được kích hoạt và nhánh `default:` dư trong `case (state)` (đã phủ `2'b00..2'b11`) làm coverage dưới `100%`. *Khắc phục:* thêm ca reset ngay tại `ST_LOAD` và bỏ nhánh `default:` thừa sau giá trị gán mặc định ở đầu `always @(*)`.

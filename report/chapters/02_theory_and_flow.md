@@ -4,7 +4,7 @@
 
 ### 2.1.1. Convolutional Encoder (K = 3, R = 1/2)
 
-Bộ mã hóa tích chập có $K = 3$, $R = 1/2$ sử dụng hai thanh ghi dịch 1 bit lưu trạng thái $(S_0, S_1) \in \{0,1\}^2$, tạo nên $2^{K-1} = 4$ trạng thái hợp lệ trên lưới trellis: $S_{00} = 2\text{'b00}$, $S_{01} = 2\text{'b01}$, $S_{10} = 2\text{'b10}$ và $S_{11} = 2\text{'b11}$. Tại bước thứ $k$, với bit đầu vào $u(k) \in \{0,1\}$ và trạng thái hiện tại $(S_0, S_1)$, cặp bit mã hóa đầu ra $(O_1, O_2)$ và trạng thái kế tiếp $(S_0^+, S_1^+)$ được xác định theo hệ phương trình (2.1)–(2.3):
+Bộ mã hóa tích chập có $K = 3$, $R = 1/2$ [3] sử dụng hai thanh ghi dịch 1 bit lưu trạng thái $(S_0, S_1) \in \{0,1\}^2$, tạo nên $2^{K-1} = 4$ trạng thái hợp lệ trên lưới trellis: $S_{00} = 2\text{'b00}$, $S_{01} = 2\text{'b01}$, $S_{10} = 2\text{'b10}$ và $S_{11} = 2\text{'b11}$. Tại bước thứ $k$, với bit đầu vào $u(k) \in \{0,1\}$ và trạng thái hiện tại $(S_0, S_1)$, cặp bit mã hóa đầu ra $(O_1, O_2)$ và trạng thái kế tiếp $(S_0^+, S_1^+)$ được xác định theo hệ phương trình (2.1)–(2.3):
 
 $$O_1 = u(k) \oplus S_0 \oplus S_1 \tag{2.1}$$
 
@@ -29,7 +29,7 @@ Bảng 2.1 liệt kê đầy đủ 8 chuyển trạng thái hợp lệ trên lư
 
 ### 2.1.2. Viterbi Decoding Principle & Design Conventions
 
-Ở phía thu, thuật toán Viterbi tìm chuỗi bit giải mã ứng với đường đi có tổng khoảng cách Hamming tích lũy (`Path Metric`, `PM`) nhỏ nhất đi qua 8 bước $t_1 \dots t_8$ trên lưới trellis. Thiết kế áp dụng các quy ước sau:
+Ở phía thu, thuật toán Viterbi [1], [2] tìm chuỗi bit giải mã ứng với đường đi có tổng khoảng cách Hamming tích lũy (`Path Metric`, `PM`) nhỏ nhất đi qua 8 bước $t_1 \dots t_8$ trên lưới trellis, sử dụng kiến trúc `Register Exchange` (`smu_re`) cho bộ lưu vết [4]. Thiết kế áp dụng các quy ước sau:
 
 * **Xung nhịp và Reset:** Mạch hoạt động đồng bộ theo cạnh lên của một xung nhịp duy nhất `clk` và dùng tín hiệu reset bất đồng bộ tích cực mức thấp `rstn`.
 * **Trạng thái khởi tạo trellis:** Bộ mã hóa luôn xuất phát từ trạng thái $S_{00} = 2\text{'b00}$ ở mốc $t_0$. Giá trị `PM` khởi tạo bằng `0` tại $S_{00}$ và bằng `16` tại ba trạng thái còn lại trong kiến trúc Baseline (chứng minh cận tại Mục 3.4) để chỉ các đường đi xuất phát từ $S_{00}$ được chọn sau hai bước giải mã đầu tiên.
@@ -38,7 +38,7 @@ Bảng 2.1 liệt kê đầy đủ 8 chuyển trạng thái hợp lệ trên lư
 
 ## 2.2. ASIC Design Flow
 
-Thiết kế được triển khai khép kín từ mức đặc tả RTL đến xuất tệp layout `GDSII` và mô phỏng hậu layout có trễ `SDF`, kết hợp vòng lặp phản hồi tối ưu kiến trúc theo `PPA` như minh họa trong Hình 2.1.
+Thiết kế được triển khai từ mức đặc tả RTL đến xuất tệp layout `GDSII` và mô phỏng hậu layout có trễ `SDF`, kết hợp vòng lặp phản hồi tối ưu kiến trúc theo `PPA` như minh họa trong Hình 2.1.
 
 ![Lưu đồ quy trình thiết kế ASIC RTL-to-GDSII và vòng lặp tối ưu PPA](../diagrams/fig_1_3_asic_flow.png)
 
@@ -52,9 +52,9 @@ Danh mục công cụ EDA, bộ PDK và thư viện standard cell sử dụng tr
 
 | Giai đoạn | Công cụ / Công nghệ | Phiên bản / Thông số chính | Vai trò trong quy trình |
 |---|---|---|---|
-| Kiểm tra tĩnh & tổng hợp sớm | `Verilator` / `Yosys` | `Verilator 5.032` / `Yosys 0.52` | Kiểm tra cú pháp Verilog-2001 (`0` warning), tổng hợp sớm xác nhận `0` latch và mô phỏng RTL tự kiểm |
-| Mô phỏng & Code Coverage | `Siemens QuestaSim` | `2021.2_1` (`vsim`, `vcover`) | Mô phỏng kiểm chứng chức năng và thu thập độ phủ mã nguồn đủ 5 tiêu chí |
-| Tổng hợp Logic (Synthesis) | `Cadence Genus` | `21.19-s055_1` | Chuyển đổi RTL Verilog-2001 sang netlist mức cổng thỏa mãn ràng buộc `SDC` |
-| Thiết kế vật lý (P&R, STA, Power) | `Cadence Innovus` | `21.19-s058_1` | Thực thi Floorplan, Power Grid, Placement, CTS, Routing, STA đa góc, phân tích công suất theo `VCD`, kiểm tra `DRC` và xuất `GDSII` |
-| Mô phỏng hậu Layout (`GLS`) | `Cadence Xcelium` | `24.09-s013` (`xrun`) | Chạy kiểm chứng netlist hậu layout kèm tệp trễ `SDF` (`MAXIMUM`) và xuất tệp `VCD` ghi nhận hoạt động chuyển mạch hậu layout |
-| PDK & Standard Cell Library | `SkyWater 130nm` | `sky130_scl_9T_0.0.3` (9-track) | Bộ PDK và thư viện standard cell 9-track, 5 lớp kim loại (`met1..met5`) ở 3 góc PVT (`SS`, `TT`, `FF`) |
+| Kiểm tra tĩnh & tổng hợp sớm | `Verilator` / `Yosys` | `Verilator 5.032` / `Yosys 0.52` | Kiểm tra cú pháp Verilog-2001 [5] (`0` warning), tổng hợp sớm xác nhận `0` latch và mô phỏng RTL tự kiểm |
+| Mô phỏng & Code Coverage | `Siemens QuestaSim` | `2021.2_1` (`vsim`, `vcover`) [9] | Mô phỏng kiểm chứng chức năng và thu thập độ phủ mã nguồn đủ 5 tiêu chí |
+| Tổng hợp Logic (Synthesis) | `Cadence Genus` | `21.19-s055_1` [8] | Chuyển đổi RTL Verilog-2001 sang netlist mức cổng thỏa mãn ràng buộc `SDC` |
+| Thiết kế vật lý (P&R, STA, Power) | `Cadence Innovus` | `21.19-s058_1` [8] | Thực thi Floorplan, Power Grid, Placement, CTS, Routing, STA đa góc, phân tích công suất theo `VCD`, kiểm tra `DRC` và xuất `GDSII` |
+| Mô phỏng hậu Layout (`GLS`) | `Cadence Xcelium` | `24.09-s013` (`xrun`) [8] | Chạy kiểm chứng netlist hậu layout kèm tệp trễ `SDF` (`MAXIMUM`) và xuất tệp `VCD` ghi nhận hoạt động chuyển mạch hậu layout |
+| PDK & Standard Cell Library | `SkyWater 130nm` | `sky130_scl_9T_0.0.3` (9-track) [10] | Bộ PDK và thư viện standard cell 9-track, 5 lớp kim loại (`met1..met5`) ở 3 góc PVT (`SS`, `TT`, `FF`) |

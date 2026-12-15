@@ -40,7 +40,7 @@ Bảng 2.1 liệt kê đầy đủ 8 chuyển trạng thái hợp lệ trên lư
 
 Thiết kế được triển khai khép kín từ mức đặc tả RTL đến xuất tệp layout `GDSII` và mô phỏng hậu layout có trễ `SDF`, kết hợp vòng lặp phản hồi tối ưu kiến trúc theo `PPA` như minh họa trong Hình 2.1.
 
-![Lưu đồ quy trình thiết kế ASIC RTL-to-GDSII và vòng lặp tối ưu PPA](../diagrams_v4/fig_1_3_asic_flow.png)
+![Lưu đồ quy trình thiết kế ASIC RTL-to-GDSII và vòng lặp tối ưu PPA](../diagrams/fig_1_3_asic_flow.png)
 
 **Hình 2.1.** Lưu đồ quy trình thiết kế ASIC RTL-to-GDSII và vòng lặp tối ưu PPA
 

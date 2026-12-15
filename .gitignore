@@ -28,18 +28,27 @@ imc.key
 *.trn
 *.dsn
 
-# Spec & reports (keep only original specs and top-level PDFs in spec/report/)
+# Spec & reports (keep only original specs in spec/ and clean report deliverables in report/)
 spec/*
 !spec/Requirements.pdf
 !spec/requirement - functional_spec - Vplan - Viterbi.pdf
 !spec/requirements.md
-!spec/report/
-spec/report/*
-!spec/report/*.pdf
-!spec/report/OUTLINE_BAO_CAO_BTL_VLSI.md
-!spec/report/chapters_v4/
-spec/report/chapters_v4/*
-!spec/report/chapters_v4/*.md
+
+report/*
+!report/*.pdf
+!report/OUTLINE_BAO_CAO_BTL_VLSI.md
+!report/chapters/
+report/chapters/*
+!report/chapters/*.md
+!report/diagrams/
+report/diagrams/*
+!report/diagrams/*.png
+!report/data/
+report/data/*
+!report/data/*.json
+!report/scripts/
+report/scripts/*
+!report/scripts/*.py
 
 # Python / Word / OS artifacts
 __pycache__/

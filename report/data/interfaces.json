@@ -1,0 +1,94 @@
+{
+  "viterbi_top": {
+    "sequential": true,
+    "inputs": [
+      {"name": "clk", "width": 1, "kind": "clk"},
+      {"name": "rstn", "width": 1, "kind": "rst"},
+      {"name": "viterbi_enable", "width": 1, "kind": "ctrl"},
+      {"name": "input_data[15:0]", "width": 16, "kind": "data"}
+    ],
+    "outputs": [
+      {"name": "output_data[7:0]", "width": 8, "kind": "data"},
+      {"name": "output_done", "width": 1, "kind": "ctrl"}
+    ]
+  },
+  "fsm_controller": {
+    "sequential": true,
+    "inputs": [
+      {"name": "clk", "width": 1, "kind": "clk"},
+      {"name": "rstn", "width": 1, "kind": "rst"},
+      {"name": "viterbi_enable", "width": 1, "kind": "ctrl"},
+      {"name": "input_data[15:0]", "width": 16, "kind": "data"}
+    ],
+    "outputs": [
+      {"name": "output_done", "width": 1, "kind": "ctrl"},
+      {"name": "init", "width": 1, "kind": "ctrl"},
+      {"name": "en", "width": 1, "kind": "ctrl"},
+      {"name": "rx_pair[1:0]", "width": 2, "kind": "data"}
+    ]
+  },
+  "bmu": {
+    "sequential": false,
+    "inputs": [
+      {"name": "rx_pair[1:0]", "width": 2, "kind": "data"}
+    ],
+    "outputs": [
+      {"name": "bm_00[1:0]", "width": 2, "kind": "data"},
+      {"name": "bm_01[1:0]", "width": 2, "kind": "data"},
+      {"name": "bm_10[1:0]", "width": 2, "kind": "data"},
+      {"name": "bm_11[1:0]", "width": 2, "kind": "data"}
+    ]
+  },
+  "acsu": {
+    "sequential": true,
+    "inputs": [
+      {"name": "clk", "width": 1, "kind": "clk"},
+      {"name": "rstn", "width": 1, "kind": "rst"},
+      {"name": "init", "width": 1, "kind": "ctrl"},
+      {"name": "en", "width": 1, "kind": "ctrl"},
+      {"name": "bm_00[1:0]", "width": 2, "kind": "data"},
+      {"name": "bm_01[1:0]", "width": 2, "kind": "data"},
+      {"name": "bm_10[1:0]", "width": 2, "kind": "data"},
+      {"name": "bm_11[1:0]", "width": 2, "kind": "data"}
+    ],
+    "outputs": [
+      {"name": "surv_dec[3:0]", "width": 4, "kind": "ctrl"},
+      {"name": "pm_s00[4:0]", "width": 5, "kind": "data"},
+      {"name": "pm_s01[4:0]", "width": 5, "kind": "data"},
+      {"name": "pm_s10[4:0]", "width": 5, "kind": "data"},
+      {"name": "pm_s11[4:0]", "width": 5, "kind": "data"}
+    ]
+  },
+  "smu_re": {
+    "sequential": true,
+    "inputs": [
+      {"name": "clk", "width": 1, "kind": "clk"},
+      {"name": "rstn", "width": 1, "kind": "rst"},
+      {"name": "init", "width": 1, "kind": "ctrl"},
+      {"name": "en", "width": 1, "kind": "ctrl"},
+      {"name": "surv_dec[3:0]", "width": 4, "kind": "ctrl"}
+    ],
+    "outputs": [
+      {"name": "hist_s00[7:0]", "width": 8, "kind": "data"},
+      {"name": "hist_s01[7:0]", "width": 8, "kind": "data"},
+      {"name": "hist_s10[7:0]", "width": 8, "kind": "data"},
+      {"name": "hist_s11[7:0]", "width": 8, "kind": "data"}
+    ]
+  },
+  "min_selector": {
+    "sequential": false,
+    "inputs": [
+      {"name": "pm_s00[4:0]", "width": 5, "kind": "data"},
+      {"name": "pm_s01[4:0]", "width": 5, "kind": "data"},
+      {"name": "pm_s10[4:0]", "width": 5, "kind": "data"},
+      {"name": "pm_s11[4:0]", "width": 5, "kind": "data"},
+      {"name": "hist_s00[7:0]", "width": 8, "kind": "data"},
+      {"name": "hist_s01[7:0]", "width": 8, "kind": "data"},
+      {"name": "hist_s10[7:0]", "width": 8, "kind": "data"},
+      {"name": "hist_s11[7:0]", "width": 8, "kind": "data"}
+    ],
+    "outputs": [
+      {"name": "output_data[7:0]", "width": 8, "kind": "data"}
+    ]
+  }
+}

@@ -102,7 +102,7 @@ Số liệu Bảng 5.2 cho thấy kiến trúc Baseline chưa đạt yêu cầu 
 
 Hình 5.1 tóm tắt ba cải tiến vi kiến trúc giúp giảm số thanh ghi từ `73` bit `RTL` (`67` FF tổng hợp) xuống `57` Flip-Flop mà vẫn giữ nguyên hàm giải mã.
 
-![Sơ đồ kiến trúc bản Tối ưu thể hiện 3 cải tiến PPA](../diagrams_v4/fig_5_2_opt_arch.png)
+![Sơ đồ kiến trúc bản Tối ưu thể hiện 3 cải tiến PPA](../diagrams/fig_5_2_opt_arch.png)
 
 **Hình 5.1.** Sơ đồ kiến trúc bản Tối ưu giảm từ 73 bit RTL xuống 57 Flip-Flop
 
@@ -132,7 +132,7 @@ $$\text{min\_en} = \text{rstn} \land \neg(\text{en} \lor \text{init}), \quad \te
 
 Bản Tối ưu được kiểm chứng lại toàn bộ từ tĩnh đến độ phủ mã nguồn trên `QuestaSim` (Hình 5.2):
 
-![Báo cáo Code Coverage 100% của bản Tối ưu trên QuestaSim](../diagrams_v4/fig_5_3_opt_reverify.png)
+![Báo cáo Code Coverage 100% của bản Tối ưu trên QuestaSim](../diagrams/fig_5_3_opt_reverify.png)
 
 **Hình 5.2.** Báo cáo Code Coverage đạt 100% (138/138 bin) của bản Tối ưu trên QuestaSim
 
@@ -142,23 +142,11 @@ Bản Tối ưu được kiểm chứng lại toàn bộ từ tĩnh đến độ
 
 ## 5.4. Optimized Logic Synthesis & Submodule PPA
 
-Chạy lại kịch bản `Cadence Genus 21.19` cho bản Tối ưu thu được kết quả trích trực tiếp từ báo cáo tổng hợp (`genus_qor.rpt`, `genus_area.rpt`, `genus_power.rpt`) như sau:
+Chạy lại kịch bản `Cadence Genus 21.19` cho bản Tối ưu thu được kết quả như trong Hình 5.3 và chi tiết trong Bảng 5.3.
 
-```text
-Timing (genus_qor.rpt):
-  Clock Period: 5000.0 ps | Critical Path Slack: 674.7 ps | TNS: 0.0 | Violating Paths: 0
-  Startpoint: u_fsm_state_reg[0]/CK -> Endpoint: output_data[3] (Data Path = 3675 ps)
+![Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19](../diagrams/fig_5_3_genus_term.png)
 
-Area (genus_area.rpt / genus_qor.rpt):
-  Leaf Instance Count: 329 (Sequential DFFRX1 = 57, Combinational = 272)
-  Cell Area: 5141.880 | Net Area: 7666.366 | Total Area: 12808.246
-
-Power (genus_power.rpt, Operating conditions: ss_1.62_125, Vectorless):
-  register: Leak = 4.23695e-07  Int = 4.81365e-04  Sw = 9.70729e-05  Tot = 5.78862e-04 (48.51%)
-  logic   : Leak = 2.26316e-07  Int = 2.21454e-04  Sw = 3.38846e-04  Tot = 5.60526e-04 (46.98%)
-  clock   : Leak = 0.00000e+00  Int = 0.00000e+00  Sw = 5.38527e-05  Tot = 5.38527e-05 ( 4.51%)
-  Subtotal: Leak = 6.50011e-07  Int = 7.02819e-04  Sw = 4.89772e-04  Tot = 1.19324e-03 (100.00%)
-```
+**Hình 5.3.** Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19 (`329` cell, `57` Flip-Flop, Setup Slack `+674,7 ps`)
 
 Chi tiết diện tích và công suất từng nhóm mạch được hệ thống hóa trong Bảng 5.3.
 
@@ -173,11 +161,11 @@ Chi tiết diện tích và công suất từng nhóm mạch được hệ thố
 
 So với Baseline (`Bảng 5.2`), bản Tối ưu giảm `22,2%` số cell (`423 -> 329`), giảm `19,11%` diện tích cell (`6356,89 -> 5141,88 µm²`), tăng `Setup Slack` từ `+5,9 ps` lên `+674,7 ps` và giảm `23,13%` công suất ước lượng (`1,5523 -> 1,1932 mW`).
 
-Để khảo sát tỷ trọng từng khối con, nhóm chạy thêm một lượt tổng hợp giữ phân cấp (`set_db auto_ungroup none`), cho kết quả minh họa trong Hình 5.3 và chi tiết trong Bảng 5.4.
+Để khảo sát tỷ trọng từng khối con, nhóm chạy thêm một lượt tổng hợp giữ phân cấp (`set_db auto_ungroup none`), cho kết quả minh họa trong Hình 5.4 và chi tiết trong Bảng 5.4.
 
-![Phân bổ Diện tích và Công suất theo 5 Submodule ở bước Tổng hợp Logic](../diagrams_v4/fig_5_5_genus_submodules.png)
+![Phân bổ Diện tích và Công suất theo 5 Submodule ở bước Tổng hợp Logic](../diagrams/fig_5_5_genus_submodules.png)
 
-**Hình 5.3.** Phân bổ Diện tích và Công suất theo 5 Submodule trên Cadence Genus (lượt giữ phân cấp)
+**Hình 5.4.** Phân bổ Diện tích và Công suất theo 5 Submodule trên Cadence Genus (lượt giữ phân cấp)
 
 **Bảng 5.4.** Thống kê PPA tổng hợp phân rã theo 5 khối Submodule (lượt giữ phân cấp, góc SS, 200 MHz)
 

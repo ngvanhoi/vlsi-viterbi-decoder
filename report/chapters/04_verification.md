@@ -6,7 +6,7 @@ Toàn bộ các phép kiểm chứng từ phân tích tĩnh đến độ phủ m
 
 Quá trình kiểm chứng `viterbi_top` áp dụng **Directed Testbench** theo cơ chế tự kiểm (`self-checking`) bằng ngôn ngữ Verilog-2001 thuần, đối chiếu tự động đầu ra của `DUT` với dữ liệu chuẩn từ tệp `input.txt` và `Reference Model`. Kiến trúc testbench tổng thể được minh họa trong Hình 4.1.
 
-![Kiến trúc Directed Testbench (self-checking)](../diagrams_v3/fig_4_1_testbench.png)
+![Kiến trúc Directed Testbench (self-checking)](../diagrams/fig_4_1_testbench.png)
 
 **Hình 4.1.** Kiến trúc Directed Testbench (self-checking)
 
@@ -93,21 +93,21 @@ Phân tích nguyên nhân tỷ lệ khôi phục bản tin gốc (`93,75%` với
 
 Hình 4.2 đặt song song **waveform vẽ đặc tả thiết kế** (`WaveDrom`) và **waveform trích trực tiếp từ tệp mô phỏng RTL thực tế** (`VCD`) cho khung mẫu `16'hEF52 -> 8'h9A`.
 
-![Đối chiếu waveform đặc tả và waveform mô phỏng thực tế VCD khung EF52](../diagrams_v4/fig_4_2_wave_compare.png)
+![Đối chiếu waveform đặc tả và waveform mô phỏng thực tế VCD khung EF52](../diagrams/fig_4_2_wave_compare.png)
 
 **Hình 4.2.** Đối chiếu trực tiếp waveform đặc tả và waveform mô phỏng thực tế khung 16'hEF52 -> 8'h9A (C0..C12)
 
-Theo Hình 4.2, mọi điểm chuyển trạng thái `ST_IDLE -> ST_LOAD -> ST_DECODE (0..7) -> ST_DONE -> ST_IDLE`, việc bỏ qua xung nhiễu `0xAAAA` tại `C6`, xung `output_done = 1` tại `C11` và kết quả `0x9A` đều trùng khớp chính xác đến từng chu kỳ. Transcript chi tiết của bài kiểm tra mức hệ thống được hiển thị trong Hình 4.3.
+Theo Hình 4.2, mọi điểm chuyển trạng thái `ST_IDLE -> ST_LOAD -> ST_DECODE (0..7) -> ST_DONE -> ST_IDLE`, việc bỏ qua xung nhiễu `0xAAAA` tại `C6`, xung `output_done = 1` tại `C11` và kết quả `0x9A` đều trùng khớp đến từng chu kỳ. Ảnh chụp terminal thực thi kiểm tra mức hệ thống trên `Verilator 5.032` được trình bày trong Hình 4.3.
 
-![Transcript kết quả mô phỏng mức hệ thống](../diagrams_v4/fig_4_3_sim_transcript.png)
+![Ảnh chụp terminal chạy mô phỏng mức hệ thống trên Verilator 5.032](../diagrams/fig_4_3_verilator_term.png)
 
-**Hình 4.3.** Transcript kết quả mô phỏng mức hệ thống trên Verilator / QuestaSim
+**Hình 4.3.** Kết quả chạy mô phỏng mức hệ thống kiến trúc Baseline trên Verilator 5.032
 
 ## 4.6. Code Coverage Results
 
 Độ phủ mã nguồn được đo trực tiếp bằng `Siemens QuestaSim 2021.2_1` trên toàn bộ thực thể DUT `/tb_viterbi_top/dut`. Kết quả thực tế của kiến trúc Baseline đạt trọn vẹn **`100,00%` (`179 / 179` bin)** trên đủ cả 5 tiêu chí bắt buộc (`Statement`, `Branch`, `FSM`, `Conditions`, `Expressions`), được minh họa trên báo cáo HTML của QuestaSim trong Hình 4.4 và thống kê chi tiết theo từng module trong Bảng 4.5.
 
-![Báo cáo Code Coverage 100% của Baseline trên QuestaSim](../diagrams_v4/fig_4_4_cov_baseline.png)
+![Báo cáo Code Coverage 100% của Baseline trên QuestaSim](../diagrams/fig_4_4_cov_baseline.png)
 
 **Hình 4.4.** Báo cáo Code Coverage 100% (179/179 bin) của kiến trúc Baseline trên QuestaSim
 

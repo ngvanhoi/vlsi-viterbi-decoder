@@ -58,7 +58,7 @@
 - `4.4. Unit-Level Verification`: 5 testbench độc lập đạt **`371 / 371 PASS` (`0 FAIL`)**, `Bảng 4.3`.
 - `4.5. System-Level Verification & Waveform Comparison`:
   - Kết quả **`35.091 / 35.091 PASS` (`0 FAIL`)** (`13 + 256 + 34.816 + 6`), giải thích bản chất toán học tỷ lệ khôi phục bản tin gốc `93,75%` / `74,17%` do không có tail-bit (`Bảng 4.4`).
-  - Đối chiếu song song WaveDrom đặc tả và VCD mô phỏng thực (`Hình 4.2`), kèm transcript mô phỏng (`Hình 4.3`).
+  - Đối chiếu song song WaveDrom đặc tả và VCD mô phỏng thực (`Hình 4.2`), kèm ảnh chụp terminal chạy Verilator (`Hình 4.3`).
 - `4.6. Code Coverage Results`:
   - Báo cáo QuestaSim trên thực thể `/tb_viterbi_top/dut` (`Hình 4.4` & `Bảng 4.5`, đạt **`179 / 179` bin (`100,00%`)**: `Statements 85/85`, `Branches 71/71`, `Conditions 1/1`, `Expressions 12/12`, `FSM 4/4 + 6/6`, khớp ảnh chụp `fig_4_4_cov_baseline.png`).
 
@@ -75,8 +75,8 @@
   - `5.3.1. Microarchitecture Optimization`: `Hình 5.1` (`fig_5_2_opt_arch.png`) và các phương trình `(5.1)–(5.4)` cho 3 cải tiến giảm `73 bit -> 57 FF` (`acsu` 3-bit không dấu không tràn với `INIT = 4`, `max_cand = 7 <= 7`; `smu_re` 32 → 24 FF theo trạng thái; `min_selector` 1 tầng song song kết hợp `Output Gating`).
   - `5.3.2. Re-Verification of Optimized RTL`: `Hình 5.2` (`fig_5_3_opt_reverify.png`, **`138 / 138` = `100,00%`**) kèm kết quả vét cạn **`65.536 / 65.536 PASS` (`0` tràn, `max_pm = 5`, `0` sai khác Baseline)**, `Verilator`, `Yosys`, `371/371` unit-test và `35.091/35.091` system TB.
 - `5.4. Optimized Logic Synthesis & Submodule PPA`:
-  - Trích đoạn khung text báo cáo `Cadence Genus` và `Bảng 5.3`: Kết quả tổng hợp khối Top bản Tối ưu (`329` cell / `57` FF, `Cell Area 5141,88 µm²`, `Setup +674,7 ps`, `SS Vectorless 1,1932 mW`).
-  - `Hình 5.3` (`fig_5_5_genus_submodules.png`) & `Bảng 5.4`: Phân rã diện tích và công suất theo 5 submodule (`u_acsu`, `u_smu`, `u_fsm`, `u_min_sel`, `u_bmu`) từ lượt giữ phân cấp.
+  - `Hình 5.3` (`fig_5_3_genus_term.png`, ảnh chụp terminal báo cáo `Cadence Genus 21.19`) và `Bảng 5.3`: Kết quả tổng hợp khối Top bản Tối ưu (`329` cell / `57` FF, `Cell Area 5141,88 µm²`, `Setup +674,7 ps`, `SS Vectorless 1,1932 mW`).
+  - `Hình 5.4` (`fig_5_5_genus_submodules.png`) & `Bảng 5.4`: Phân rã diện tích và công suất theo 5 submodule (`u_acsu`, `u_smu`, `u_fsm`, `u_min_sel`, `u_bmu`) từ lượt giữ phân cấp.
 
 ---
 
@@ -91,13 +91,13 @@
     5. Routing, Post-Route Optimization & Final Layout + Filler (`Hình 6.5`)
 - `6.2. Physical Verification & Post-Layout SDF Simulation`:
   - Kiểm tra `verify_drc` (`0` vi phạm) và `verifyConnectivity -type all` (`0` lỗi trên 453 net).
-  - Mô phỏng hậu layout kèm trễ `SDF` (`MAXIMUM`) trên **`Cadence Xcelium 24.09` (`xrun`)** đạt **`35.075 / 35.075 PASS`** và xuất `VCD` thực tế (`Bảng 6.2` & `Hình 6.6`).
+  - Mô phỏng hậu layout kèm trễ `SDF` (`MAXIMUM`) trên **`Cadence Xcelium 24.09` (`xrun`)** đạt **`35.075 / 35.075 PASS`** và xuất `VCD` thực tế (`Hình 6.6` `fig_6_6_xcelium_term.png` & `Bảng 6.2`).
 - `6.3. Post-Layout PPA Evaluation & Comparisons`:
-  - `Bảng 6.3`, `Bảng 6.4` & `Hình 6.7`: PPA khối Top (`Die 6805,90 µm²`, `Setup +0,950 ns`, `Hold +0,078 ns`, `VCD TT 1,3293 mW`) và phân rã 5 submodule hậu layout.
+  - `Hình 6.7`, `Bảng 6.3` & `Bảng 6.4`: PPA khối Top (`Die 6805,90 µm²`, `Setup +0,950 ns`, `Hold +0,078 ns`, `VCD TT 1,3293 mW`) và phân rã 5 submodule hậu layout.
   - `Bảng 6.5`: So sánh trực tiếp Tiền Layout vs Hậu Layout trên **cùng hệ quy chiếu góc `SS` Vectorless** (`1,1932 -> 0,9356 mW`, `-21,59%`) tách bạch với `VCD` (`SS 1,0225 / TT 1,3293 mW`) kèm giải thích biến động (`%`).
   - `Bảng 6.6`: So sánh toàn diện **Baseline vs Bản Tối ưu** (`6356,89 -> 5141,88 µm²`, `Die 8322,23 -> 6805,90 µm² (-18,22%)`, `VCD TT 1,6167 -> 1,3293 mW (-17,78%)`).
 - `6.4. Frequency Sweep Analysis & Design Debugging`:
-  - `Bảng 6.7` & `Hình 6.8`: Khảo sát 4 mốc tần số trên bản Tối ưu (`200 / 225,2 / 250 / 266 MHz`), giải thích lựa chọn mốc Sign-off `200 MHz`.
+  - `Hình 6.8` & `Bảng 6.7`: Khảo sát 4 mốc tần số trên bản Tối ưu (`200 / 225,2 / 250 / 266 MHz`), giải thích lựa chọn mốc Sign-off `200 MHz`.
   - Phân tích 4 lỗi thực tế gặp phải (DRC vòng nguồn–followpin/filler, vượt trần PPA Baseline, rủi ro Hold ở góc nhanh & đường găng đầu ra, nhánh chết trong code coverage) và giải pháp khắc phục.
 
 ---

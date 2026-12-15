@@ -20,7 +20,8 @@ Viterbi_Decoder/
 ├── tb/                  # 5 unit TB + tb_viterbi_top.v + tb_viterbi_gls.v + vector kiểm thử (35.091 ca)
 ├── sim/                 # filelist.f, HTML Code Coverage DUT-only (cov_html_v8/, cov_html_v9c/)
 ├── asic/                # constraints.sdc, mmmc.view, run_{genus,innovus}.tcl, reports/, results/, report_extras/
-└── spec/                # Tài liệu đặc tả (requirements.md), outline và bản thảo báo cáo (report/chapters_v4/)
+├── report/              # Bản thảo báo cáo (chapters/), 30 hình/biểu đồ (diagrams/), scripts/, data/, outline
+└── spec/                # Tài liệu đặc tả gốc (requirements.md, Requirements.pdf, Vplan PDF)
 ```
 *(Chi tiết đối chiếu các tệp báo cáo cho cả bản Baseline `v8` và bản Tối ưu `v9c` xem tại [asic/report_extras/README.md](asic/report_extras/README.md).)*
 

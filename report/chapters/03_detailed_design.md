@@ -10,7 +10,7 @@ Khối `viterbi_top` hoạt động đồng bộ theo cạnh lên xung nhịp (`
 
 Sơ đồ khối chi tiết bên trong `viterbi_top` gồm 5 khối chức năng `fsm_controller`, `bmu`, `acsu`, `smu_re` và `min_selector` được trình bày trong Hình 3.1.
 
-![Sơ đồ khối chi tiết của viterbi_top](../diagrams_v3/fig_1_2_top_block.png)
+![Sơ đồ khối chi tiết của viterbi_top](../diagrams/fig_1_2_top_block.png)
 
 **Hình 3.1.** Sơ đồ khối chi tiết của viterbi_top
 
@@ -69,7 +69,7 @@ Các tín hiệu vào/ra của `viterbi_top` được mô tả trong Bảng 3.3.
 
 Hoạt động theo từng chu kỳ `clk` của `viterbi_top` được minh họa trên Hình 3.2 với khung vào `0xEF52` cho kết quả `0x9A`.
 
-![Timing diagram hoạt động của viterbi_top](../diagrams_v4/wavedrom/fig_2_1_top_timing.png)
+![Timing diagram hoạt động của viterbi_top](../diagrams/fig_2_1_top_timing.png)
 
 **Hình 3.2.** Timing diagram hoạt động của viterbi_top (khung vào 0xEF52, đầu ra 0x9A)
 
@@ -98,11 +98,11 @@ Các trường hợp biên của `viterbi_top` được xử lý theo quy ước
 
 Khối `fsm_controller` điều khiển tuần tự quá trình giải mã bằng máy trạng thái `Moore FSM` 4 trạng thái, kết hợp với bộ đếm bước 3 bit (`Step Counter`) và thanh ghi dịch 16 bit (`Shift Register`) để chốt dữ liệu và trích từng cặp bit `rx_pair[1:0]`. Sơ đồ chuyển trạng thái `Moore FSM` được trình bày trong Hình 3.3 và kiến trúc chi tiết của khối trong Hình 3.4.
 
-![Sơ đồ chuyển trạng thái Moore FSM của fsm_controller](../diagrams_v3/fig_3_1_fsm_states.png)
+![Sơ đồ chuyển trạng thái Moore FSM của fsm_controller](../diagrams/fig_3_1_fsm_states.png)
 
 **Hình 3.3.** Sơ đồ chuyển trạng thái Moore FSM của fsm_controller
 
-![Sơ đồ kiến trúc của fsm_controller](../diagrams_v3/fig_3_2_fsm_datapath.png)
+![Sơ đồ kiến trúc của fsm_controller](../diagrams/fig_3_2_fsm_datapath.png)
 
 **Hình 3.4.** Sơ đồ kiến trúc của fsm_controller
 
@@ -181,7 +181,7 @@ Cặp bit đầu ra `rx_pair[1:0]` đưa tới `bmu` được lấy trực tiế
 
 Hoạt động theo chu kỳ `clk` của `fsm_controller` với khung ví dụ `0xEF52` được minh họa trên Hình 3.5.
 
-![Timing diagram hoạt động của khối fsm_controller](../diagrams_v4/wavedrom/fig_3_3_fsm_timing.png)
+![Timing diagram hoạt động của khối fsm_controller](../diagrams/fig_3_3_fsm_timing.png)
 
 **Hình 3.5.** Timing diagram hoạt động của khối fsm_controller với khung 0xEF52
 
@@ -196,7 +196,7 @@ Hoạt động theo từng chu kỳ `clk` của `fsm_controller` trên Hình 3.5
 
 Khối `bmu` là mạch tổ hợp tính khoảng cách Hamming giữa cặp 2 bit nhận được `rx_pair[1:0]` và 4 nhãn nhánh kỳ vọng (`expected symbol`) `00`, `01`, `10`, `11`. Sơ đồ mạch `gate-level` của `bmu` được trình bày trong Hình 3.6, dùng chung biểu thức $s = rx_1 \oplus rx_2$ để giảm số cổng logic.
 
-![Sơ đồ mạch gate-level của khối bmu](../diagrams_v3/fig_3_4_bmu_arch.png)
+![Sơ đồ mạch gate-level của khối bmu](../diagrams/fig_3_4_bmu_arch.png)
 
 **Hình 3.6.** Sơ đồ mạch gate-level của khối bmu
 
@@ -259,11 +259,11 @@ Mạch `bmu` là mạch tổ hợp nên 4 giá trị `bm_00[1:0]..bm_11[1:0]` th
 
 Khối `acsu` cộng các giá trị `BM` từ `bmu` vào `PM` của 4 trạng thái hiện tại, so sánh hai đường đi hội tụ tại mỗi nút để chọn `survivor path`, cập nhật 4 thanh ghi `Path Metric` `pm_s00..pm_s11[4:0]` và xuất vector quyết định `surv_dec[3:0]`. Kiến trúc tổng thể gồm 2 cặp Butterfly (4 nút `ACS_Node`) được trình bày trong Hình 3.7 và chi tiết phần cứng của một nút `ACS_Node` trong Hình 3.8.
 
-![Kiến trúc 2 cặp Butterfly của khối acsu](../diagrams_v3/fig_3_5_acsu_butterfly.png)
+![Kiến trúc 2 cặp Butterfly của khối acsu](../diagrams/fig_3_5_acsu_butterfly.png)
 
 **Hình 3.7.** Kiến trúc 2 cặp Butterfly của khối acsu
 
-![Sơ đồ chi tiết một nút ACS_Node](../diagrams_v3/fig_3_6_acs_node_detail.png)
+![Sơ đồ chi tiết một nút ACS_Node](../diagrams/fig_3_6_acs_node_detail.png)
 
 **Hình 3.8.** Sơ đồ chi tiết một nút ACS_Node
 
@@ -344,7 +344,7 @@ Quy tắc cập nhật 4 thanh ghi `pm_s00[4:0]..pm_s11[4:0]` theo cạnh lên `
 
 Hình 3.9 minh họa 4 giá trị thanh ghi `pm_s00..pm_s11[4:0]` và vector quyết định tổ hợp `surv_dec[3:0]` theo từng chu kỳ `clk` với khung `0xEF52` (trong đó `bm[00..11]` ghi gọn 4 chữ số theo thứ tự `bm_00, bm_01, bm_10, bm_11`).
 
-![Timing diagram cập nhật Path Metric của khối acsu](../diagrams_v4/wavedrom/fig_3_7_acsu_timing.png)
+![Timing diagram cập nhật Path Metric của khối acsu](../diagrams/fig_3_7_acsu_timing.png)
 
 **Hình 3.9.** Timing diagram cập nhật Path Metric và surv_dec của khối acsu với khung 0xEF52
 
@@ -360,7 +360,7 @@ Diễn biến cập nhật `Path Metric` trên Hình 3.9 qua từng pha:
 
 Khối `smu_re` áp dụng kiến trúc `Register Exchange` (`RE`) gồm 4 thanh ghi dịch 8 bit `REG_S00..REG_S11` và 4 bộ chọn `MUX 2:1` 7 bit để lưu trực tiếp chuỗi `survivor path` tương ứng 4 trạng thái. Sơ đồ khối của `smu_re` được trình bày trong Hình 3.10.
 
-![Kiến trúc Register Exchange của khối smu_re](../diagrams_v3/fig_3_8_smu_re_arch.png)
+![Kiến trúc Register Exchange của khối smu_re](../diagrams/fig_3_8_smu_re_arch.png)
 
 **Hình 3.10.** Kiến trúc Register Exchange của khối smu_re
 
@@ -421,7 +421,7 @@ Quy tắc cập nhật tuần tự của `REG_S00..REG_S11` theo thứ tự ưu 
 
 Quá trình cập nhật song song 4 thanh ghi `hist_s00..hist_s11[7:0]` theo `surv_dec[3:0]` với khung ví dụ `0xEF52` được minh họa trên Hình 3.11.
 
-![Timing diagram cập nhật survivor path của khối smu_re](../diagrams_v4/wavedrom/fig_3_9_smu_timing.png)
+![Timing diagram cập nhật survivor path của khối smu_re](../diagrams/fig_3_9_smu_timing.png)
 
 **Hình 3.11.** Timing diagram cập nhật 4 thanh ghi survivor path của khối smu_re với khung 0xEF52
 
@@ -436,7 +436,7 @@ Diễn biến cập nhật thanh ghi trên Hình 3.11 gồm hai giai đoạn:
 
 Khối `min_selector` là mạch tổ hợp so sánh 4 giá trị `pm_s00[4:0]..pm_s11[4:0]` để tìm trạng thái có `PM` nhỏ nhất và xuất chuỗi `survivor path` 8 bit tương ứng ra `output_data[7:0]`. Sơ đồ cây so sánh 2 tầng (`2-level comparator tree`) và bộ chọn `MUX 4:1` được trình bày trong Hình 3.12.
 
-![Sơ đồ cây so sánh 2 tầng và bộ chọn của khối min_selector](../diagrams_v3/fig_3_10_min_selector.png)
+![Sơ đồ cây so sánh 2 tầng và bộ chọn của khối min_selector](../diagrams/fig_3_10_min_selector.png)
 
 **Hình 3.12.** Sơ đồ cây so sánh 2 tầng và bộ chọn của khối min_selector
 

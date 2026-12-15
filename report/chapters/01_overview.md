@@ -6,7 +6,7 @@ Khối `viterbi_top` thực hiện bộ giải mã Viterbi `hard-decision` cho m
 
 Sơ đồ khối của `viterbi_top` cùng 6 cổng giao diện cố định được trình bày trong Hình 1.1.
 
-![Sơ đồ khối của viterbi_top](../diagrams_v3/fig_1_1_top_black_box.png)
+![Sơ đồ khối của viterbi_top](../diagrams/fig_1_1_top_black_box.png)
 
 **Hình 1.1.** Sơ đồ khối của viterbi_top
 

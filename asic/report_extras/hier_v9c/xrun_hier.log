@@ -1,0 +1,734 @@
+xrun(64): 24.09-s013: (c) Copyright 1995-2025 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	24.09-s013: Started on Dec 14, 2026 at 12:26:38 +07
+xrun
+	-clean
+	-64bit
+	-access +r
+	-timescale 1ns/1ps
+	-define USE_SDF
+	/PDK/sky130_scl_9T_0.0.3/verilog/sky130_scl_9T.v
+	./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.v
+	./asic/report_extras/hier_v9c/tb_viterbi_gls_hier.v
+	-l asic/report_extras/hier_v9c/xrun_hier.log
+xrun: *N,CLEAN: Removing existing directory ./xcelium.d.
+file: /PDK/sky130_scl_9T_0.0.3/verilog/sky130_scl_9T.v
+	module worklib.ADDFX1:v
+		errors: 0, warnings: 0
+	module worklib.ADDHX1:v
+		errors: 0, warnings: 0
+	module worklib.AND2X1:v
+		errors: 0, warnings: 0
+	module worklib.AND2X2:v
+		errors: 0, warnings: 0
+	module worklib.AND3X1:v
+		errors: 0, warnings: 0
+	module worklib.AND3X2:v
+		errors: 0, warnings: 0
+	module worklib.AND4X1:v
+		errors: 0, warnings: 0
+	module worklib.AND4X2:v
+		errors: 0, warnings: 0
+	module worklib.AOI211X1:v
+		errors: 0, warnings: 0
+	module worklib.AOI211X2:v
+		errors: 0, warnings: 0
+	module worklib.AOI21X1:v
+		errors: 0, warnings: 0
+	module worklib.AOI21X2:v
+		errors: 0, warnings: 0
+	module worklib.AOI221X1:v
+		errors: 0, warnings: 0
+	module worklib.AOI221X2:v
+		errors: 0, warnings: 0
+	module worklib.AOI222X1:v
+		errors: 0, warnings: 0
+	module worklib.AOI222X2:v
+		errors: 0, warnings: 0
+	module worklib.AOI22X1:v
+		errors: 0, warnings: 0
+	module worklib.AOI22X2:v
+		errors: 0, warnings: 0
+	module worklib.BUFX16:v
+		errors: 0, warnings: 0
+	module worklib.BUFX2:v
+		errors: 0, warnings: 0
+	module worklib.BUFX4:v
+		errors: 0, warnings: 0
+	module worklib.BUFX8:v
+		errors: 0, warnings: 0
+	module worklib.CLKAND2X2:v
+		errors: 0, warnings: 0
+	module worklib.CLKBUFX2:v
+		errors: 0, warnings: 0
+	module worklib.CLKBUFX4:v
+		errors: 0, warnings: 0
+	module worklib.CLKBUFX8:v
+		errors: 0, warnings: 0
+	module worklib.CLKINVX1:v
+		errors: 0, warnings: 0
+	module worklib.CLKINVX2:v
+		errors: 0, warnings: 0
+	module worklib.CLKINVX4:v
+		errors: 0, warnings: 0
+	module worklib.CLKINVX8:v
+		errors: 0, warnings: 0
+	module worklib.CLKMX2X2:v
+		errors: 0, warnings: 0
+	module worklib.CLKXOR2X1:v
+		errors: 0, warnings: 0
+	module worklib.DFFRX1:v
+		errors: 0, warnings: 0
+	module worklib.DFFRX4:v
+		errors: 0, warnings: 0
+	module worklib.DFFSRX1:v
+		errors: 0, warnings: 0
+	module worklib.DFFSRX4:v
+		errors: 0, warnings: 0
+	module worklib.DFFSX1:v
+		errors: 0, warnings: 0
+	module worklib.DFFSX4:v
+		errors: 0, warnings: 0
+	module worklib.DFFX1:v
+		errors: 0, warnings: 0
+	module worklib.DFFX4:v
+		errors: 0, warnings: 0
+	module worklib.DLY1X1:v
+		errors: 0, warnings: 0
+	module worklib.DLY1X4:v
+		errors: 0, warnings: 0
+	module worklib.DLY2X4:v
+		errors: 0, warnings: 0
+	module worklib.DLY4X4:v
+		errors: 0, warnings: 0
+	module worklib.ICGX1:v
+		errors: 0, warnings: 0
+	module worklib.INVX1:v
+		errors: 0, warnings: 0
+	module worklib.INVX16:v
+		errors: 0, warnings: 0
+	module worklib.INVX2:v
+		errors: 0, warnings: 0
+	module worklib.INVX4:v
+		errors: 0, warnings: 0
+	module worklib.INVX8:v
+		errors: 0, warnings: 0
+	module worklib.MX2X1:v
+		errors: 0, warnings: 0
+	module worklib.MX2X4:v
+		errors: 0, warnings: 0
+	module worklib.MX4X1:v
+		errors: 0, warnings: 0
+	module worklib.MX4X4:v
+		errors: 0, warnings: 0
+	module worklib.NAND2X1:v
+		errors: 0, warnings: 0
+	module worklib.NAND2X2:v
+		errors: 0, warnings: 0
+	module worklib.NAND2X4:v
+		errors: 0, warnings: 0
+	module worklib.NAND3X1:v
+		errors: 0, warnings: 0
+	module worklib.NAND3X2:v
+		errors: 0, warnings: 0
+	module worklib.NAND3X4:v
+		errors: 0, warnings: 0
+	module worklib.NAND4X1:v
+		errors: 0, warnings: 0
+	module worklib.NAND4X2:v
+		errors: 0, warnings: 0
+	module worklib.NAND4X4:v
+		errors: 0, warnings: 0
+	module worklib.NOR2X1:v
+		errors: 0, warnings: 0
+	module worklib.NOR2X2:v
+		errors: 0, warnings: 0
+	module worklib.NOR2X4:v
+		errors: 0, warnings: 0
+	module worklib.NOR3X1:v
+		errors: 0, warnings: 0
+	module worklib.NOR3X2:v
+		errors: 0, warnings: 0
+	module worklib.NOR3X4:v
+		errors: 0, warnings: 0
+	module worklib.NOR4X1:v
+		errors: 0, warnings: 0
+	module worklib.NOR4X2:v
+		errors: 0, warnings: 0
+	module worklib.NOR4X4:v
+		errors: 0, warnings: 0
+	module worklib.OAI211X1:v
+		errors: 0, warnings: 0
+	module worklib.OAI211X2:v
+		errors: 0, warnings: 0
+	module worklib.OAI21X1:v
+		errors: 0, warnings: 0
+	module worklib.OAI21X2:v
+		errors: 0, warnings: 0
+	module worklib.OAI221X1:v
+		errors: 0, warnings: 0
+	module worklib.OAI221X2:v
+		errors: 0, warnings: 0
+	module worklib.OAI222X1:v
+		errors: 0, warnings: 0
+	module worklib.OAI222X2:v
+		errors: 0, warnings: 0
+	module worklib.OAI22X1:v
+		errors: 0, warnings: 0
+	module worklib.OAI22X2:v
+		errors: 0, warnings: 0
+	module worklib.OR2X1:v
+		errors: 0, warnings: 0
+	module worklib.OR2X2:v
+		errors: 0, warnings: 0
+	module worklib.OR3X1:v
+		errors: 0, warnings: 0
+	module worklib.OR3X2:v
+		errors: 0, warnings: 0
+	module worklib.OR4X1:v
+		errors: 0, warnings: 0
+	module worklib.OR4X2:v
+		errors: 0, warnings: 0
+	module worklib.SDFFRX1:v
+		errors: 0, warnings: 0
+	module worklib.SDFFRX4:v
+		errors: 0, warnings: 0
+	module worklib.SDFFSRX1:v
+		errors: 0, warnings: 0
+	module worklib.SDFFSRX4:v
+		errors: 0, warnings: 0
+	module worklib.SDFFSX1:v
+		errors: 0, warnings: 0
+	module worklib.SDFFSX4:v
+		errors: 0, warnings: 0
+	module worklib.SDFFX1:v
+		errors: 0, warnings: 0
+	module worklib.SDFFX4:v
+		errors: 0, warnings: 0
+	module worklib.TBUFX1:v
+		errors: 0, warnings: 0
+	module worklib.TBUFX4:v
+		errors: 0, warnings: 0
+	module worklib.TBUFX8:v
+		errors: 0, warnings: 0
+	module worklib.TIEHI:v
+		errors: 0, warnings: 0
+	module worklib.TIELO:v
+		errors: 0, warnings: 0
+	module worklib.TLATSRX1:v
+		errors: 0, warnings: 0
+	module worklib.TLATX1:v
+		errors: 0, warnings: 0
+	module worklib.XNOR2X1:v
+		errors: 0, warnings: 0
+	module worklib.XNOR2X2:v
+		errors: 0, warnings: 0
+	module worklib.XNOR2X4:v
+		errors: 0, warnings: 0
+	module worklib.XOR2X1:v
+		errors: 0, warnings: 0
+	module worklib.XOR2X2:v
+		errors: 0, warnings: 0
+	module worklib.XOR2X4:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_latch:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_dff_err:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_dff:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_dff_r_err:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_dff_r:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_dff_s_err:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_dff_s:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_dff_sr_err:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_dff_sr_0:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_dff_sr_1:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_latch_r:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_latch_s:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_latch_sr_0:v
+		errors: 0, warnings: 0
+	primitive worklib.altos_latch_sr_1:v
+		errors: 0, warnings: 0
+file: ./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.v
+	module worklib.acsu:v
+		errors: 0, warnings: 0
+	module worklib.bmu:v
+		errors: 0, warnings: 0
+	module worklib.fsm_controller:v
+		errors: 0, warnings: 0
+	module worklib.min_selector:v
+		errors: 0, warnings: 0
+	module worklib.smu_re:v
+		errors: 0, warnings: 0
+	module worklib.viterbi_top:v
+		errors: 0, warnings: 0
+file: ./asic/report_extras/hier_v9c/tb_viterbi_gls_hier.v
+	module worklib.tb_viterbi_gls:v
+		errors: 0, warnings: 0
+		Caching library 'worklib' ....... Done
+	Elaborating the design hierarchy:
+	Top level design units:
+		AND3X1
+		AND4X1
+		AND4X2
+		AOI211X2
+		AOI21X2
+		AOI221X2
+		AOI222X2
+		AOI22X2
+		BUFX16
+		BUFX4
+		BUFX8
+		CLKBUFX2
+		CLKBUFX4
+		CLKINVX8
+		CLKMX2X2
+		DFFRX4
+		DFFSRX1
+		DFFSRX4
+		DFFSX1
+		DFFSX4
+		DFFX1
+		DFFX4
+		DLY1X1
+		DLY1X4
+		DLY2X4
+		DLY4X4
+		ICGX1
+		INVX1
+		INVX16
+		INVX4
+		INVX8
+		MX2X4
+		MX4X1
+		MX4X4
+		NAND2X2
+		NAND2X4
+		NAND3X2
+		NAND3X4
+		NAND4X1
+		NAND4X2
+		NAND4X4
+		NOR3X2
+		NOR3X4
+		NOR4X1
+		NOR4X2
+		NOR4X4
+		OAI211X2
+		OAI21X2
+		OAI221X2
+		OAI222X1
+		OAI222X2
+		OAI22X2
+		OR3X1
+		OR3X2
+		OR4X1
+		OR4X2
+		SDFFRX1
+		SDFFRX4
+		SDFFSRX1
+		SDFFSRX4
+		SDFFSX1
+		SDFFSX4
+		SDFFX1
+		SDFFX4
+		TBUFX1
+		TBUFX4
+		TBUFX8
+		TIEHI
+		TIELO
+		TLATSRX1
+		TLATX1
+		XNOR2X1
+		XNOR2X2
+		XNOR2X4
+		XOR2X1
+		XOR2X2
+		XOR2X4
+		tb_viterbi_gls
+	Reading SDF file from location "./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf"
+	Writing compiled SDF file to "viterbi_top_pnr_hier.sdf.X".
+	Annotating SDF timing data:
+		Compiled SDF file:     viterbi_top_pnr_hier.sdf.X
+		Log file:              
+		Backannotation scope:  tb_viterbi_gls.dut
+		Configuration file:    
+		MTM control:           MAXIMUM
+		Scale factors:         
+		Scale type:            
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1595__6161 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1350>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1595__6161 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1351>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1595__6161 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1354>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1595__6161 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1355>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1596__9315 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1367>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1596__9315 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1368>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1596__9315 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1371>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1596__9315 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1372>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1599__9945 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1404>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1599__9945 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1405>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1599__9945 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1408>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1599__9945 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1409>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1600__2883 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1421>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1600__2883 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1422>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1600__2883 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1425>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1600__2883 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1426>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1601__2346 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1438>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1601__2346 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1439>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1601__2346 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1442>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1601__2346 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1443>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1603__1666 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1455>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1603__1666 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1456>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1603__1666 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1459>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1603__1666 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1460>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1604__7410 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1472>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g1604__7410 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1473>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1604__7410 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1476>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g1604__7410 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1477>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1611__4319 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1543>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1611__4319 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1544>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1611__4319 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1552>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1611__4319 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1553>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1611__4319 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1561>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1611__4319 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1562>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1612__8428 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1579>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1612__8428 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1580>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1612__8428 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1588>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1612__8428 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1589>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1612__8428 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1597>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1612__8428 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1598>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1613__5526 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1615>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1613__5526 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1616>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1613__5526 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1624>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1613__5526 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1625>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1613__5526 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1633>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1613__5526 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1634>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1614__6783 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1651>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1614__6783 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1652>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1614__6783 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1660>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1614__6783 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1661>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1614__6783 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1669>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1614__6783 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1670>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1615__3680 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1687>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1615__3680 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1688>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1615__3680 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1696>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1615__3680 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1697>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1615__3680 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1705>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1615__3680 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1706>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1616__1617 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1723>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1616__1617 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1724>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1616__1617 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1732>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1616__1617 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1733>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1616__1617 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1741>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1616__1617 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1742>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1617__2802 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1759>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1617__2802 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1760>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1617__2802 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1768>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1617__2802 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1769>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1617__2802 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1777>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1617__2802 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1778>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1618__1705 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1795>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1618__1705 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1796>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1618__1705 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1804>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1618__1705 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1805>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1618__1705 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1813>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1618__1705 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1814>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1623__7098 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1873>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1623__7098 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1874>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1623__7098 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1878>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1623__7098 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1879>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1624__6131 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1892>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1624__6131 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1893>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1624__6131 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1897>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1624__6131 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1898>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1625__1881 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1911>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1625__1881 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1912>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1625__1881 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1916>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1625__1881 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1917>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1626__5115 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1930>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1626__5115 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1931>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1626__5115 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1935>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1626__5115 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1936>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g2__7482 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1959>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) Y) of instance tb_viterbi_gls.dut.u_acsu.g2__7482 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1960>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g2__7482 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1963>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) Y) of instance tb_viterbi_gls.dut.u_acsu.g2__7482 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1964>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.203) (0.353)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 1989>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 2016>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.203) (0.353)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 2043>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.203) (0.353)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 2070>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.203) (0.353)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 2097>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.203) (0.353)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 2124>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 2151>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.203) (0.353)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 2178>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 2205>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 2232>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 2259>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.203) (0.353)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 2286>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g2 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3220>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g2 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3221>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g2 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3229>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g2 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3230>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g2 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3238>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g2 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3239>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1629 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3256>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1629 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3257>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1629 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3265>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1629 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3266>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1629 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3274>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1629 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3275>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1630 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3292>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_acsu.g1630 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3293>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1630 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3301>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_acsu.g1630 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3302>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1630 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3310>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge CI) S) of instance tb_viterbi_gls.dut.u_acsu.g1630 of module ADDFX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3311>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3459>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3486>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge S0) Y) of instance tb_viterbi_gls.dut.u_fsm.g959__5107 of module MX2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3538>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge S0) Y) of instance tb_viterbi_gls.dut.u_fsm.g959__5107 of module MX2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3539>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3564>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_fsm.g962__6260 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3588>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_fsm.g962__6260 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3589>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_fsm.g962__6260 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3593>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_fsm.g962__6260 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3594>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge S0) Y) of instance tb_viterbi_gls.dut.u_fsm.g964__8428 of module MX2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3620>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge S0) Y) of instance tb_viterbi_gls.dut.u_fsm.g964__8428 of module MX2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3621>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3646>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.203) (0.353)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3673>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3700>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3727>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3754>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3781>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3808>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3835>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3862>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3889>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3916>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3943>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3970>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.203) (0.353)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 3997>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 4024>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 4051>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 4078>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) S) of instance tb_viterbi_gls.dut.u_fsm.g989__5526 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 4162>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) S) of instance tb_viterbi_gls.dut.u_fsm.g989__5526 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 4163>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) S) of instance tb_viterbi_gls.dut.u_fsm.g989__5526 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 4167>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) S) of instance tb_viterbi_gls.dut.u_fsm.g989__5526 of module ADDHX1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 4168>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 5283>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge A) Y) of instance tb_viterbi_gls.dut.u_fsm.g1017__2346 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 5297>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge A) Y) of instance tb_viterbi_gls.dut.u_fsm.g1017__2346 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 5298>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge B) Y) of instance tb_viterbi_gls.dut.u_fsm.g1017__2346 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 5301>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge B) Y) of instance tb_viterbi_gls.dut.u_fsm.g1017__2346 of module CLKXOR2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 5302>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6529>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6556>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6583>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6610>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6637>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6664>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6691>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6718>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6745>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6772>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6799>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6826>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6853>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6880>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6907>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.163) (0.378)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6934>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6961>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 6988>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 7015>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 7042>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 7069>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 7096>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 7123>.
+xmelab: *W,SDFNG2: An SDF 2 limit timing check request (RECREM (posedge RN) (COND adacond_D (posedge CK)) (-0.164) (0.379)) contains a negative limit and was matched to 2 single limit timing checks.  Negative limit will be set to 0 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 7150>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge S0) Y) of instance tb_viterbi_gls.dut.u_smu.g1085__1666 of module MX2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 8786>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge S0) Y) of instance tb_viterbi_gls.dut.u_smu.g1085__1666 of module MX2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 8787>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge S0) Y) of instance tb_viterbi_gls.dut.u_smu.g1086__7410 of module MX2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 8801>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge S0) Y) of instance tb_viterbi_gls.dut.u_smu.g1086__7410 of module MX2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 8802>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge S0) Y) of instance tb_viterbi_gls.dut.u_smu.g1087__6417 of module MX2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 8816>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge S0) Y) of instance tb_viterbi_gls.dut.u_smu.g1087__6417 of module MX2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 8817>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (posedge S0) Y) of instance tb_viterbi_gls.dut.u_smu.g1088__5477 of module MX2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 8831>.
+xmelab: *W,SDFNEP: Unable to annotate to non-existent path (IOPATH (negedge S0) Y) of instance tb_viterbi_gls.dut.u_smu.g1088__5477 of module MX2X1 <./asic/report_extras/hier_v9c/viterbi_top_pnr_hier.sdf, line 8832>.
+	Annotation completed with 0 Errors and 195 Warnings
+	SDF statistics: 
+		 No. of Pathdelays = 4943    	 No. of Disabled Pathdelays = 0        Annotated = 83.78% (4141/4943) 
+		 No. of Tchecks    = 594     	 No. of Disabled Tchecks    = 0        Annotated = 57.58% (342.00/594) 
+
+				        Total(T) 	   Disabled(D) 	    Annotated(A)	  Percentage(A/(T-D))
+
+		Path Delays 	          4943	             0	              4141	                 83.78
+
+		$hold       	            82	             0	                 0	                  0.00
+
+		$width      	           222	             0	               171	                 77.03
+
+		$recovery   	            82	             0	                57	                 69.51
+
+		$setuphold  	           208	             0	            114.00	                 54.81
+		      $setup	           208	             0	               114	                 54.81
+		       $hold	           208	             0	               114	                 54.81
+
+	Building instance overlay tables: .................... Done
+	Generating native compiled code:
+		worklib.MX2X1:v <0x75a66246>
+			streams:   0, words:     0
+		worklib.AOI211X1:v <0x19796876>
+			streams:   0, words:     0
+		worklib.OAI211X1:v <0x3dbbf6ba>
+			streams:   0, words:     0
+		worklib.OAI221X1:v <0x7986e7e7>
+			streams:   0, words:     0
+		worklib.AOI22X1:v <0x2bc946c5>
+			streams:   0, words:     0
+		worklib.AOI222X1:v <0x70d701b2>
+			streams:   0, words:     0
+		worklib.AOI222X1:v <0x10ca3481>
+			streams:   0, words:     0
+		worklib.MX2X1:v <0x267c8e69>
+			streams:   0, words:     0
+		worklib.OAI22X1:v <0x6fb7cd92>
+			streams:   0, words:     0
+		worklib.AOI22X1:v <0x03278fae>
+			streams:   0, words:     0
+		worklib.AOI221X1:v <0x7f5f17e9>
+			streams:   0, words:     0
+		worklib.AOI222X1:v <0x40ea3f5d>
+			streams:   0, words:     0
+		worklib.DFFRX1:v <0x5e9bcf5e>
+			streams:   0, words:     0
+		worklib.DFFRX1:v <0x5760b7dc>
+			streams:   0, words:     0
+		worklib.ADDHX1:v <0x0bcbe995>
+			streams:   0, words:     0
+		worklib.ADDFX1:v <0x357b5d58>
+			streams:   0, words:     0
+		worklib.CLKXOR2X1:v <0x0a786b5c>
+			streams:   0, words:     0
+		worklib.AOI21X1:v <0x295d9ab6>
+			streams:   0, words:     0
+		worklib.OAI21X1:v <0x7ff42098>
+			streams:   0, words:     0
+		worklib.viterbi_top:v <0x515d8e07>
+			streams:   0, words:     0
+		worklib.tb_viterbi_gls:v <0x75ce5bd6>
+			streams:   6, words: 34188
+		worklib.XOR2X4:v <0x05d3ef79>
+			streams:   0, words:     0
+		worklib.XOR2X2:v <0x14d6402c>
+			streams:   0, words:     0
+		worklib.XOR2X1:v <0x18f9fc7d>
+			streams:   0, words:     0
+		worklib.XNOR2X4:v <0x440215c7>
+			streams:   0, words:     0
+		worklib.XNOR2X2:v <0x57cd0c52>
+			streams:   0, words:     0
+		worklib.XNOR2X1:v <0x739203b8>
+			streams:   0, words:     0
+		worklib.TLATX1:v <0x48764156>
+			streams:   0, words:     0
+		worklib.TLATSRX1:v <0x106b893f>
+			streams:   0, words:     0
+		worklib.SDFFX4:v <0x6cf2db0c>
+			streams:   0, words:     0
+		worklib.SDFFX1:v <0x75fbb2aa>
+			streams:   0, words:     0
+		worklib.SDFFSX4:v <0x0d2ba36a>
+			streams:   0, words:     0
+		worklib.SDFFSX1:v <0x5053cadd>
+			streams:   0, words:     0
+		worklib.SDFFSRX4:v <0x4050198c>
+			streams:   0, words:     0
+		worklib.SDFFSRX1:v <0x4b650e2b>
+			streams:   0, words:     0
+		worklib.SDFFRX4:v <0x3e51d5d5>
+			streams:   0, words:     0
+		worklib.SDFFRX1:v <0x6329bc62>
+			streams:   0, words:     0
+		worklib.OAI22X2:v <0x3b5bf6dd>
+			streams:   0, words:     0
+		worklib.OAI222X2:v <0x3eb0aaaa>
+			streams:   0, words:     0
+		worklib.OAI222X1:v <0x6a092224>
+			streams:   0, words:     0
+		worklib.OAI221X2:v <0x375e4ca4>
+			streams:   0, words:     0
+		worklib.OAI21X2:v <0x16e086d5>
+			streams:   0, words:     0
+		worklib.OAI211X2:v <0x398ef55b>
+			streams:   0, words:     0
+		worklib.MX4X4:v <0x19d69454>
+			streams:   0, words:     0
+		worklib.MX4X1:v <0x4a90938a>
+			streams:   0, words:     0
+		worklib.MX2X4:v <0x2a5acb0c>
+			streams:   0, words:     0
+		worklib.ICGX1:v <0x28bc05b7>
+			streams:   0, words:     0
+		worklib.DFFX4:v <0x546a14eb>
+			streams:   0, words:     0
+		worklib.DFFX1:v <0x3b9bf697>
+			streams:   0, words:     0
+		worklib.DFFSX4:v <0x6f01fa3c>
+			streams:   0, words:     0
+		worklib.DFFSX1:v <0x47158230>
+			streams:   0, words:     0
+		worklib.DFFSRX4:v <0x1fe65a34>
+			streams:   0, words:     0
+		worklib.DFFSRX1:v <0x37b7eb7c>
+			streams:   0, words:     0
+		worklib.DFFRX4:v <0x2cd2e222>
+			streams:   0, words:     0
+		worklib.CLKMX2X2:v <0x38a75e9d>
+			streams:   0, words:     0
+		worklib.AOI22X2:v <0x1b65edde>
+			streams:   0, words:     0
+		worklib.AOI222X2:v <0x70cb92b8>
+			streams:   0, words:     0
+		worklib.AOI221X2:v <0x7494878f>
+			streams:   0, words:     0
+		worklib.AOI21X2:v <0x1c058169>
+			streams:   0, words:     0
+		worklib.AOI211X2:v <0x50274b14>
+			streams:   0, words:     0
+	Building instance specific data structures.
+	Loading native compiled code:     .................... Done
+	Design hierarchy summary:
+		                     Instances  Unique
+		Modules:                   450     116
+		UDPs:                      147      14
+		Primitives:              2,228       5
+		Timing outputs:            532      99
+		Registers:                 105      63
+		Scalar wires:              676       -
+		Expanded wires:             16       1
+		Initial blocks:              4       4
+		Pseudo assignments:          1       -
+		Timing checks:             802     120
+		Interconnect:              961       4
+		Delayed tcheck signals:    176     121
+		Simulation timescale:     10ps
+	Writing initial simulation snapshot: worklib.AND3X1:v
+Loading snapshot worklib.AND3X1:v .................... Done
+xcelium> source /Cadence/XCELIUM2409/tools/xcelium/files/xmsimrc
+xcelium> run
+=== GLS SUMMARY (200 MHz, SDF) ===
+Clean:   PASS=256 FAIL=0
+Error:   PASS=34816 FAIL=0
+Corners: PASS=3 FAIL=0
+TOTAL FAIL: 0
+GLS ALL TESTS PASSED
+Simulation complete via $finish(1) at time 1929132500 PS + 0
+./asic/report_extras/hier_v9c/tb_viterbi_gls_hier.v:188         $finish;
+xcelium> exit
+TOOL:	xrun(64)	24.09-s013: Exiting on Dec 14, 2026 at 12:26:51 +07  (total: 00:00:13)

@@ -1,0 +1,948 @@
+
+Cadence Innovus(TM) Implementation System.
+Copyright 2021 Cadence Design Systems, Inc. All rights reserved worldwide.
+
+Version:	v21.19-s058_1, built Thu Apr 4 09:59:17 PDT 2024
+Options:	-no_gui -files ./asic/report_extras/run_vcd_power_hier.tcl 
+Date:		Mon Dec 14 12:26:52 2026
+Host:		edabk (x86_64 w/Linux 3.10.0-1160.119.1.el7.x86_64) (24cores*48cpus*AMD EPYC 7402 24-Core Processor 512KB)
+OS:		CentOS Linux 7 (Core)
+
+License:
+		[12:26:52.445841] Configured Lic search path (21.01-s002): 5280@192.168.32.10
+
+		invs	Innovus Implementation System	21.1	checkout succeeded
+		8 CPU jobs allowed with the current license(s). Use setMultiCpuUsage to set your required CPU count.
+Create and set the environment variable TMPDIR to /tmp/innovus_temp_10964_edabk_thuy_k68_VH5WWO.
+
+Change the soft stacksize limit to 0.2%RAM (773 mbytes). Set global soft_stack_size_limit to change the value.
+
+**INFO:  MMMC transition support version v31-84 
+
+[INFO] Loading Pegasus 24.11 fill procedures
+**WARN: Tk package not loaded. The Pegasus fill DRC monitor is disabled.
+Sourcing file "./asic/report_extras/run_vcd_power_hier.tcl" ...
+#% Begin load design ... (date=12/14 12:27:13, mem=686.6M)
+Loading design 'viterbi_top' saved by 'Innovus' '21.19-s058_1' on 'Mon Dec 14 12:26:35 2026'.
+% Begin Load MMMC data ... (date=12/14 12:27:14, mem=688.2M)
+% End Load MMMC data ... (date=12/14 12:27:14, total cpu=0:00:00.0, real=0:00:00.0, peak res=689.2M, current mem=689.2M)
+
+Loading LEF file /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/libs/lef/sky130_scl_9T.tlef ...
+
+Loading LEF file /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/libs/lef/sky130_scl_9T.lef ...
+**WARN: (IMPLF-108):	There is no overlap layer defined in any LEF file
+so you are unable to create rectilinear partition in a hierarchical flow.
+Set DBUPerIGU to M2 pitch 460.
+**WARN: (IMPLF-201):	Pin 'ECK' in macro 'ICGX1' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'QN' in macro 'TLATSRX1' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Q' in macro 'TLATSRX1' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'QN' in macro 'TLATX1' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Q' in macro 'TLATX1' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'TIELO' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'TIEHI' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'OAI222X1' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'NAND2X1' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'NAND4X1' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'NOR3X2' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'AOI22X2' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'DLY1X4' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'CLKXOR2X1' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'AOI21X2' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'DLY2X4' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'DLY4X4' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'MX2X1' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'MX4X1' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (IMPLF-201):	Pin 'Y' in macro 'TBUFX4' has no ANTENNADIFFAREA value defined. The library data is incomplete and some process antenna rules will not be checked correctly.
+Type 'man IMPLF-201' for more detail.
+**WARN: (EMS-27):	Message (IMPLF-201) has exceeded the current message display limit of 20.
+To increase the message display limit, refer to the product command reference manual.
+
+##  Check design process and node:  
+##  Both design process and tech node are not set.
+
+Loading view definition file from /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/viewDefinition.tcl
+Reading lib_ss timing library '/PDK/sky130_scl_9T_0.0.3/lib/sky130_ss_1.62_125_nldm.lib' ...
+Read 109 cells in library 'sky130_ss_1.62_125' 
+Reading lib_ff timing library '/PDK/sky130_scl_9T_0.0.3/lib/sky130_ff_1.98_0_nldm.lib' ...
+Read 109 cells in library 'sky130_ff_1.98_0' 
+*** End library_loading (cpu=0.01min, real=0.00min, mem=18.0M, fe_cpu=0.36min, fe_real=0.37min, fe_mem=973.0M) ***
+% Begin Load netlist data ... (date=12/14 12:27:14, mem=704.2M)
+*** Begin netlist parsing (mem=973.0M) ***
+Created 109 new cells from 2 timing libraries.
+Reading netlist ...
+Backslashed names will retain backslash and a trailing blank character.
+Reading verilogBinary netlist '/home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/vbin/viterbi_top.v.bin'
+
+*** Memory Usage v#1 (Current mem = 986.066M, initial mem = 478.109M) ***
+*** End netlist parsing (cpu=0:00:00.0, real=0:00:00.0, mem=986.1M) ***
+% End Load netlist data ... (date=12/14 12:27:14, total cpu=0:00:00.0, real=0:00:00.0, peak res=709.4M, current mem=709.4M)
+Set top cell to viterbi_top.
+Hooked 218 DB cells to tlib cells.
+Starting recursive module instantiation check.
+No recursion found.
+Building hierarchical netlist for Cell viterbi_top ...
+*** Netlist is unique.
+** info: there are 231 modules.
+** info: there are 366 stdCell insts.
+
+*** Memory Usage v#1 (Current mem = 1026.492M, initial mem = 478.109M) ***
+*info: set bottom ioPad orient R0
+**WARN: (IMPFP-3961):	The techSite 'CornerSite' has no related standard cells in the LEF/OA library. The calculations for this site type cannot be made unless standard cell models of this type exist in the LEF/OA library. Ignore this warning if the SITE is not used by the library. Alternatively, remove the SITE definition for the LEF/OA library to avoid this message.
+Type 'man IMPFP-3961' for more detail.
+**WARN: (IMPFP-3961):	The techSite 'IOSite' has no related standard cells in the LEF/OA library. The calculations for this site type cannot be made unless standard cell models of this type exist in the LEF/OA library. Ignore this warning if the SITE is not used by the library. Alternatively, remove the SITE definition for the LEF/OA library to avoid this message.
+Type 'man IMPFP-3961' for more detail.
+Start create_tracks
+Generated pitch 3.66 in met5 is different from 3.22 defined in technology file in preferred direction.
+Generated pitch 0.615 in met4 is different from 0.69 defined in technology file in preferred direction.
+Generated pitch 0.61 in met3 is different from 0.69 defined in technology file in preferred direction.
+Loading preference file /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/gui.pref.tcl ...
+##  Process: 130           (User Set)               
+##     Node: (not set)                           
+
+##  Check design process and node:  
+##  Design tech node is not set.
+
+Applying the recommended capacitance filtering threshold values for 130nm process node: total_c_th=0, relative_c_th=1 and coupling_c_th=0.4.
+	These values will be used by all post-route extraction engines, including TQuantus, IQuantus and Quantus QRC extraction.
+	Capacitance filtering mode(-capFilterMode option of the setExtractRCMode) is 'relAndCoup' for all engines.
+	The accuracy mode for postRoute effortLevel low extraction will be set to 'standard'.
+	Default value for EffortLevel(-effortLevel option of the setExtractRCMode) in postRoute extraction mode is 'low'.
+**WARN: (IMPOPT-3602):	The specified path group name tdgp_reg2reg_default is not defined.
+Type 'man IMPOPT-3602' for more detail.
+Effort level <high> specified for tdgp_reg2reg_default path_group
+Slack adjustment of -0 applied on tdgp_reg2reg_default path_group
+Slack adjustment of -0 applied on <default> path group
+**WARN: (IMPOPT-3602):	The specified path group name reg2reg is not defined.
+Type 'man IMPOPT-3602' for more detail.
+Effort level <high> specified for reg2reg path_group
+Slack adjustment of -0 applied on reg2reg path_group
+**WARN: (IMPTCM-77):	Option "-drouteStartIteration" for command setNanoRouteMode is obsolete and will be removed in a future release. The obsolete option still works in this release but to avoid this warning and to ensure compatibility with future releases, remove the obsolete option from your script.
+AAE_INFO: switching -siAware from false to true ...
+AAE_INFO: The setting is changed from false to true in setDelayCalMode -SIAware
+Setting stripe extending to closest ring.
+Change floorplan default-technical-site to 'CoreSite'.
+*Info: initialize multi-corner CTS.
+Reading lib_tt timing library '/PDK/sky130_scl_9T_0.0.3/lib/sky130_tt_1.8_25_nldm.lib' ...
+Read 109 cells in library 'sky130_tt_1.8_25' 
+Total number of combinational cells: 87
+Total number of sequential cells: 19
+Total number of tristate cells: 3
+Total number of level shifter cells: 0
+Total number of power gating cells: 0
+Total number of isolation cells: 0
+Total number of power switch cells: 0
+Total number of pulse generator cells: 0
+Total number of always on buffers: 0
+Total number of retention cells: 0
+Total number of physical cells: 0
+List of usable buffers: BUFX16 BUFX2 BUFX4 BUFX8 CLKBUFX2 CLKBUFX4 CLKBUFX8
+Total number of usable buffers: 7
+List of unusable buffers:
+Total number of unusable buffers: 0
+List of usable inverters: CLKINVX1 INVX1 CLKINVX2 CLKINVX4 CLKINVX8 INVX16 INVX2 INVX4 INVX8
+Total number of usable inverters: 9
+List of unusable inverters:
+Total number of unusable inverters: 0
+List of identified usable delay cells: DLY1X1 DLY1X4 DLY2X4 DLY4X4
+Total number of identified usable delay cells: 4
+List of identified unusable delay cells:
+Total number of identified unusable delay cells: 0
+Reading floorplan file - /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/viterbi_top.fp.gz (mem = 1289.0M).
+% Begin Load floorplan data ... (date=12/14 12:27:15, mem=1003.7M)
+*info: reset 496 existing net BottomPreferredLayer and AvoidDetour
+Deleting old partition specification.
+Set FPlanBox to (0 0 84180 83260)
+**WARN: (IMPFP-3961):	The techSite 'CornerSite' has no related standard cells in the LEF/OA library. The calculations for this site type cannot be made unless standard cell models of this type exist in the LEF/OA library. Ignore this warning if the SITE is not used by the library. Alternatively, remove the SITE definition for the LEF/OA library to avoid this message.
+Type 'man IMPFP-3961' for more detail.
+**WARN: (IMPFP-3961):	The techSite 'IOSite' has no related standard cells in the LEF/OA library. The calculations for this site type cannot be made unless standard cell models of this type exist in the LEF/OA library. Ignore this warning if the SITE is not used by the library. Alternatively, remove the SITE definition for the LEF/OA library to avoid this message.
+Type 'man IMPFP-3961' for more detail.
+Start create_tracks
+Generated pitch 3.66 in met5 is different from 3.22 defined in technology file in preferred direction.
+Generated pitch 0.615 in met4 is different from 0.69 defined in technology file in preferred direction.
+Generated pitch 0.61 in met3 is different from 0.69 defined in technology file in preferred direction.
+ ... processed partition successfully.
+Reading binary special route file /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/viterbi_top.fp.spr.gz (Created by Innovus v21.19-s058_1 on Mon Dec 14 12:26:34 2026, version: 1)
+Convert 0 swires and 0 svias from compressed groups
+14 swires and 22 svias were compressed
+32 swires and 76 svias were decompressed from small or sparse groups
+Ending "Read special route file" (total cpu=0:00:00.0, real=0:00:00.0, peak res=1004.5M, current mem=1004.5M)
+There are 3 nets with weight being set
+There are 3 nets with bottomPreferredRoutingLayer being set
+There are 3 nets with avoidDetour being set
+Extracting standard cell pins and blockage ...... 
+Pin and blockage extraction finished
+Delete all existing relative floorplan constraints.
+% End Load floorplan data ... (date=12/14 12:27:16, total cpu=0:00:00.1, real=0:00:01.0, peak res=1005.1M, current mem=1005.1M)
+Reading congestion map file /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/viterbi_top.route.congmap.gz ...
+% Begin Load SymbolTable ... (date=12/14 12:27:16, mem=1005.3M)
+Suppress "**WARN ..." messages.
+Un-suppress "**WARN ..." messages.
+% End Load SymbolTable ... (date=12/14 12:27:16, total cpu=0:00:00.0, real=0:00:00.0, peak res=1005.6M, current mem=1005.6M)
+Loading place ...
+% Begin Load placement data ... (date=12/14 12:27:16, mem=1005.6M)
+Reading placement file - /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/viterbi_top.place.gz.
+** Reading stdCellPlacement_binary (Created by Innovus v21.19-s058_1 on Mon Dec 14 12:26:34 2026, version# 2) ...
+Read Views for adaptive view pruning ...
+Read 1 views from Binary DB for adaptive view pruning
+view_ss
+*** Checked 4 GNC rules.
+*** applyConnectGlobalNets disabled.
+*** Completed restorePlace (cpu=0:00:00.0 real=0:00:00.0 mem=1292.0M) ***
+Total net length = 6.620e+03 (3.587e+03 3.033e+03) (ext = 4.827e+02)
+% End Load placement data ... (date=12/14 12:27:16, total cpu=0:00:00.0, real=0:00:00.0, peak res=1006.7M, current mem=1006.7M)
+Reading PG file /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/viterbi_top.pg.gz, version#2, (Created by Innovus v21.19-s058_1 on       Mon Dec 14 12:26:34 2026)
+*** Completed restorePGFile (cpu=0:00:00.0 real=0:00:00.0 mem=1289.0M) ***
+% Begin Load routing data ... (date=12/14 12:27:17, mem=1006.8M)
+Reading routing file - /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/viterbi_top.route.gz.
+Reading Innovus routing data (Created by Innovus v21.19-s058_1 on Mon Dec 14 12:26:34 2026 Format: 20.1) ...
+*** Total 461 nets are successfully restored.
+*** Completed restoreRoute (cpu=0:00:00.0 real=0:00:00.0 mem=1290.0M) ***
+% End Load routing data ... (date=12/14 12:27:17, total cpu=0:00:00.0, real=0:00:00.0, peak res=1008.7M, current mem=1007.7M)
+Loading Drc markers ...
+... 4 markers are loaded ...
+... 0 geometry drc markers are loaded ...
+... 0 antenna drc markers are loaded ...
+TAT_INFO: restoreCongMap REAL = 0 : CPU = 0 : MEM = 0.
+Reading property file /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/viterbi_top.prop
+*** Completed restoreProperty (cpu=0:00:00.0 real=0:00:00.0 mem=1293.0M) ***
+Reading dirtyarea snapshot file /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/viterbi_top.db.da.gz (Create by Innovus v21.19-s058_1 on Mon Dec 14 12:26:34 2026, version: 6).
+Loading preRoute extraction data from directory '/home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/extraction/' ...
+Extraction setup Started 
+Initializing multi-corner RC extraction with 1 active RC Corners ...
+Captable file(s) not specified in multi-corner setup. PreRoute extraction will use technology file. For postRoute extraction, default value for effort level would be 'medium' and effort level 'low' would not be allowed.
+Generating auto layer map file.
+Loading preRoute extracted patterns from file '/home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/viterbi_top.techData.gz' ...
+Completed (cpu: 0:00:00.3 real: 0:00:00.0)
+Set Shrink Factor to 1.00000
+Summary of Active RC-Corners : 
+ 
+ Analysis View: view_ss
+    RC-Corner Name        : rc_typ
+    RC-Corner Index       : 0
+    RC-Corner Temperature : 25 Celsius
+    RC-Corner Cap Table   : ''
+    RC-Corner PreRoute Res Factor         : 1
+    RC-Corner PreRoute Cap Factor         : 1
+    RC-Corner PostRoute Res Factor        : 1 {1 1 1}
+    RC-Corner PostRoute Cap Factor        : 1 {1 1 1}
+    RC-Corner PostRoute XCap Factor       : 1 {1 1 1}
+    RC-Corner PreRoute Clock Res Factor   : 1	[Derived from postRoute_res (effortLevel low)]
+    RC-Corner PreRoute Clock Cap Factor   : 1	[Derived from postRoute_cap (effortLevel low)]
+    RC-Corner PostRoute Clock Cap Factor  : 1 {1 1 1} 	[Derived from postRoute_cap (effortLevel low)]
+    RC-Corner PostRoute Clock Res Factor  : 1 {1 1 1} 	[Derived from postRoute_res (effortLevel low)]
+    RC-Corner PostRoute Clock coupling capacitance Factor : 1 {1 1 1} 
+    RC-Corner Technology file: '/home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/libs/mmmc/rc_typ/qrcTechFile_RCgen'
+ 
+ Analysis View: view_tt
+    RC-Corner Name        : rc_typ
+    RC-Corner Index       : 0
+    RC-Corner Temperature : 25 Celsius
+    RC-Corner Cap Table   : ''
+    RC-Corner PreRoute Res Factor         : 1
+    RC-Corner PreRoute Cap Factor         : 1
+    RC-Corner PostRoute Res Factor        : 1 {1 1 1}
+    RC-Corner PostRoute Cap Factor        : 1 {1 1 1}
+    RC-Corner PostRoute XCap Factor       : 1 {1 1 1}
+    RC-Corner PreRoute Clock Res Factor   : 1	[Derived from postRoute_res (effortLevel low)]
+    RC-Corner PreRoute Clock Cap Factor   : 1	[Derived from postRoute_cap (effortLevel low)]
+    RC-Corner PostRoute Clock Cap Factor  : 1 {1 1 1} 	[Derived from postRoute_cap (effortLevel low)]
+    RC-Corner PostRoute Clock Res Factor  : 1 {1 1 1} 	[Derived from postRoute_res (effortLevel low)]
+    RC-Corner PostRoute Clock coupling capacitance Factor : 1 {1 1 1} 
+    RC-Corner Technology file: '/home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/libs/mmmc/rc_typ/qrcTechFile_RCgen'
+ 
+ Analysis View: view_ff
+    RC-Corner Name        : rc_typ
+    RC-Corner Index       : 0
+    RC-Corner Temperature : 25 Celsius
+    RC-Corner Cap Table   : ''
+    RC-Corner PreRoute Res Factor         : 1
+    RC-Corner PreRoute Cap Factor         : 1
+    RC-Corner PostRoute Res Factor        : 1 {1 1 1}
+    RC-Corner PostRoute Cap Factor        : 1 {1 1 1}
+    RC-Corner PostRoute XCap Factor       : 1 {1 1 1}
+    RC-Corner PreRoute Clock Res Factor   : 1	[Derived from postRoute_res (effortLevel low)]
+    RC-Corner PreRoute Clock Cap Factor   : 1	[Derived from postRoute_cap (effortLevel low)]
+    RC-Corner PostRoute Clock Cap Factor  : 1 {1 1 1} 	[Derived from postRoute_cap (effortLevel low)]
+    RC-Corner PostRoute Clock Res Factor  : 1 {1 1 1} 	[Derived from postRoute_res (effortLevel low)]
+    RC-Corner PostRoute Clock coupling capacitance Factor : 1 {1 1 1} 
+    RC-Corner Technology file: '/home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/libs/mmmc/rc_typ/qrcTechFile_RCgen'
+Initializing multi-corner resistance tables ...
+Default value for postRoute extraction mode's effortLevel (-effortLevel option of setExtractRCMode) changed to 'medium'.
+Start generating vias ..
+#Skip building auto via since it is not turned on.
+Extracting standard cell pins and blockage ...... 
+Pin and blockage extraction finished
+Via generation completed.
+% Begin Load power constraints ... (date=12/14 12:27:19, mem=1035.5M)
+source /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/viterbi_top_power_constraints.tcl
+'set_default_switching_activity' finished successfully.
+% End Load power constraints ... (date=12/14 12:27:19, total cpu=0:00:00.0, real=0:00:00.0, peak res=1042.0M, current mem=1042.0M)
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (EMS-27):	Message (IMPCTE-290) has exceeded the current message display limit of 20.
+To increase the message display limit, refer to the product command reference manual.
+% Begin load AAE data ... (date=12/14 12:27:19, mem=1086.0M)
+AAE DB initialization (MEM=1402.73 CPU=0:00:00.0 REAL=0:00:00.0) 
+% End load AAE data ... (date=12/14 12:27:19, total cpu=0:00:00.6, real=0:00:00.0, peak res=1091.3M, current mem=1091.3M)
+Restoring CCOpt config...
+  Extracting original clock gating for clk...
+    clock_tree clk contains 57 sinks and 0 clock gates.
+  Extracting original clock gating for clk done.
+  The skew group clk/cm_func was created. It contains 57 sinks and 1 sources.
+  The skew group clk/cm_func was created. It contains 57 sinks and 1 sources.
+Restoring CCOpt config done.
+Total number of combinational cells: 87
+Total number of sequential cells: 19
+Total number of tristate cells: 3
+Total number of level shifter cells: 0
+Total number of power gating cells: 0
+Total number of isolation cells: 0
+Total number of power switch cells: 0
+Total number of pulse generator cells: 0
+Total number of always on buffers: 0
+Total number of retention cells: 0
+Total number of physical cells: 0
+List of usable buffers: BUFX16 BUFX2 BUFX4 BUFX8 CLKBUFX2 CLKBUFX4 CLKBUFX8
+Total number of usable buffers: 7
+List of unusable buffers:
+Total number of unusable buffers: 0
+List of usable inverters: CLKINVX1 INVX1 CLKINVX2 CLKINVX4 CLKINVX8 INVX16 INVX2 INVX4 INVX8
+Total number of usable inverters: 9
+List of unusable inverters:
+Total number of unusable inverters: 0
+List of identified usable delay cells: DLY1X1 DLY1X4 DLY2X4 DLY4X4
+Total number of identified usable delay cells: 4
+List of identified unusable delay cells:
+Total number of identified unusable delay cells: 0
+**WARN: (IMPCTE-107):	The following globals have been obsoleted since version . They will be removed in the next release. 
+timing_enable_separate_device_slew_effect_sensitivities
+#% End load design ... (date=12/14 12:27:19, total cpu=0:00:04.0, real=0:00:06.0, peak res=1120.5M, current mem=1094.5M)
+
+*** Summary of all messages that are not suppressed in this session:
+Severity  ID               Count  Summary                                  
+WARNING   IMPLF-201          129  Pin '%s' in macro '%s' has no ANTENNADIF...
+WARNING   IMPLF-108            1  There is no overlap layer defined in any...
+WARNING   IMPFP-3961           4  The techSite '%s' has no related standar...
+WARNING   IMPOPT-3602          2  The specified path group name %s is not ...
+WARNING   IMPCTE-290         576  Could not locate cell %s in any library ...
+WARNING   IMPCTE-107           1  The following globals have been obsolete...
+WARNING   IMPTCM-77            1  Option "%s" for command %s is obsolete a...
+*** Message Summary: 714 warning(s), 0 error(s)
+
+
+Power Net Detected:
+        Voltage	    Name
+             0V	    VSS
+          1.62V	    VDD
+Using Power View: view_ss.
+AAE_INFO: opIsDesignInPostRouteState() is 1
+AAE_INFO: resetNetProps viewIdx 0 
+AAE_INFO: resetNetProps viewIdx 1 
+Starting SI iteration 1 using Infinite Timing Windows
+#################################################################################
+# Design Stage: PostRoute
+# Design Name: viterbi_top
+# Design Mode: 130nm
+# Analysis Mode: MMMC OCV 
+# Parasitics Mode: No SPEF/RCDB 
+# Signoff Settings: SI On 
+#################################################################################
+#create default rule from bind_ndr_rule rule=0x7f1c7d242e20 0x7f1c55f85538
+#num needed restored net=0
+#need_extraction net=0 (total=496)
+#Extract in post route mode
+#Finish check_net_pin_list step Enter extract_rc_in_nr_cmd
+#Fast data preparation for tQuantus.
+#Start routing data preparation on Mon Dec 14 12:27:20 2026
+#
+#WARNING (NRDB-2040) Rule LEF_DEFAULT doesn't specify any vias that satisfy all of the area rules for layer met3 
+# met1         H   Track-Pitch = 0.4600    Line-2-Via Pitch = 0.3400
+# met2         V   Track-Pitch = 0.4600    Line-2-Via Pitch = 0.3400
+# met3         H   Track-Pitch = 0.6100    Line-2-Via Pitch = 0.6100
+# met4         V   Track-Pitch = 0.6150    Line-2-Via Pitch = 0.6150
+# met5         H   Track-Pitch = 3.6600    Line-2-Via Pitch = 3.2000
+#Regenerating Ggrids automatically.
+#Auto generating G-grids with size=15 tracks, using layer met3's pitch = 0.6150.
+#Using automatically generated G-grids.
+#Done routing data preparation.
+#cpu time = 00:00:00, elapsed time = 00:00:00, memory = 1099.29 (MB), peak = 1120.48 (MB)
+#Start routing data preparation on Mon Dec 14 12:27:20 2026
+#
+#Minimum voltage of a net in the design = 0.000.
+#Maximum voltage of a net in the design = 1.980.
+#Voltage range [0.000 - 1.980] has 494 nets.
+#Voltage range [1.620 - 1.980] has 1 net.
+#Voltage range [0.000 - 0.000] has 1 net.
+#Build and mark too close pins for the same net.
+#Bottom routing layer index=1(met1), bottom routing layer for shielding=1(met1), bottom shield layer=1(met1)
+#shield_bottom_stripe_layer=1(met1), shield_top_stripe_layer=5(met5)
+#pin_access_rlayer=2(met2)
+#shield_top_dpt_rlayer=-1 top_rlayer=5 top_trim_metal_rlayer=-1 rlayer_lowest=1 bottom_rlayer=1
+#enable_trim_layer_shield=F enable_dpt_layer_shield=F has_line_end_grid=F
+#Regenerating Ggrids automatically.
+#Auto generating G-grids with size=15 tracks, using layer met3's pitch = 0.6150.
+#Using automatically generated G-grids.
+#Done routing data preparation.
+#cpu time = 00:00:00, elapsed time = 00:00:00, memory = 1107.02 (MB), peak = 1120.48 (MB)
+#
+#Start tQuantus RC extraction...
+#Start building rc corner(s)...
+#Number of RC Corner = 1
+#Corner rc_typ /PDK/sky130_scl_9T_0.0.3/pgv/tech_pgv/techonly.cl/qrcTechFile_RCgen 25.000000 (real) 
+#(i=5, n=5 1000)
+#metal1 -> met1 (1)
+#metal2 -> met2 (2)
+#metal3 -> met3 (3)
+#metal4 -> met4 (4)
+#metal5 -> met5 (5)
+#SADV-On
+# Corner(s) : 
+#rc_typ [25.00]
+# Corner id: 0
+# Layout Scale: 1.000000
+# Has Metal Fill model: yes
+# Temperature was set
+# Temperature : 25.000000
+# Ref. Temp   : 25.000000
+#SADV-Off
+#
+#layer[5] tech width 1600 != ict width 800.0
+#
+#layer[5] tech spc 1600 != ict spc 800.0
+#total pattern=35 [5, 90]
+#Reading previously stored rc_model file ( /home/thuy_k68/Documents/Viterbi_Decoder/asic/report_extras/hier_v9c/viterbi_top_pnr_hier.enc.dat/libs/misc/rc_model.bin ) ...
+#found CAPMODEL /PDK/sky130_scl_9T_0.0.3/pgv/tech_pgv/techonly.cl/qrcTechFile_RCgen
+#found RESMODEL /PDK/sky130_scl_9T_0.0.3/pgv/tech_pgv/techonly.cl/qrcTechFile_RCgen 25.000000 
+#number model r/c [1,1] [5,90] read
+#0 rcmodel(s) requires rebuild
+#Build RC corners: cpu time = 00:00:00, elapsed time = 00:00:01, memory = 1113.61 (MB), peak = 1120.48 (MB)
+#Finish check_net_pin_list step Enter extract
+#Start init net ripin tree building
+#Finish init net ripin tree building
+#Cpu time = 00:00:00
+#Elapsed time = 00:00:00
+#Increased memory = 0.02 (MB)
+#Total memory = 1113.63 (MB)
+#Peak memory = 1120.48 (MB)
+#begin processing metal fill model file
+#end processing metal fill model file
+#Length limit = 200 pitches
+#opt mode = 2
+#Finish check_net_pin_list step Fix net pin list
+#Start generate extraction boxes.
+#
+#Extract using 30 x 30 Hboxes
+#2x2 initial hboxes
+#Use area based hbox pruning.
+#0/0 hboxes pruned.
+#Complete generating extraction boxes.
+#Extract 1 hboxes with single thread on machine with  1.50GHz 512KB Cache 48CPU...
+#Process 0 special clock nets for rc extraction
+#Total 401 nets were built. 0 nodes added to break long wires. 0 net(s) have incomplete routes.
+#Run Statistics for Extraction:
+#   Cpu time = 00:00:00, elapsed time = 00:00:00 .
+#   Increased memory =     8.68 (MB), total memory =  1122.53 (MB), peak memory =  1122.63 (MB)
+#Register nets and terms for rcdb /tmp/innovus_temp_10964_edabk_thuy_k68_VH5WWO/nr10964_LylHpk.rcdb.d
+#Finish registering nets and terms for rcdb.
+#Simplify RC tree: cpu time = 00:00:00, elapsed time = 00:00:00, memory = 1127.94 (MB), peak = 1127.94 (MB)
+#RC Statistics: 1792 Res, 858 Ground Cap, 268 XCap (Edge to Edge)
+#RC V/H edge ratio: 0.15, Avg V/H Edge Length: 1128.80 (869), Avg L-Edge Length: 7833.22 (702)
+#Nets and terms are pre-registered for rcdb /tmp/innovus_temp_10964_edabk_thuy_k68_VH5WWO/nr10964_LylHpk.rcdb.d.
+#Start writing RC data.
+#Finish writing RC data
+#Finish writing rcdb with 2220 nodes, 1819 edges, and 560 xcaps
+#cpu time = 00:00:00, elapsed time = 00:00:01, memory = 1124.99 (MB), peak = 1128.37 (MB)
+Restoring parasitic data from file '/tmp/innovus_temp_10964_edabk_thuy_k68_VH5WWO/nr10964_LylHpk.rcdb.d' ...
+Reading RCDB with compressed RC data.
+Reading RCDB with compressed RC data.
+Begin read_parasitics... (cpu: 0:00:00.0 real: 0:00:00.0 mem: 1452.797M)
+Following multi-corner parasitics specified:
+	/tmp/innovus_temp_10964_edabk_thuy_k68_VH5WWO/nr10964_LylHpk.rcdb.d (rcdb)
+Reading RCDB with compressed RC data.
+		Cell viterbi_top has rcdb /tmp/innovus_temp_10964_edabk_thuy_k68_VH5WWO/nr10964_LylHpk.rcdb.d specified
+Cell viterbi_top, hinst 
+Reading RCDB with compressed RC data.
+Done read_parasitics... (cpu: 0:00:00.6 real: 0:00:01.0 mem: 1452.797M)
+#
+#Restore RCDB.
+#
+#Complete tQuantus RC extraction.
+#Cpu time = 00:00:01
+#Elapsed time = 00:00:02
+#Increased memory = 18.47 (MB)
+#Total memory = 1125.49 (MB)
+#Peak memory = 1128.63 (MB)
+#
+#0 inserted nodes are removed
+#Restored 0 tie nets, 0 tie snets, 0 partial nets
+#Start Inst Signature in MT(0)
+#Start Net Signature in MT(43726072)
+#Calculate SNet Signature in MT (99249067)
+#Run time and memory report for RC extraction:
+#RC extraction running on  1.50GHz 512KB Cache 48CPU.
+#Run Statistics for snet signature:
+#   Cpu time = 00:00:00, elapsed time = 00:00:00 .
+#   Increased memory =     0.01 (MB), total memory =  1132.11 (MB), peak memory =  1135.87 (MB)
+#Run Statistics for Net Final Signature:
+#   Cpu time = 00:00:00, elapsed time = 00:00:00 .
+#   Increased memory =     0.00 (MB), total memory =  1132.11 (MB), peak memory =  1135.87 (MB)
+#Run Statistics for Net launch:
+#   Cpu time = 00:00:00, elapsed time = 00:00:00 .
+#   Increased memory =     0.01 (MB), total memory =  1132.11 (MB), peak memory =  1135.87 (MB)
+#Run Statistics for Net init_dbsNet_slist:
+#   Cpu time = 00:00:00, elapsed time = 00:00:00 .
+#   Increased memory =     0.00 (MB), total memory =  1132.09 (MB), peak memory =  1135.87 (MB)
+#Run Statistics for net signature:
+#   Cpu time = 00:00:00, elapsed time = 00:00:00 .
+#   Increased memory =     0.02 (MB), total memory =  1132.11 (MB), peak memory =  1135.87 (MB)
+#Run Statistics for inst signature:
+#   Cpu time = 00:00:00, elapsed time = 00:00:00 .
+#   Increased memory =    -0.02 (MB), total memory =  1132.09 (MB), peak memory =  1135.87 (MB)
+AAE_INFO: 1 threads acquired from CTE.
+Start delay calculation (fullDC) (1 T). (MEM=1580.99)
+Reading RCDB with compressed RC data.
+Total number of fetched objects 459
+AAE_INFO: Total number of nets for which stage creation was skipped for all views 0
+AAE_INFO-618: Total number of nets in the design is 496,  100.0 percent of the nets selected for SI analysis
+Total number of fetched objects 459
+AAE_INFO: Total number of nets for which stage creation was skipped for all views 0
+AAE_INFO-618: Total number of nets in the design is 496,  99.2 percent of the nets selected for SI analysis
+End delay calculation. (MEM=1691.24 CPU=0:00:00.4 REAL=0:00:01.0)
+End delay calculation (fullDC). (MEM=1654.62 CPU=0:00:00.5 REAL=0:00:01.0)
+Loading CTE timing window with TwFlowType 0...(CPU = 0:00:00.0, REAL = 0:00:00.0, MEM = 1654.6M)
+Add other clocks and setupCteToAAEClockMapping during iter 1
+Loading CTE timing window is completed (CPU = 0:00:00.0, REAL = 0:00:00.0, MEM = 1654.6M)
+Starting SI iteration 2
+Start delay calculation (fullDC) (1 T). (MEM=1627.83)
+Glitch Analysis: View view_ss -- Total Number of Nets Skipped = 0. 
+Glitch Analysis: View view_ss -- Total Number of Nets Analyzed = 0. 
+Total number of fetched objects 459
+AAE_INFO: Total number of nets for which stage creation was skipped for all views 0
+AAE_INFO-618: Total number of nets in the design is 496,  0.4 percent of the nets selected for SI analysis
+Glitch Analysis: View view_tt -- Total Number of Nets Skipped = 12. 
+Glitch Analysis: View view_tt -- Total Number of Nets Analyzed = 459. 
+Total number of fetched objects 459
+AAE_INFO: Total number of nets for which stage creation was skipped for all views 0
+AAE_INFO-618: Total number of nets in the design is 496,  0.4 percent of the nets selected for SI analysis
+End delay calculation. (MEM=1674.02 CPU=0:00:00.0 REAL=0:00:00.0)
+End delay calculation (fullDC). (MEM=1674.02 CPU=0:00:00.0 REAL=0:00:00.0)
+Load RC corner of view view_ss
+
+Begin Power Analysis
+
+             0V	    VSS
+          1.62V	    VDD
+
+Begin Processing Timing Library for Power Calculation
+
+Ended Processing Timing Library for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1286.19MB/3062.06MB/1286.20MB)
+
+
+
+Begin Processing Power Net/Grid for Power Calculation
+
+Ended Processing Power Net/Grid for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1286.21MB/3062.06MB/1286.22MB)
+
+Begin Processing Timing Window Data for Power Calculation
+
+clk(200MHz) CK: assigning clock clk to net clk
+Ended Processing Timing Window Data for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1286.38MB/3062.06MB/1286.39MB)
+
+Begin Processing User Attributes
+
+Ended Processing User Attributes: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1286.46MB/3062.06MB/1286.46MB)
+
+Begin Processing Signal Activity
+
+
+Starting Levelizing
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT)
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 10%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 20%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 30%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 40%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 50%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 60%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 70%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 80%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 90%
+
+Finished Levelizing
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT)
+
+Starting Activity Propagation
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT)
+** INFO:  (VOLTUS_POWR-1356): No default input activity has been set. Defaulting to 0.2.
+Use 'set_default_switching_activity -input_activity' command to change the default activity value.
+
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 10%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 20%
+
+Finished Activity Propagation
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT)
+Ended Processing Signal Activity: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1286.74MB/3062.06MB/1286.74MB)
+
+Begin Power Computation
+
+      ----------------------------------------------------------
+      # of cell(s) missing both power/leakage table: 0
+      # of cell(s) missing power table: 0
+      # of cell(s) missing leakage table: 0
+      ----------------------------------------------------------
+
+
+
+Starting Calculating power
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT)
+ ... Calculating switching power
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 10%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 20%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 30%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 40%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 50%
+ ... Calculating internal and leakage power
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 60%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 70%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 80%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 90%
+
+Finished Calculating power
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT)
+      # of MSMV cell(s) missing power_level: 0
+Ended Power Computation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1288.42MB/3070.06MB/1288.42MB)
+
+Begin Processing User Attributes
+
+Ended Processing User Attributes: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1288.42MB/3070.06MB/1288.49MB)
+
+Ended Power Analysis: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1288.49MB/3070.06MB/1288.50MB)
+
+Begin Boundary Leakage Calculation
+Ended Boundary Leakage Calculation: (cpu=0:00:00, real=0:00:00,
+mem(process/total/peak)=1288.50MB/3070.06MB/1288.50MB)
+Begin Static Power Report Generation
+*
+
+
+
+Total Power
+-----------------------------------------------------------------------------------------
+Total Internal Power:        0.58221852 	   60.1648%
+Total Switching Power:       0.38478109 	   39.7622%
+Total Leakage Power:         0.00070708 	    0.0731%
+Total Power:                 0.96770669
+-----------------------------------------------------------------------------------------
+** INFO:  (VOLTUS_POWR-3465): There are 0 decaps and 0 fillers in the design
+
+Ended Static Power Report Generation: (cpu=0:00:00, real=0:00:00,
+mem(process/total/peak)=1288.94MB/3070.06MB/1288.99MB)
+
+
+Output file is ./asic/report_extras/hier_v9c/innovus_power_hier_ss.rpt
+             0V	    VSS
+          1.62V	    VDD
+clk(200MHz) CK: assigning clock clk to net clk
+Parsing VCD file ./asic/report_extras/hier_v9c/gls_hier.vcd
+
+Starting Reading VCD variables
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT)
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 10%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 20%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 30%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 40%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 50%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 60%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 70%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 80%
+2026-Dec-14 12:27:23 (2026-Dec-14 05:27:23 GMT): 90%
+
+Finished Reading VCD variables
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT)
+   With this vcd command,  430769 value changes and 1.408e-05 second
+simulation time were counted for power consumption calculation.
+
+  Filename (activity)                    :
+./asic/report_extras/hier_v9c/gls_hier.vcd
+  Names in file that matched to design   : 1987/3687
+  Annotation coverage for this file
+   (Unique nets matched/Total nets)       : 459/459 = 100%
+
+  1700 nets were found in the VCD file(s) but were not in
+  the design.  These nets are not reported because
+  'set_power_analysis_mode' -report_missing_nets' is set to false
+(default).
+
+  Total annotation coverage for all files of type VCD: 459/459 = 100%
+  Percent of VCD annotated nets with zero toggles: 0/459 = 0%
+
+'read_activity_file' finished successfully.
+             0V	    VSS
+           1.8V	    VDD
+Using Power View: view_tt.
+Load RC corner of view view_tt
+
+Begin Power Analysis
+
+             0V	    VSS
+           1.8V	    VDD
+
+Begin Processing Timing Library for Power Calculation
+
+Ended Processing Timing Library for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.06MB/3312.07MB/1486.06MB)
+
+
+
+Begin Processing Power Net/Grid for Power Calculation
+
+Ended Processing Power Net/Grid for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.06MB/3312.07MB/1486.06MB)
+
+Begin Processing Timing Window Data for Power Calculation
+
+clk(200MHz) CK: assigning clock clk to net clk
+Ended Processing Timing Window Data for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.06MB/3312.07MB/1486.06MB)
+
+Begin Processing User Attributes
+
+Ended Processing User Attributes: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.09MB/3312.07MB/1486.09MB)
+
+Begin Processing Signal Activity
+
+
+Starting Activity Propagation
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT)
+
+Finished Activity Propagation
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT)
+
+Activity annotation summary:
+        Primary Inputs : 19/19 = 100%
+          Flop outputs : 114/114 = 100%
+  Memory/Macro outputs : 0/0 = 0%
+      Tristate outputs : 0/0 = 0%
+            Total Nets : 459/459 = 100%
+
+Ended Processing Signal Activity: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.10MB/3312.07MB/1486.10MB)
+
+Begin Power Computation
+
+      ----------------------------------------------------------
+      # of cell(s) missing both power/leakage table: 0
+      # of cell(s) missing power table: 0
+      # of cell(s) missing leakage table: 0
+      ----------------------------------------------------------
+
+
+
+Starting Calculating power
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT)
+ ... Calculating switching power
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 10%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 20%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 30%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 40%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 50%
+ ... Calculating internal and leakage power
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 60%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 70%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 80%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 90%
+
+Finished Calculating power
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT)
+      # of MSMV cell(s) missing power_level: 0
+Ended Power Computation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.17MB/3312.07MB/1486.17MB)
+
+Begin Processing User Attributes
+
+Ended Processing User Attributes: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.17MB/3312.07MB/1486.17MB)
+
+Ended Power Analysis: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.17MB/3312.07MB/1486.17MB)
+
+Begin Boundary Leakage Calculation
+Ended Boundary Leakage Calculation: (cpu=0:00:00, real=0:00:00,
+mem(process/total/peak)=1486.17MB/3312.07MB/1486.17MB)
+Begin Static Power Report Generation
+*
+
+
+
+Total Power
+-----------------------------------------------------------------------------------------
+Total Internal Power:        0.86234667 	   61.7336%
+Total Switching Power:       0.53431994 	   38.2508%
+Total Leakage Power:         0.00021791 	    0.0156%
+Total Power:                 1.39688452
+-----------------------------------------------------------------------------------------
+** INFO:  (VOLTUS_POWR-3465): There are 0 decaps and 0 fillers in the design
+
+Ended Static Power Report Generation: (cpu=0:00:00, real=0:00:00,
+mem(process/total/peak)=1486.17MB/3312.07MB/1486.22MB)
+
+
+Output file is ./asic/report_extras/hier_v9c/innovus_power_hier_vcd_tt.rpt
+Using Power View: view_ss.
+Load RC corner of view view_ss
+
+Begin Power Analysis
+
+             0V	    VSS
+          1.62V	    VDD
+
+Begin Processing Timing Library for Power Calculation
+
+Ended Processing Timing Library for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.22MB/3312.07MB/1486.22MB)
+
+
+
+Begin Processing Power Net/Grid for Power Calculation
+
+Ended Processing Power Net/Grid for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.22MB/3312.07MB/1486.22MB)
+
+Begin Processing Timing Window Data for Power Calculation
+
+clk(200MHz) CK: assigning clock clk to net clk
+Ended Processing Timing Window Data for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.22MB/3312.07MB/1486.22MB)
+
+Begin Processing User Attributes
+
+Ended Processing User Attributes: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.22MB/3312.07MB/1486.22MB)
+
+Begin Processing Signal Activity
+
+
+Starting Activity Propagation
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT)
+
+Finished Activity Propagation
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT)
+
+Activity annotation summary:
+        Primary Inputs : 19/19 = 100%
+          Flop outputs : 114/114 = 100%
+  Memory/Macro outputs : 0/0 = 0%
+      Tristate outputs : 0/0 = 0%
+            Total Nets : 459/459 = 100%
+
+Ended Processing Signal Activity: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.22MB/3312.07MB/1486.22MB)
+
+Begin Power Computation
+
+      ----------------------------------------------------------
+      # of cell(s) missing both power/leakage table: 0
+      # of cell(s) missing power table: 0
+      # of cell(s) missing leakage table: 0
+      ----------------------------------------------------------
+
+
+
+Starting Calculating power
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT)
+ ... Calculating switching power
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 10%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 20%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 30%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 40%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 50%
+ ... Calculating internal and leakage power
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 60%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 70%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 80%
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT): 90%
+
+Finished Calculating power
+2026-Dec-14 12:27:24 (2026-Dec-14 05:27:24 GMT)
+      # of MSMV cell(s) missing power_level: 0
+Ended Power Computation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.22MB/3312.07MB/1486.22MB)
+
+Begin Processing User Attributes
+
+Ended Processing User Attributes: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.22MB/3312.07MB/1486.22MB)
+
+Ended Power Analysis: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1486.22MB/3312.07MB/1486.22MB)
+
+Begin Boundary Leakage Calculation
+Ended Boundary Leakage Calculation: (cpu=0:00:00, real=0:00:00,
+mem(process/total/peak)=1486.22MB/3312.07MB/1486.22MB)
+Begin Static Power Report Generation
+*
+
+
+
+Total Power
+-----------------------------------------------------------------------------------------
+Total Internal Power:        0.64179364 	   59.4224%
+Total Switching Power:       0.43759150 	   40.5157%
+Total Leakage Power:         0.00066909 	    0.0619%
+Total Power:                 1.08005422
+-----------------------------------------------------------------------------------------
+** INFO:  (VOLTUS_POWR-3465): There are 0 decaps and 0 fillers in the design
+
+Ended Static Power Report Generation: (cpu=0:00:00, real=0:00:00,
+mem(process/total/peak)=1486.22MB/3312.07MB/1486.22MB)
+
+
+Output file is ./asic/report_extras/hier_v9c/innovus_power_hier_vcd_ss.rpt
+=== VCD HIER POWER COMPLETE ===
+
+*** Memory Usage v#1 (Current mem = 1654.027M, initial mem = 478.109M) ***
+*** Message Summary: 714 warning(s), 0 error(s)
+
+--- Ending "Innovus" (totcpu=0:00:28.1, real=0:00:32.0, mem=1654.0M) ---
+

@@ -1,0 +1,2 @@
+var g_data = {"data":[{"n":"work.acsu","id":5,"zf":1,"tc":100.00,"s":100.00,"b":100.00,"fe":100.00},{"n":"work.bmu","id":4,"zf":1,"tc":100.00,"s":100.00,"fe":100.00},{"n":"work.fsm_controller","id":3,"zf":1,"tc":100.00,"s":100.00,"b":100.00,"fe":100.00,"fs":100.00,"ft":100.00},{"n":"work.smu_re","id":6,"zf":1,"tc":100.00,"s":100.00,"b":100.00}]};
+processDuData(g_data);

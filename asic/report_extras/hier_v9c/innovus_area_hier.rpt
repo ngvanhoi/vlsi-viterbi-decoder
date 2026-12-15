@@ -1,0 +1,8 @@
+    Hinst Name       Module Name          Inst Count           Total Area
+----------------------------------------------------------------------
+viterbi_top                                      366             5537.995
+ u_acsu              acsu                        113             1685.394
+ u_bmu               bmu                           7               60.941
+ u_fsm               fsm_controller               72             1359.742
+ u_min_sel           min_selector                 65              609.408
+ u_smu               smu_re                       94             1653.019

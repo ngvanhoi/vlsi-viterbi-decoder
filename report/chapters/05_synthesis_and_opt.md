@@ -39,7 +39,7 @@ set_max_transition 0.50 [current_design]
 
 Cấu hình `MMMC` trên nền `sky130_scl_9T_0.0.3` gồm 3 góc `PVT` và tệp trích xuất ký sinh trong Bảng 5.1.
 
-**Bảng 5.1.** Cấu hình các góc phân tích đa chế độ đa góc (MMMC) trên SkyWater 130nm
+**Bảng 5.1.** Cấu hình các góc phân tích MMMC trên SkyWater 130nm
 
 | Thành phần cấu hình | Tham số / Thư viện áp dụng | Điều kiện PVT và vai trò phân tích |
 |---|---|---|
@@ -81,7 +81,7 @@ Chức năng từng nhóm lệnh:
 
 Kết quả tổng hợp **kiến trúc Baseline** ở mốc `200 MHz` được tổng hợp trong Bảng 5.2.
 
-**Bảng 5.2.** Kết quả tổng hợp logic của kiến trúc Baseline (Cadence Genus, góc SS, 200 MHz)
+**Bảng 5.2.** Kết quả tổng hợp logic của kiến trúc Baseline
 
 | Chỉ số đánh giá (Genus Synthesis) | Kết quả Baseline | Ngưỡng mục tiêu | Nhận định |
 |---|---:|---:|---|
@@ -104,7 +104,7 @@ Hình 5.1 tóm tắt ba cải tiến vi kiến trúc giúp giảm số thanh ghi
 
 ![Sơ đồ kiến trúc bản Tối ưu thể hiện 3 cải tiến PPA](../diagrams/fig_5_2_opt_arch.png)
 
-**Hình 5.1.** Sơ đồ kiến trúc bản Tối ưu giảm từ 73 bit RTL xuống 57 Flip-Flop
+**Hình 5.1.** Sơ đồ kiến trúc khối viterbi_top bản Tối ưu
 
 Ba thay đổi được mô tả qua các phương trình sau:
 
@@ -118,7 +118,7 @@ Do $K = 3$ trên khung cố định 8 bước, sau bước $t_2$ các đường 
 
 ![Kiến trúc nút ACS 3-bit bản Tối ưu](../diagrams/fig_5_opt_acsu_node.png)
 
-**Hình 5.2.** Kiến trúc nút ACS 3-bit không dấu (INIT = 0 / 4) của khối acsu bản Tối ưu
+**Hình 5.2.** Kiến trúc nút ACS 3-bit của khối acsu bản Tối ưu
 
 2. **Rút gọn `smu_re` theo 2 bit trạng thái cố định (`32 -> 24` FF):** Từ phương trình (2.3), sau 2 bước giải mã, 2 bit thấp của mỗi `survivor path` trùng với chỉ số trạng thái nên chỉ cần lưu `h00..h11[7:2]` (`4 × 6 = 24` FF):
 
@@ -130,7 +130,7 @@ Trong đó `next_h00 = {surv_dec[0] ? h01[6:2] : h00[6:2], surv_dec[0]}` (tươn
 
 ![Kiến trúc khối smu_re 24 Flip-Flop bản Tối ưu](../diagrams/fig_5_opt_smu_re.png)
 
-**Hình 5.3.** Kiến trúc Register Exchange 24 Flip-Flop của khối smu_re bản Tối ưu
+**Hình 5.3.** Kiến trúc Register Exchange của khối smu_re bản Tối ưu
 
 3. **Làm phẳng `min_selector` 1 tầng và thêm `Output Gating`:** Thay cây 2 tầng bằng 6 bộ so sánh 3-bit song song $\text{le}_{ij}$ ($i < j$) giải mã sang 4 tín hiệu chọn one-hot:
 
@@ -146,7 +146,7 @@ Tại `viterbi_top`, cổng đầu ra được khóa về `8'h00` khi giải mã
 
 ![Kiến trúc khối min_selector 1 tầng và Output Gating bản Tối ưu](../diagrams/fig_5_opt_min_selector.png)
 
-**Hình 5.4.** Kiến trúc min_selector so sánh 1 tầng song song và mạch Output Gating bản Tối ưu
+**Hình 5.4.** Kiến trúc min_selector 1 tầng và Output Gating bản Tối ưu
 
 ### 5.3.2. Re-Verification of Optimized RTL
 
@@ -154,7 +154,7 @@ Bản Tối ưu được kiểm chứng lại toàn bộ từ tĩnh đến độ
 
 ![Báo cáo Code Coverage 100% của bản Tối ưu trên QuestaSim](../diagrams/fig_5_3_opt_reverify.png)
 
-**Hình 5.5.** Báo cáo Code Coverage đạt 100% (138/138 bin) của bản Tối ưu trên QuestaSim
+**Hình 5.5.** Báo cáo Code Coverage của bản Tối ưu trên QuestaSim
 
 * **Vét cạn không gian vào (`65.536 / 65.536`):** Mô phỏng toàn bộ $2^{16} = 65.536$ khung (`16'h0000..16'hFFFF`) đối chiếu mô hình tham chiếu 5-bit đạt `0` sai khác, `max_cand = 7`, `max_pm = 5`, `0` lần tràn.
 * **Kiểm tra tĩnh & testbench đồng bộ:** `Verilator` `0` error/warning; `Yosys` `0` latch (`434` cell, `57` FF = `21 + 12 + 24`); 5 unit-testbench đạt `371 / 371 PASS`; system testbench đạt `35.091 / 35.091 PASS`.
@@ -166,11 +166,11 @@ Chạy lại kịch bản `Cadence Genus 21.19` cho bản Tối ưu thu được
 
 ![Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19](../diagrams/fig_5_3_genus_term.png)
 
-**Hình 5.6.** Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19 (329 cell, 57 Flip-Flop, Setup Slack +674,7 ps)
+**Hình 5.6.** Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus
 
 Chi tiết diện tích và công suất từng nhóm mạch được hệ thống hóa trong Bảng 5.3.
 
-**Bảng 5.3.** Thống kê PPA tổng hợp module viterbi_top của bản Tối ưu (Genus, góc SS, 200 MHz)
+**Bảng 5.3.** Thống kê PPA tổng hợp của viterbi_top bản Tối ưu
 
 | Nhóm mạch / Chỉ số | Số lượng / Diện tích | Leakage (W) | Internal (mW) | Switching (mW) | Total Power (mW) | Tỷ trọng |
 |---|---:|---:|---:|---:|---:|---:|
@@ -185,9 +185,9 @@ So với Baseline (`Bảng 5.2`), bản Tối ưu giảm `22,2%` số cell (`423
 
 ![Phân bổ Diện tích và Công suất theo 5 Submodule ở bước Tổng hợp Logic](../diagrams/fig_5_5_genus_submodules.png)
 
-**Hình 5.7.** Phân bổ Diện tích và Công suất theo 5 Submodule trên Cadence Genus (lượt giữ phân cấp)
+**Hình 5.7.** Phân bổ diện tích và công suất theo submodule trên Genus
 
-**Bảng 5.4.** Thống kê PPA tổng hợp phân rã theo 5 khối Submodule (lượt giữ phân cấp, góc SS, 200 MHz)
+**Bảng 5.4.** Thống kê PPA tổng hợp theo từng submodule của bản Tối ưu
 
 | Instance | Module | Cell Count | Cell Area ($\mu\text{m}^2$) | Net Area ($\mu\text{m}^2$) | Leakage (W) | Internal (mW) | Switching (mW) | Total Power (mW) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|

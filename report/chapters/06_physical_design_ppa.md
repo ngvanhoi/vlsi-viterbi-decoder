@@ -45,7 +45,7 @@ Kết quả Floorplan được thể hiện trong Hình 6.1.
 
 ![Floorplan và bố trí chân I/O trên Cadence Innovus](../diagrams/fig_5_6_floorplan.png)
 
-**Hình 6.1.** Sơ đồ Floorplan và phân bố chân I/O (19 trái, 9 phải) trên Cadence Innovus
+**Hình 6.1.** Sơ đồ Floorplan và phân bố chân I/O trên Innovus
 
 ### 6.1.3. Power Planning
 
@@ -76,7 +76,7 @@ Mạng lưới nguồn sau bước Power Planning được minh họa trong Hìn
 
 ![Mạng lưới Power Ring và Power Stripes trên Cadence Innovus](../diagrams/fig_5_7_power_grid.png)
 
-**Hình 6.2.** Mạng lưới Power Ring, Power Stripes và đường ray follow-pin trên Cadence Innovus
+**Hình 6.2.** Mạng lưới phân phối nguồn (Power Grid) trên Innovus
 
 ### 6.1.4. Placement & Pre-CTS Optimization
 
@@ -92,7 +92,7 @@ Kết quả đặt cell được thể hiện trong Hình 6.3.
 
 ![Kết quả đặt standard cell sau Placement trên Cadence Innovus](../diagrams/fig_5_8_placement.png)
 
-**Hình 6.3.** Kết quả đặt standard cell sau bước Placement trên Cadence Innovus
+**Hình 6.3.** Kết quả Placement của thiết kế trên Innovus
 
 ### 6.1.5. Clock Tree Synthesis & Pre-/Post-CTS Comparison
 
@@ -114,9 +114,9 @@ Cấu trúc cây xung nhịp sau tổng hợp được hiển thị trong Hình 
 
 ![Cây xung nhịp Clock Tree Synthesis trên Cadence Innovus](../diagrams/fig_5_9_cts.png)
 
-**Hình 6.4.** Cấu trúc cây xung nhịp sau CTS trên Cadence Innovus
+**Hình 6.4.** Cấu trúc cây xung nhịp sau CTS trên Innovus
 
-**Bảng 6.1.** Bảng so sánh Trước và Sau Clock Tree Synthesis (Pre-CTS vs Post-CTS, 200 MHz)
+**Bảng 6.1.** So sánh thông số Pre-CTS và Post-CTS
 
 | Thông số (Vectorless) | Pre-CTS (`place_opt_design`) | Post-CTS (`ccopt` + `optDesign`) | Mức thay đổi / Ghi chú |
 |---|---:|---:|---|
@@ -154,7 +154,7 @@ streamOut viterbi_top.gds -libName DesignLib -units 1000 -mode ALL
 
 ![Ảnh Layout hoàn chỉnh cuối cùng trên Cadence Innovus](../diagrams/fig_5_10_final_layout.png)
 
-**Hình 6.5.** Ảnh Layout hoàn chỉnh sau Routing và chèn Filler (GDSII View) trên Cadence Innovus
+**Hình 6.5.** Layout hoàn chỉnh sau Routing và chèn Filler trên Innovus
 
 ## 6.2. Physical Verification & Post-Layout Simulation
 
@@ -171,9 +171,9 @@ Netlist hậu layout `viterbi_top_pnr.v` kèm tệp trễ góc chậm nhất `vi
 
 ![Kết quả mô phỏng hậu layout kèm SDF trên Cadence Xcelium 24.09](../diagrams/fig_6_6_xcelium_term.png)
 
-**Hình 6.6.** Kết quả mô phỏng hậu layout kèm tệp trễ SDF trên Cadence Xcelium 24.09 (35.075 / 35.075 PASS)
+**Hình 6.6.** Kết quả mô phỏng hậu layout SDF GLS trên Cadence Xcelium
 
-**Bảng 6.2.** Tổng hợp kết quả Physical Verification và Post-Layout SDF GLS (200 MHz)
+**Bảng 6.2.** Tổng hợp kết quả Physical Verification và SDF GLS
 
 | Hạng mục Sign-off | Công cụ / Điều kiện | Kết quả thực tế | Kết luận |
 |---|---|---|---|
@@ -191,9 +191,9 @@ Kết quả đánh giá biên thời gian `STA` qua các giai đoạn và công 
 
 ![Biểu đồ STA và phân rã công suất đa góc hậu Layout](../diagrams/fig_5_12_sta_power.png)
 
-**Hình 6.7.** Biên thời gian STA qua các giai đoạn và phân rã công suất hậu Layout qua các góc PVT
+**Hình 6.7.** Biên thời gian STA và phân rã công suất hậu layout
 
-**Bảng 6.3.** Tổng hợp kết quả PPA hậu layout module viterbi_top của bản Tối ưu (200 MHz)
+**Bảng 6.3.** Tổng hợp kết quả PPA hậu layout của viterbi_top
 
 | Nhóm chỉ tiêu | Thông số chi tiết | Giá trị đo được | Ngưỡng mục tiêu |
 |---|---|---:|:---:|
@@ -212,7 +212,7 @@ Kết quả đánh giá biên thời gian `STA` qua các giai đoạn và công 
 
 Lượt chạy giữ phân cấp trên `Cadence Innovus` (`0` lỗi `DRC`/`Connectivity`, `35.075/35.075` `SDF GLS`, gán `VCD` đạt `459/459 = 100%` net) cho phân rã 5 submodule trong Bảng 6.4.
 
-**Bảng 6.4.** Thống kê PPA hậu layout phân rã theo 5 Submodule (lượt giữ phân cấp, 200 MHz)
+**Bảng 6.4.** Thống kê PPA hậu layout theo từng submodule
 
 | Khối con (`Instance`) | Post-Route Insts | Post-Route Area ($\mu\text{m}^2$) | VCD `view_ss` (mW / %) | VCD `view_tt` Internal (mW) | VCD `view_tt` Switching (mW) | VCD `view_tt` Total (mW / %) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -227,7 +227,7 @@ Lượt chạy giữ phân cấp trên `Cadence Innovus` (`0` lỗi `DRC`/`Conne
 
 Bảng 6.5 đối chiếu tiền layout (`Genus`) và hậu layout (`Innovus`) trên cùng góc `SS` chế độ vectorless, tách riêng với giá trị gán `VCD` thực tế.
 
-**Bảng 6.5.** So sánh trực tiếp Trước Layout (Genus) và Sau Layout (Innovus) của bản Tối ưu (200 MHz)
+**Bảng 6.5.** So sánh PPA trước và sau layout của bản Tối ưu
 
 | Chỉ tiêu so sánh | Trước Layout (`Genus`, `SS`) | Sau Layout (`Innovus`, `SS` Vectorless) | Chênh lệch (`%`) | Ghi nhận với `VCD` thực tế (`TT` / `SS`) |
 |---|---:|---:|---:|---|
@@ -249,7 +249,7 @@ Nguyên nhân biến động sau Layout trong Bảng 6.5:
 
 Bảng 6.6 so sánh chi tiết giữa **Baseline** và **bản Tối ưu** ở cùng mốc `200 MHz` trên công nghệ `SkyWater 130nm`.
 
-**Bảng 6.6.** So sánh chi tiết PPA giữa Baseline và bản Tối ưu (200 MHz)
+**Bảng 6.6.** So sánh PPA giữa kiến trúc Baseline và bản Tối ưu
 
 | Thông số đánh giá | Kiến trúc Baseline | Bản Tối ưu | Mức cải thiện (`%`) |
 |---|---:|---:|---:|
@@ -272,9 +272,9 @@ Khảo sát đánh đổi `PPA` của bản Tối ưu qua 4 mốc tần số (`2
 
 ![Biểu đồ khảo sát PPA theo 4 mức tần số trên bản Tối ưu](../diagrams/fig_5_13_ppa_sweep.png)
 
-**Hình 6.8.** Biểu đồ đánh đổi Setup/Hold Slack, Diện tích Core/Die và Công suất VCD theo 4 mức tần số
+**Hình 6.8.** Biểu đồ đánh đổi PPA theo tần số xung nhịp
 
-**Bảng 6.7.** Khảo sát đánh đổi PPA trên bản Tối ưu qua 4 mức tần số xung nhịp
+**Bảng 6.7.** Khảo sát đánh đổi PPA qua 4 mức tần số xung nhịp
 
 | Tần số ($T_{\text{clk}}$) | Active Cells | StdCell ($\mu\text{m}^2$) | Core ($\mu\text{m}^2$) | Die ($\mu\text{m}^2$) | Wire ($\mu\text{m}$) | Setup SS (ns) | Hold FF (ns) | VCD TT (mW) | VCD SS (mW) | VCD FF (mW) | DRC / Conn |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|

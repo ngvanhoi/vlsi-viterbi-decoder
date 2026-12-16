@@ -71,7 +71,7 @@ Hoạt động theo từng chu kỳ `clk` của `viterbi_top` được minh họ
 
 ![Timing diagram hoạt động của viterbi_top](../diagrams/fig_2_1_top_timing.png)
 
-**Hình 3.2.** Timing diagram hoạt động của viterbi_top (khung vào 0xEF52, đầu ra 0x9A)
+**Hình 3.2.** Timing diagram hoạt động của viterbi_top với khung 0xEF52
 
 Trình tự hoạt động chuẩn từ `C0` tới `C12` gồm các giai đoạn sau:
 
@@ -143,7 +143,7 @@ Máy trạng thái của `fsm_controller` hoạt động theo mô hình `Moore F
 * **Đầu ra `Moore`:** Ba tín hiệu điều khiển `output_done`, `init`, `en` được tạo trực tiếp bằng mạch tổ hợp chỉ phụ thuộc vào trạng thái hiện tại (Bảng 3.7).
 * **Hàm chuyển trạng thái:** Quy tắc mã hóa `localparam [1:0]` được quy định trong Bảng 3.7 và hàm chuyển trạng thái theo đúng sơ đồ Hình 3.3 được đặc tả trong Bảng 3.8.
 
-**Bảng 3.7.** Mã hóa trạng thái (localparam [1:0]) và đầu ra Moore của fsm_controller
+**Bảng 3.7.** Mã hóa trạng thái và đầu ra Moore của fsm_controller
 
 | Trạng thái | Mã hóa | Ý nghĩa | `output_done` | `init` | `en` |
 |---|:---:|---|:---:|:---:|:---:|
@@ -356,7 +356,7 @@ Hình 3.9 minh họa 4 giá trị thanh ghi `pm_s00..pm_s11[4:0]` và vector quy
 
 ![Timing diagram cập nhật Path Metric của khối acsu](../diagrams/fig_3_7_acsu_timing.png)
 
-**Hình 3.9.** Timing diagram cập nhật Path Metric và surv_dec của khối acsu với khung 0xEF52
+**Hình 3.9.** Timing diagram hoạt động của khối acsu với khung 0xEF52
 
 Diễn biến cập nhật `Path Metric` trên Hình 3.9 qua từng pha:
 
@@ -433,7 +433,7 @@ Quá trình cập nhật song song 4 thanh ghi `hist_s00..hist_s11[7:0]` theo `s
 
 ![Timing diagram cập nhật survivor path của khối smu_re](../diagrams/fig_3_9_smu_timing.png)
 
-**Hình 3.11.** Timing diagram cập nhật 4 thanh ghi survivor path của khối smu_re với khung 0xEF52
+**Hình 3.11.** Timing diagram hoạt động của khối smu_re với khung 0xEF52
 
 Diễn biến cập nhật thanh ghi trên Hình 3.11 gồm hai giai đoạn:
 

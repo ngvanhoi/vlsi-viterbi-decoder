@@ -147,6 +147,8 @@ def audit_file(md_path: Path) -> tuple[list[str], list[str], set[str], set[str]]
                 errors.append(f"{name}:{idx}: '$', '*' or backtick in Figure caption: {stripped}")
             if desc.endswith("."):
                 errors.append(f"{name}:{idx}: trailing period in Figure caption: {stripped}")
+            if len(desc) > 70:
+                warnings.append(f"{name}:{idx}: caption too long ({len(desc)} chars > 70; move metrics/details to prose)")
         if m_tbl:
             lbl, ch, num, _, desc = m_tbl.groups()
             tbl_nums.append((int(ch) if ch.isdigit() else 0, int(num), lbl))
@@ -155,6 +157,8 @@ def audit_file(md_path: Path) -> tuple[list[str], list[str], set[str], set[str]]
                 errors.append(f"{name}:{idx}: '$', '*' or backtick in Table caption: {stripped}")
             if desc.endswith("."):
                 errors.append(f"{name}:{idx}: trailing period in Table caption: {stripped}")
+            if len(desc) > 70:
+                warnings.append(f"{name}:{idx}: caption too long ({len(desc)} chars > 70; move metrics/details to prose)")
 
         # 5. Prose citations of Hình / Bảng and Bibliography [n]
         if not m_fig:

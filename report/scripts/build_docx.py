@@ -737,7 +737,7 @@ def transplant_cover_page(doc: Document, cover_src_path: Path) -> None:
 
     # P4: Main Title (24 pt regular, centered 2 lines)
     p4 = _mk_cover_p(jc="center", before_pt=8, after_pt=42, line_val=324)
-    _append_text_runs(p4, ["Thiết kế Bộ giải mã Viterbi", "(K = 3, R = 1/2)"], 48, bold=False)
+    _append_text_runs(p4, ["Thiết kế bộ giải mã Viterbi", "(K = 3, R = 1/2)"], 48, bold=False)
     cover_ps.append(p4)
 
     # P5..P10: Metadata block (italic labels + bold values aligned at tab stop 3240 dxa)

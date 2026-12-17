@@ -60,5 +60,6 @@ report/templates/*
 __pycache__/
 *.pyc
 ~$*.docx
+.~lock.*
 .DS_Store
 nhom1_code_viterbi.zip

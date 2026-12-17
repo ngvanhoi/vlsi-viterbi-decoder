@@ -91,11 +91,11 @@ Phân tích nguyên nhân tỷ lệ khôi phục bản tin gốc (`93,75%` với
 * **Nguyên nhân tỷ lệ khôi phục `93,75%` ở lỗi 1 bit (không có tail-bit):** Khung 16 bit đầu vào không sử dụng bit đệm kết thúc (*tail-bit*) để ép bộ mã hóa quay về trạng thái $S_{00}$ ở bước cuối $t_8$. Khi bit lỗi duy nhất rơi vào cặp bit cuối cùng (`bit[1:0]`), đường đi sai lệch kết thúc ở trạng thái khác có cùng khoảng cách Hamming bằng `1` với đường đi đúng, tạo ra trạng thái hòa (`tie`) tại nút cuối khiến kết quả tối ưu `ML` không trùng bản tin gốc với xác suất đúng bằng `1/16 = 6,25%`.
 * **Xác nhận kích hoạt luật phá hòa `<=`:** Các nhóm kiểm thử hòa điểm (`Any-tie`: `26.368/33.536 = 78,63%`, `Min-tie`: `4.608/10.752 = 42,86%`) đều đạt `PASS 100%`, chứng minh mạch thực thi đúng luật ưu tiên trạng thái nhỏ hơn.
 
-Hình 4.2 đặt song song **waveform vẽ đặc tả thiết kế** (`WaveDrom`) và **ảnh chụp cửa sổ Wave mô phỏng RTL thực tế trên `Siemens QuestaSim 2021.2_1`** cho khung mẫu `16'hEF52 -> 8'h9A`.
+Hình 4.2 đặt song song **timing diagram theo specification** (`WaveDrom`) và **ảnh mô phỏng RTL trên `Siemens QuestaSim 2021.2_1`** cho khung mẫu `16'hEF52 -> 8'h9A`.
 
-![Đối chiếu waveform đặc tả và ảnh chụp Wave QuestaSim khung EF52](../diagrams/fig_4_2_wave_compare.png)
+![Đối chiếu timing diagram theo specification và ảnh mô phỏng QuestaSim](../diagrams/fig_4_2_wave_compare.png)
 
-**Hình 4.2.** Đối chiếu waveform đặc tả và mô phỏng QuestaSim cho khung 0xEF52
+**Hình 4.2.** Đối chiếu timing diagram theo specification và mô phỏng QuestaSim
 
 Theo Hình 4.2, mọi điểm chuyển trạng thái `ST_IDLE -> ST_LOAD -> ST_DECODE (0..7) -> ST_DONE -> ST_IDLE`, việc bỏ qua xung nhiễu `0xAAAA` tại `C6`, xung `output_done = 1` tại `C11` và kết quả `0x9A` đều trùng khớp đến từng chu kỳ. Ảnh chụp terminal thực thi kiểm tra mức hệ thống trên `Verilator 5.032` được trình bày trong Hình 4.3.
 

@@ -10,7 +10,7 @@
 
 ---
 
-## CHƯƠNG 1. PROJECT OVERVIEW *(Mục tiêu, Phạm vi, Phân công & Cấu trúc báo cáo)*
+## CHƯƠNG 1. PROJECT OVERVIEW *(Mục tiêu, Phạm vi & Cấu trúc báo cáo)*
 - `1.1. Problem Statement & Design Objectives`:
   - Giới thiệu bài toán bộ giải mã Viterbi `hard-decision` ($K = 3, R = 1/2$, $G_1 = x^2+x+1$, $G_2 = x^2+1$, đầu vào 16 bit `MSB-first`, đầu ra 8 bit, luồng thiết kế khép kín RTL-to-GDSII).
   - `Hình 1.1`: Sơ đồ khối của `viterbi_top` (6 cổng tín hiệu cố định).
@@ -18,9 +18,7 @@
   - `Bảng 1.2`: Yêu cầu phi chức năng (`PPA`: $F_{\text{clk}} \ge 200\text{ MHz}$, $\text{Die Area} \le 7000\ \mu\text{m}^2$, $\text{Power} \le 1{,}5\text{ mW}$) và tiêu chí kiểm chứng.
 - `1.2. Project Scope`:
   - Phạm vi khối lõi số chuẩn `standard cell` (`digital core-only IP block`) trên công nghệ `SkyWater 130nm`; xác định rõ các hạng mục cấp chip ngoài phạm vi thực thi của lõi IP (`I/O Pad Ring`, kiểm tra `LVS` mức transistor độc lập).
-- `1.3. Task Allocation`:
-  - `Bảng 1.3`: Phân công công việc Nhóm 1 *(để trống cột vai trò để sinh viên điền)*.
-- `1.4. Report Organization`: Tóm tắt cấu trúc và vai trò của 7 chương xuyên suốt luồng thiết kế ASIC.
+- `1.3. Report Organization`: Tóm tắt cấu trúc và vai trò của 7 chương xuyên suốt luồng thiết kế ASIC.
 
 ---
 

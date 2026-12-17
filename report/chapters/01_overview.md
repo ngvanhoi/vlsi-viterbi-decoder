@@ -39,18 +39,7 @@ Các yêu cầu phi chức năng về hiệu năng, tài nguyên và tiêu chí 
 
 Phạm vi của đồ án tập trung vào thiết kế hoàn chỉnh khối lõi số (`digital core-only IP block`) `viterbi_top` ở mức standard cell trên công nghệ `SkyWater 130nm`. Nhóm thực hiện đầy đủ các công đoạn: đặc tả vi kiến trúc, xây dựng testbench tự kiểm mức đơn vị và mức hệ thống kèm đo độ phủ mã nguồn trên cả 5 tiêu chí, tổng hợp logic, đặt và đi dây (`Place & Route`), kiểm tra `DRC`/`Connectivity` và mô phỏng hậu layout kèm `SDF`. Các thành phần ngoại vi cấp chip như vòng chân đệm giao tiếp (`I/O Pad Ring`) và kiểm tra `LVS` mức transistor độc lập không nằm trong phạm vi thực thi của lõi IP này và được nêu ở phần hướng phát triển.
 
-## 1.3. Task Allocation
-
-Phân công nhiệm vụ giữa các thành viên Nhóm 1 được tổng hợp trong Bảng 1.3.
-
-**Bảng 1.3.** Phân công công việc Nhóm 1
-
-| STT | Thành viên | MSSV | Vai trò và phần việc phụ trách | Mức độ hoàn thành |
-|:---:|---|---:|---|:---:|
-| 1 | Nguyễn Văn Hội | `20233419` | *(Sinh viên tự bổ sung)* | `100%` |
-| 2 | Lương Minh Quân | `20233594` | *(Sinh viên tự bổ sung)* | `100%` |
-
-## 1.4. Report Organization
+## 1.3. Report Organization
 
 Nội dung còn lại của báo cáo được tổ chức theo trình tự của luồng thiết kế ASIC:
 

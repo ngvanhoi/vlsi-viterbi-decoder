@@ -102,7 +102,7 @@ Số liệu Bảng 5.2 cho thấy kiến trúc Baseline chưa đạt yêu cầu 
 
 Hình 5.1 tóm tắt ba cải tiến vi kiến trúc giúp giảm số thanh ghi từ `73` bit `RTL` (`67` FF tổng hợp) xuống `57` Flip-Flop mà vẫn giữ nguyên hàm giải mã.
 
-![Sơ đồ kiến trúc bản Tối ưu thể hiện 3 cải tiến PPA](../diagrams/fig_5_2_opt_arch.png)
+![Sơ đồ kiến trúc bản Tối ưu thể hiện 3 cải tiến PPA](../diagrams/fig_5_1_opt_arch.png)
 
 **Hình 5.1.** Sơ đồ kiến trúc khối viterbi_top bản Tối ưu
 
@@ -116,7 +116,7 @@ Ba thay đổi được mô tả qua các phương trình sau:
 
 Do $K = 3$ trên khung cố định 8 bước, sau bước $t_2$ các đường đi từ $S_{00}$ phủ đủ 4 trạng thái với $\text{PM} \le 4$; tổng ứng viên lớn nhất đạt $7 \le 2^3 - 1$, không tràn `3` bit (Hình 5.2).
 
-![Kiến trúc nút ACS 3-bit bản Tối ưu](../diagrams/fig_5_opt_acsu_node.png)
+![Kiến trúc nút ACS 3-bit bản Tối ưu](../diagrams/fig_5_2_opt_acsu_node.png)
 
 **Hình 5.2.** Kiến trúc nút ACS 3-bit của khối acsu bản Tối ưu
 
@@ -128,7 +128,7 @@ Do $K = 3$ trên khung cố định 8 bước, sau bước $t_2$ các đường 
 
 Trong đó `next_h00 = {surv_dec[0] ? h01[6:2] : h00[6:2], surv_dec[0]}` (tương tự cho `h01..h11`, minh họa trong Hình 5.3).
 
-![Kiến trúc khối smu_re 24 Flip-Flop bản Tối ưu](../diagrams/fig_5_opt_smu_re.png)
+![Kiến trúc khối smu_re 24 Flip-Flop bản Tối ưu](../diagrams/fig_5_3_opt_smu_re.png)
 
 **Hình 5.3.** Kiến trúc Register Exchange của khối smu_re bản Tối ưu
 
@@ -144,7 +144,7 @@ Tại `viterbi_top`, cổng đầu ra được khóa về `8'h00` khi giải mã
 \text{min\_en} = \text{rstn} \land \neg(\text{en} \lor \text{init}), \quad \text{output\_data} = \text{raw\_output\_data} \land \{8\{\text{min\_en}\}\} \qquad \text{(5.4)}
 ```
 
-![Kiến trúc khối min_selector 1 tầng và Output Gating bản Tối ưu](../diagrams/fig_5_opt_min_selector.png)
+![Kiến trúc khối min_selector 1 tầng và Output Gating bản Tối ưu](../diagrams/fig_5_4_opt_min_selector.png)
 
 **Hình 5.4.** Kiến trúc min_selector 1 tầng và Output Gating bản Tối ưu
 
@@ -152,7 +152,7 @@ Tại `viterbi_top`, cổng đầu ra được khóa về `8'h00` khi giải mã
 
 Bản Tối ưu được kiểm chứng lại toàn bộ từ tĩnh đến độ phủ mã nguồn trên `QuestaSim` (Hình 5.5):
 
-![Báo cáo Code Coverage 100% của bản Tối ưu trên QuestaSim](../diagrams/fig_5_3_opt_reverify.png)
+![Báo cáo Code Coverage 100% của bản Tối ưu trên QuestaSim](../diagrams/fig_5_5_opt_cov.png)
 
 **Hình 5.5.** Báo cáo Code Coverage của bản Tối ưu trên QuestaSim
 
@@ -164,7 +164,7 @@ Bản Tối ưu được kiểm chứng lại toàn bộ từ tĩnh đến độ
 
 Chạy lại kịch bản `Cadence Genus 21.19` cho bản Tối ưu thu được kết quả như trong Hình 5.6 và chi tiết trong Bảng 5.3.
 
-![Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19](../diagrams/fig_5_3_genus_term.png)
+![Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19](../diagrams/fig_5_6_genus_term.png)
 
 **Hình 5.6.** Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus
 
@@ -183,7 +183,7 @@ So với Baseline (`Bảng 5.2`), bản Tối ưu giảm `22,2%` số cell (`423
 
 Để khảo sát tỷ trọng từng khối con, nhóm chạy thêm một lượt tổng hợp giữ phân cấp (`set_db auto_ungroup none`), cho kết quả minh họa trong Hình 5.7 và chi tiết trong Bảng 5.4.
 
-![Phân bổ Diện tích và Công suất theo 5 Submodule ở bước Tổng hợp Logic](../diagrams/fig_5_5_genus_submodules.png)
+![Phân bổ Diện tích và Công suất theo 5 Submodule ở bước Tổng hợp Logic](../diagrams/fig_5_7_genus_submodules.png)
 
 **Hình 5.7.** Phân bổ diện tích và công suất theo submodule trên Genus
 

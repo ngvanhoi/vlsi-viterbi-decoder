@@ -70,11 +70,11 @@
   - Liệt kê và giải thích từng nhóm lệnh kịch bản tổng hợp trên `Cadence Genus 21.19`.
   - `Bảng 5.2`: Kết quả tổng hợp Baseline (`423` cell / `67` FF, `Cell Area 6356,89 µm²`, `Setup Slack +5,9 ps`, `Genus SS Power 1,5523 mW`) và nhận định nút thắt diện tích/công suất kích hoạt vòng tối ưu `5.3` (dành số liệu P&R Baseline cho bảng đối chiếu hậu layout Mục `6.3`).
 - `5.3. Microarchitecture PPA Optimization & Re-Verification`:
-  - `5.3.1. Microarchitecture Optimization`: `Hình 5.1` (`fig_5_2_opt_arch.png`), `Hình 5.2` (`fig_5_opt_acsu_node.png`), `Hình 5.3` (`fig_5_opt_smu_re.png`), `Hình 5.4` (`fig_5_opt_min_selector.png`) và các phương trình `(5.1)–(5.4)` cho 3 cải tiến giảm `73 bit -> 57 FF` (`acsu` 3-bit không dấu không tràn với `INIT = 4`, `max_cand = 7 <= 7`; `smu_re` 32 → 24 FF theo trạng thái; `min_selector` 1 tầng song song kết hợp `Output Gating`).
-  - `5.3.2. Re-Verification of Optimized RTL`: `Hình 5.5` (`fig_5_3_opt_reverify.png`, **`138 / 138` = `100,00%`**) kèm kết quả vét cạn **`65.536 / 65.536 PASS` (`0` tràn, `max_pm = 5`, `0` sai khác Baseline)**, `Verilator`, `Yosys`, `371/371` unit-test và `35.091/35.091` system TB.
+  - `5.3.1. Microarchitecture Optimization`: `Hình 5.1` (`fig_5_1_opt_arch.png`), `Hình 5.2` (`fig_5_2_opt_acsu_node.png`), `Hình 5.3` (`fig_5_3_opt_smu_re.png`), `Hình 5.4` (`fig_5_4_opt_min_selector.png`) và các phương trình `(5.1)–(5.4)` cho 3 cải tiến giảm `73 bit -> 57 FF` (`acsu` 3-bit không dấu không tràn với `INIT = 4`, `max_cand = 7 <= 7`; `smu_re` 32 → 24 FF theo trạng thái; `min_selector` 1 tầng song song kết hợp `Output Gating`).
+  - `5.3.2. Re-Verification of Optimized RTL`: `Hình 5.5` (`fig_5_5_opt_cov.png`, **`138 / 138` = `100,00%`**) kèm kết quả vét cạn **`65.536 / 65.536 PASS` (`0` tràn, `max_pm = 5`, `0` sai khác Baseline)**, `Verilator`, `Yosys`, `371/371` unit-test và `35.091/35.091` system TB.
 - `5.4. Optimized Logic Synthesis & Submodule PPA`:
-  - `Hình 5.6` (`fig_5_3_genus_term.png`, ảnh chụp terminal báo cáo `Cadence Genus 21.19`) và `Bảng 5.3`: Kết quả tổng hợp khối Top bản Tối ưu (`329` cell / `57` FF, `Cell Area 5141,88 µm²`, `Setup +674,7 ps`, `SS Vectorless 1,1932 mW`).
-  - `Hình 5.7` (`fig_5_5_genus_submodules.png`) & `Bảng 5.4`: Phân rã diện tích và công suất theo 5 submodule (`u_acsu`, `u_smu`, `u_fsm`, `u_min_sel`, `u_bmu`) từ lượt giữ phân cấp.
+  - `Hình 5.6` (`fig_5_6_genus_term.png`, ảnh chụp terminal báo cáo `Cadence Genus 21.19`) và `Bảng 5.3`: Kết quả tổng hợp khối Top bản Tối ưu (`329` cell / `57` FF, `Cell Area 5141,88 µm²`, `Setup +674,7 ps`, `SS Vectorless 1,1932 mW`).
+  - `Hình 5.7` (`fig_5_7_genus_submodules.png`) & `Bảng 5.4`: Phân rã diện tích và công suất theo 5 submodule (`u_acsu`, `u_smu`, `u_fsm`, `u_min_sel`, `u_bmu`) từ lượt giữ phân cấp.
 
 ---
 

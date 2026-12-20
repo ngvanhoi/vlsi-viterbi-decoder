@@ -1336,8 +1336,8 @@ def append_markdown_file(
                 p_img.paragraph_format.space_before = Pt(6)
                 p_img.paragraph_format.space_after = Pt(2)
                 p_img.paragraph_format.keep_with_next = True
-                compact_keys = ("fig_1_3_", "fig_2_2_", "fig_5_2_")
-                medium_keys = ("fig_5_1_",)
+                compact_keys = ("fig_2_1_", "fig_2_3_", "fig_5_1_")
+                medium_keys = ("fig_2_2_",)
                 if any(img_path.name.startswith(k) for k in compact_keys):
                     width_cm = 12.5
                 elif any(img_path.name.startswith(k) for k in medium_keys):

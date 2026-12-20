@@ -15,6 +15,13 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT / "archive" / "v3" / "diagrams_v3" / "wavedrom"
 OUT_DIR = ROOT / "diagrams"
 
+OUT_NAMES: dict[str, str] = {
+    "fig_2_1_top_timing.json": "fig_3_2_top_timing",
+    "fig_3_3_fsm_timing.json": "fig_3_5_fsm_timing",
+    "fig_3_7_acsu_timing.json": "fig_3_9_acsu_timing",
+    "fig_3_9_smu_timing.json": "fig_3_11_smu_timing",
+}
+
 CYC_TOCK = "C0 C1 C2 C3 C4 C5 C6 C7 C8 C9 C10 C11 C12 C13"
 
 # Strict IEEE monochrome / single-highlight rules:
@@ -113,7 +120,8 @@ def build_all() -> None:
         data["head"] = {"tock": CYC_TOCK}
         data["config"] = {"skin": "lowkey", "hscale": 2}
 
-        json_path = OUT_DIR / fname
+        out_stem = OUT_NAMES.get(fname, Path(fname).stem)
+        json_path = OUT_DIR / f"{out_stem}.json"
         svg_path = json_path.with_suffix(".svg")
         png_path = json_path.with_suffix(".png")
 

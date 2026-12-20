@@ -10,7 +10,7 @@ Khối `viterbi_top` hoạt động đồng bộ theo cạnh lên xung nhịp (`
 
 Sơ đồ khối chi tiết bên trong `viterbi_top` gồm 5 khối chức năng `fsm_controller`, `bmu`, `acsu`, `smu_re` và `min_selector` được trình bày trong Hình 3.1.
 
-![Sơ đồ khối chi tiết của viterbi_top](../diagrams/fig_1_2_top_block.png)
+![Sơ đồ khối chi tiết của viterbi_top](../diagrams/fig_3_1_top_block.png)
 
 **Hình 3.1.** Sơ đồ khối chi tiết của viterbi_top
 
@@ -56,20 +56,20 @@ Các tín hiệu vào/ra của `viterbi_top` được mô tả trong Bảng 3.3.
 
 **Bảng 3.3.** Mô tả các tín hiệu của viterbi_top
 
-| Tín hiệu | Hướng | Độ rộng | Mức tích cực | Giá trị Reset | Mô tả |
-|---|---|---:|:---:|:---:|---|
-| `clk` | `input` | 1 | Cạnh lên | `-` | Xung nhịp hệ thống |
-| `rstn` | `input` | 1 | Mức thấp | `-` | Reset bất đồng bộ tích cực mức thấp |
-| `viterbi_enable` | `input` | 1 | Mức cao | `-` | Tín hiệu kích hoạt bắt đầu giải mã khung mới khi mạch ở trạng thái `ST_IDLE` |
-| `input_data[15:0]` | `input` | 16 | `-` | `-` | Khung mã hóa 16 bit đầu vào (thứ tự `MSB-first`, 8 cặp 2 bit) |
-| `output_data[7:0]` | `output` | 8 | `-` | `8'h00` | Bản tin 8 bit sau giải mã (hợp lệ khi `output_done = 1`) |
-| `output_done` | `output` | 1 | Mức cao | `1'b0` | Xung báo hoàn tất giải mã (độ rộng đúng 1 chu kỳ `clk`) |
+| Tên tín hiệu | Hướng | Độ rộng | Mô tả chức năng |
+|---|---|---:|---|
+| `clk` | `Input` | 1 | Xung clock hệ thống kích hoạt cạnh lên |
+| `rstn` | `Input` | 1 | Reset bất đồng bộ tích cực mức thấp |
+| `viterbi_enable` | `Input` | 1 | Tín hiệu cho phép bắt đầu giải mã khung mới khi `FSM` ở `ST_IDLE` (tích cực mức cao) |
+| `input_data[15:0]` | `Input` | 16 | Dữ liệu 16 bit đầu vào cần giải mã (`MSB-first`, 8 cặp 2 bit) |
+| `output_data[7:0]` | `Output` | 8 | Dữ liệu 8 bit đã giải mã (hợp lệ khi `output_done = 1`; reset về `8'h00`) |
+| `output_done` | `Output` | 1 | Xung báo hoàn tất giải mã (độ rộng 1 chu kỳ `clk`, tích cực mức cao; reset về `1'b0`) |
 
 ### 3.1.3. Interface Operation & Timing
 
 Hoạt động theo từng chu kỳ `clk` của `viterbi_top` được minh họa trên Hình 3.2 với khung vào `0xEF52` cho kết quả `0x9A`.
 
-![Timing diagram hoạt động của viterbi_top](../diagrams/fig_2_1_top_timing.png)
+![Timing diagram hoạt động của viterbi_top](../diagrams/fig_3_2_top_timing.png)
 
 **Hình 3.2.** Timing diagram hoạt động của viterbi_top với khung 0xEF52
 
@@ -98,11 +98,11 @@ Các trường hợp biên của `viterbi_top` được xử lý theo quy ước
 
 Khối `fsm_controller` điều khiển tuần tự quá trình giải mã bằng máy trạng thái `Moore FSM` 4 trạng thái, kết hợp với bộ đếm bước 3 bit (`Step Counter`) và thanh ghi dịch 16 bit (`Shift Register`) để chốt dữ liệu và trích từng cặp bit `rx_pair[1:0]`. Sơ đồ chuyển trạng thái `Moore FSM` được trình bày trong Hình 3.3 và kiến trúc chi tiết của khối trong Hình 3.4.
 
-![Sơ đồ chuyển trạng thái Moore FSM của fsm_controller](../diagrams/fig_3_1_fsm_states.png)
+![Sơ đồ chuyển trạng thái Moore FSM của fsm_controller](../diagrams/fig_3_3_fsm_states.png)
 
 **Hình 3.3.** Sơ đồ chuyển trạng thái Moore FSM của fsm_controller
 
-![Sơ đồ kiến trúc của fsm_controller](../diagrams/fig_3_2_fsm_datapath.png)
+![Sơ đồ kiến trúc của fsm_controller](../diagrams/fig_3_4_fsm_datapath.png)
 
 **Hình 3.4.** Sơ đồ kiến trúc của fsm_controller
 
@@ -112,16 +112,16 @@ Các tín hiệu vào/ra của khối `fsm_controller` được mô tả trong B
 
 **Bảng 3.5.** Mô tả các tín hiệu của khối fsm_controller
 
-| Tín hiệu | Hướng | Độ rộng | Giá trị Reset | Mô tả |
-|---|---|---:|:---:|---|
-| `clk` | `input` | 1 | `-` | Xung nhịp hệ thống (cạnh lên) |
-| `rstn` | `input` | 1 | `-` | Reset bất đồng bộ tích cực mức thấp |
-| `viterbi_enable` | `input` | 1 | `-` | Tín hiệu yêu cầu bắt đầu giải mã khi `FSM` ở `ST_IDLE` |
-| `input_data[15:0]` | `input` | 16 | `-` | Khung mã hóa 16 bit đầu vào |
-| `output_done` | `output` | 1 | `1'b0` | Đầu ra `Moore` báo hoàn tất khung (bằng `1` tại `ST_DONE`) |
-| `init` | `output` | 1 | `1'b0` | Tín hiệu điều khiển khởi tạo (bằng `1` tại `ST_LOAD`) |
-| `en` | `output` | 1 | `1'b0` | Tín hiệu cho phép giải mã 8 bước (bằng `1` tại `ST_DECODE`) |
-| `rx_pair[1:0]` | `output` | 2 | `2'b00` | Cặp 2 bit trích từ `in_shift_reg[15:14]` đưa tới `bmu` |
+| Tên tín hiệu | Hướng | Độ rộng | Mô tả chức năng |
+|---|---|---:|---|
+| `clk` | `Input` | 1 | Xung clock hệ thống kích hoạt cạnh lên |
+| `rstn` | `Input` | 1 | Reset bất đồng bộ tích cực mức thấp |
+| `viterbi_enable` | `Input` | 1 | Tín hiệu yêu cầu bắt đầu giải mã khi `FSM` ở `ST_IDLE` |
+| `input_data[15:0]` | `Input` | 16 | Khung mã hóa 16 bit đầu vào |
+| `output_done` | `Output` | 1 | Đầu ra `Moore` báo hoàn tất khung (bằng `1` tại `ST_DONE`; reset về `1'b0`) |
+| `init` | `Output` | 1 | Tín hiệu điều khiển khởi tạo (bằng `1` tại `ST_LOAD`; reset về `1'b0`) |
+| `en` | `Output` | 1 | Tín hiệu cho phép giải mã 8 bước (bằng `1` tại `ST_DECODE`; reset về `1'b0`) |
+| `rx_pair[1:0]` | `Output` | 2 | Cặp 2 bit trích từ `in_shift_reg[15:14]` đưa tới `bmu` (reset về `2'b00`) |
 
 Các `internal signals` của khối `fsm_controller` được liệt kê trong Bảng 3.6.
 
@@ -181,7 +181,7 @@ Cặp bit đầu ra `rx_pair[1:0]` đưa tới `bmu` được lấy trực tiế
 
 Hoạt động theo chu kỳ `clk` của `fsm_controller` với khung ví dụ `0xEF52` được minh họa trên Hình 3.5.
 
-![Timing diagram hoạt động của khối fsm_controller](../diagrams/fig_3_3_fsm_timing.png)
+![Timing diagram hoạt động của khối fsm_controller](../diagrams/fig_3_5_fsm_timing.png)
 
 **Hình 3.5.** Timing diagram hoạt động của khối fsm_controller với khung 0xEF52
 
@@ -196,7 +196,7 @@ Hoạt động theo từng chu kỳ `clk` của `fsm_controller` trên Hình 3.5
 
 Khối `bmu` là mạch tổ hợp tính khoảng cách Hamming giữa cặp 2 bit nhận được `rx_pair[1:0]` và 4 nhãn nhánh kỳ vọng (`expected symbol`) `00`, `01`, `10`, `11`. Sơ đồ mạch `gate-level` của `bmu` được trình bày trong Hình 3.6, dùng chung biểu thức $s = rx_1 \oplus rx_2$ để giảm số cổng logic.
 
-![Sơ đồ mạch gate-level của khối bmu](../diagrams/fig_3_4_bmu_arch.png)
+![Sơ đồ mạch gate-level của khối bmu](../diagrams/fig_3_6_bmu_arch.png)
 
 **Hình 3.6.** Sơ đồ mạch gate-level của khối bmu
 
@@ -206,13 +206,13 @@ Các tín hiệu vào/ra của khối `bmu` được mô tả trong Bảng 3.10.
 
 **Bảng 3.10.** Mô tả các tín hiệu của khối bmu
 
-| Tín hiệu | Hướng | Độ rộng | Mô tả |
+| Tên tín hiệu | Hướng | Độ rộng | Mô tả chức năng |
 |---|---|---:|---|
-| `rx_pair[1:0]` | `input` | 2 | Cặp 2 bit nhận được tại bước giải mã hiện tại (`rx1 = rx_pair[1]`, `rx2 = rx_pair[0]`) |
-| `bm_00[1:0]` | `output` | 2 | Khoảng cách Hamming ứng với `expected symbol` `2'b00` |
-| `bm_01[1:0]` | `output` | 2 | Khoảng cách Hamming ứng với `expected symbol` `2'b01` |
-| `bm_10[1:0]` | `output` | 2 | Khoảng cách Hamming ứng với `expected symbol` `2'b10` |
-| `bm_11[1:0]` | `output` | 2 | Khoảng cách Hamming ứng với `expected symbol` `2'b11` |
+| `rx_pair[1:0]` | `Input` | 2 | Cặp 2 bit nhận được tại bước giải mã hiện tại (`rx1 = rx_pair[1]`, `rx2 = rx_pair[0]`) |
+| `bm_00[1:0]` | `Output` | 2 | Khoảng cách Hamming ứng với `expected symbol` `2'b00` |
+| `bm_01[1:0]` | `Output` | 2 | Khoảng cách Hamming ứng với `expected symbol` `2'b01` |
+| `bm_10[1:0]` | `Output` | 2 | Khoảng cách Hamming ứng với `expected symbol` `2'b10` |
+| `bm_11[1:0]` | `Output` | 2 | Khoảng cách Hamming ứng với `expected symbol` `2'b11` |
 
 Các `internal signals` tổ hợp của khối `bmu` được liệt kê trong Bảng 3.11.
 
@@ -269,11 +269,11 @@ Mạch `bmu` là mạch tổ hợp nên 4 giá trị `bm_00[1:0]..bm_11[1:0]` th
 
 Khối `acsu` cộng các giá trị `BM` từ `bmu` vào `PM` của 4 trạng thái hiện tại, so sánh hai đường đi hội tụ tại mỗi nút để chọn `survivor path`, cập nhật 4 thanh ghi `Path Metric` `pm_s00..pm_s11[4:0]` và xuất vector quyết định `surv_dec[3:0]`. Kiến trúc tổng thể gồm 2 cặp Butterfly (4 nút `ACS_Node`) được trình bày trong Hình 3.7 và chi tiết phần cứng của một nút `ACS_Node` trong Hình 3.8.
 
-![Kiến trúc 2 cặp Butterfly của khối acsu](../diagrams/fig_3_5_acsu_butterfly.png)
+![Kiến trúc 2 cặp Butterfly của khối acsu](../diagrams/fig_3_7_acsu_butterfly.png)
 
 **Hình 3.7.** Kiến trúc 2 cặp Butterfly của khối acsu
 
-![Sơ đồ chi tiết một nút ACS_Node](../diagrams/fig_3_6_acs_node_detail.png)
+![Sơ đồ chi tiết một nút ACS_Node](../diagrams/fig_3_8_acs_node_detail.png)
 
 **Hình 3.8.** Sơ đồ chi tiết một nút ACS_Node
 
@@ -283,21 +283,21 @@ Các tín hiệu vào/ra của khối `acsu` được mô tả trong Bảng 3.13
 
 **Bảng 3.13.** Mô tả các tín hiệu của khối acsu
 
-| Tín hiệu | Hướng | Độ rộng | Giá trị Reset | Mô tả |
-|---|---|---:|:---:|---|
-| `clk` | `input` | 1 | `-` | Xung nhịp hệ thống (cạnh lên) |
-| `rstn` | `input` | 1 | `-` | Reset bất đồng bộ tích cực mức thấp |
-| `init` | `input` | 1 | `-` | Xung khởi tạo giá trị `PM` khi bắt đầu giải mã |
-| `en` | `input` | 1 | `-` | Tín hiệu cho phép cập nhật 4 thanh ghi `pm_s00..pm_s11[4:0]` theo chu kỳ |
-| `bm_00[1:0]` | `input` | 2 | `-` | Giá trị `BM` ứng với `expected symbol` `2'b00` từ `bmu` |
-| `bm_01[1:0]` | `input` | 2 | `-` | Giá trị `BM` ứng với `expected symbol` `2'b01` từ `bmu` |
-| `bm_10[1:0]` | `input` | 2 | `-` | Giá trị `BM` ứng với `expected symbol` `2'b10` từ `bmu` |
-| `bm_11[1:0]` | `input` | 2 | `-` | Giá trị `BM` ứng với `expected symbol` `2'b11` từ `bmu` |
-| `surv_dec[3:0]` | `output` | 4 | `-` | Vector bit quyết định `survivor path` cho 4 trạng thái (`surv_dec[0..3]` ứng với $S_{00}..S_{11}$) |
-| `pm_s00[4:0]` | `output` | 5 | `5'd0` | Thanh ghi `Path Metric` của trạng thái $S_{00}$ |
-| `pm_s01[4:0]` | `output` | 5 | `5'd0` | Thanh ghi `Path Metric` của trạng thái $S_{01}$ |
-| `pm_s10[4:0]` | `output` | 5 | `5'd0` | Thanh ghi `Path Metric` của trạng thái $S_{10}$ |
-| `pm_s11[4:0]` | `output` | 5 | `5'd0` | Thanh ghi `Path Metric` của trạng thái $S_{11}$ |
+| Tên tín hiệu | Hướng | Độ rộng | Mô tả chức năng |
+|---|---|---:|---|
+| `clk` | `Input` | 1 | Xung clock hệ thống kích hoạt cạnh lên |
+| `rstn` | `Input` | 1 | Reset bất đồng bộ tích cực mức thấp |
+| `init` | `Input` | 1 | Xung khởi tạo giá trị `PM` khi bắt đầu giải mã |
+| `en` | `Input` | 1 | Tín hiệu cho phép cập nhật 4 thanh ghi `pm_s00..pm_s11[4:0]` theo chu kỳ |
+| `bm_00[1:0]` | `Input` | 2 | Giá trị `BM` ứng với `expected symbol` `2'b00` từ `bmu` |
+| `bm_01[1:0]` | `Input` | 2 | Giá trị `BM` ứng với `expected symbol` `2'b01` từ `bmu` |
+| `bm_10[1:0]` | `Input` | 2 | Giá trị `BM` ứng với `expected symbol` `2'b10` từ `bmu` |
+| `bm_11[1:0]` | `Input` | 2 | Giá trị `BM` ứng với `expected symbol` `2'b11` từ `bmu` |
+| `surv_dec[3:0]` | `Output` | 4 | Vector bit quyết định `survivor path` cho 4 trạng thái (`surv_dec[0..3]` ứng với $S_{00}..S_{11}$) |
+| `pm_s00[4:0]` | `Output` | 5 | Thanh ghi `Path Metric` của trạng thái $S_{00}$ (reset về `5'd0`) |
+| `pm_s01[4:0]` | `Output` | 5 | Thanh ghi `Path Metric` của trạng thái $S_{01}$ (reset về `5'd0`) |
+| `pm_s10[4:0]` | `Output` | 5 | Thanh ghi `Path Metric` của trạng thái $S_{10}$ (reset về `5'd0`) |
+| `pm_s11[4:0]` | `Output` | 5 | Thanh ghi `Path Metric` của trạng thái $S_{11}$ (reset về `5'd0`) |
 
 Các `internal signals` tổ hợp của khối `acsu` được liệt kê trong Bảng 3.14.
 
@@ -354,7 +354,7 @@ Quy tắc cập nhật 4 thanh ghi `pm_s00[4:0]..pm_s11[4:0]` theo cạnh lên `
 
 Hình 3.9 minh họa 4 giá trị thanh ghi `pm_s00..pm_s11[4:0]` và vector quyết định tổ hợp `surv_dec[3:0]` theo từng chu kỳ `clk` với khung `0xEF52` (trong đó `bm[00..11]` ghi gọn 4 chữ số theo thứ tự `bm_00, bm_01, bm_10, bm_11`).
 
-![Timing diagram cập nhật Path Metric của khối acsu](../diagrams/fig_3_7_acsu_timing.png)
+![Timing diagram cập nhật Path Metric của khối acsu](../diagrams/fig_3_9_acsu_timing.png)
 
 **Hình 3.9.** Timing diagram hoạt động của khối acsu với khung 0xEF52
 
@@ -370,7 +370,7 @@ Diễn biến cập nhật `Path Metric` trên Hình 3.9 qua từng pha:
 
 Khối `smu_re` áp dụng kiến trúc `Register Exchange` (`RE`) gồm 4 thanh ghi dịch 8 bit `REG_S00..REG_S11` và 4 bộ chọn `MUX 2:1` 7 bit để lưu trực tiếp chuỗi `survivor path` tương ứng 4 trạng thái. Sơ đồ khối của `smu_re` được trình bày trong Hình 3.10.
 
-![Kiến trúc Register Exchange của khối smu_re](../diagrams/fig_3_8_smu_re_arch.png)
+![Kiến trúc Register Exchange của khối smu_re](../diagrams/fig_3_10_smu_re_arch.png)
 
 **Hình 3.10.** Kiến trúc Register Exchange của khối smu_re
 
@@ -380,17 +380,17 @@ Các tín hiệu vào/ra của khối `smu_re` được mô tả trong Bảng 3.
 
 **Bảng 3.18.** Mô tả các tín hiệu của khối smu_re
 
-| Tín hiệu | Hướng | Độ rộng | Giá trị Reset | Mô tả |
-|---|---|---:|:---:|---|
-| `clk` | `input` | 1 | `-` | Xung nhịp hệ thống (cạnh lên) |
-| `rstn` | `input` | 1 | `-` | Reset bất đồng bộ tích cực mức thấp |
-| `init` | `input` | 1 | `-` | Xung xóa 4 thanh ghi `survivor path` về `8'h00` khi bắt đầu giải mã |
-| `en` | `input` | 1 | `-` | Tín hiệu cho phép dịch và cập nhật `survivor path` mỗi bước |
-| `surv_dec[3:0]` | `input` | 4 | `-` | Vector bit quyết định `survivor path` từ khối `acsu` |
-| `hist_s00[7:0]` | `output` | 8 | `8'h00` | Thanh ghi `survivor path` 8 bit của trạng thái $S_{00}$ |
-| `hist_s01[7:0]` | `output` | 8 | `8'h00` | Thanh ghi `survivor path` 8 bit của trạng thái $S_{01}$ |
-| `hist_s10[7:0]` | `output` | 8 | `8'h00` | Thanh ghi `survivor path` 8 bit của trạng thái $S_{10}$ |
-| `hist_s11[7:0]` | `output` | 8 | `8'h00` | Thanh ghi `survivor path` 8 bit của trạng thái $S_{11}$ |
+| Tên tín hiệu | Hướng | Độ rộng | Mô tả chức năng |
+|---|---|---:|---|
+| `clk` | `Input` | 1 | Xung clock hệ thống kích hoạt cạnh lên |
+| `rstn` | `Input` | 1 | Reset bất đồng bộ tích cực mức thấp |
+| `init` | `Input` | 1 | Xung xóa 4 thanh ghi `survivor path` về `8'h00` khi bắt đầu giải mã |
+| `en` | `Input` | 1 | Tín hiệu cho phép dịch và cập nhật `survivor path` mỗi bước |
+| `surv_dec[3:0]` | `Input` | 4 | Vector bit quyết định `survivor path` từ khối `acsu` |
+| `hist_s00[7:0]` | `Output` | 8 | Thanh ghi `survivor path` 8 bit của trạng thái $S_{00}$ (reset về `8'h00`) |
+| `hist_s01[7:0]` | `Output` | 8 | Thanh ghi `survivor path` 8 bit của trạng thái $S_{01}$ (reset về `8'h00`) |
+| `hist_s10[7:0]` | `Output` | 8 | Thanh ghi `survivor path` 8 bit của trạng thái $S_{10}$ (reset về `8'h00`) |
+| `hist_s11[7:0]` | `Output` | 8 | Thanh ghi `survivor path` 8 bit của trạng thái $S_{11}$ (reset về `8'h00`) |
 
 Các `internal signals` tổ hợp của khối `smu_re` được liệt kê trong Bảng 3.19.
 
@@ -431,7 +431,7 @@ Quy tắc cập nhật tuần tự của `REG_S00..REG_S11` theo thứ tự ưu 
 
 Quá trình cập nhật song song 4 thanh ghi `hist_s00..hist_s11[7:0]` theo `surv_dec[3:0]` với khung ví dụ `0xEF52` được minh họa trên Hình 3.11.
 
-![Timing diagram cập nhật survivor path của khối smu_re](../diagrams/fig_3_9_smu_timing.png)
+![Timing diagram cập nhật survivor path của khối smu_re](../diagrams/fig_3_11_smu_timing.png)
 
 **Hình 3.11.** Timing diagram hoạt động của khối smu_re với khung 0xEF52
 
@@ -446,7 +446,7 @@ Diễn biến cập nhật thanh ghi trên Hình 3.11 gồm hai giai đoạn:
 
 Khối `min_selector` là mạch tổ hợp so sánh 4 giá trị `pm_s00[4:0]..pm_s11[4:0]` để tìm trạng thái có `PM` nhỏ nhất và xuất chuỗi `survivor path` 8 bit tương ứng ra `output_data[7:0]`. Sơ đồ cây so sánh 2 tầng (`2-level comparator tree`) và bộ chọn `MUX 4:1` được trình bày trong Hình 3.12.
 
-![Sơ đồ cây so sánh 2 tầng và bộ chọn của khối min_selector](../diagrams/fig_3_10_min_selector.png)
+![Sơ đồ cây so sánh 2 tầng và bộ chọn của khối min_selector](../diagrams/fig_3_12_min_selector.png)
 
 **Hình 3.12.** Sơ đồ cây so sánh 2 tầng và bộ chọn của khối min_selector
 
@@ -456,17 +456,17 @@ Các tín hiệu vào/ra của khối `min_selector` được mô tả trong B�
 
 **Bảng 3.22.** Mô tả các tín hiệu của khối min_selector
 
-| Tín hiệu | Hướng | Độ rộng | Mô tả |
+| Tên tín hiệu | Hướng | Độ rộng | Mô tả chức năng |
 |---|---|---:|---|
-| `pm_s00[4:0]` | `input` | 5 | Giá trị `PM` của trạng thái $S_{00}$ nhận từ khối `acsu` |
-| `pm_s01[4:0]` | `input` | 5 | Giá trị `PM` của trạng thái $S_{01}$ nhận từ khối `acsu` |
-| `pm_s10[4:0]` | `input` | 5 | Giá trị `PM` của trạng thái $S_{10}$ nhận từ khối `acsu` |
-| `pm_s11[4:0]` | `input` | 5 | Giá trị `PM` của trạng thái $S_{11}$ nhận từ khối `acsu` |
-| `hist_s00[7:0]` | `input` | 8 | Chuỗi `survivor path` 8 bit của $S_{00}$ nhận từ `smu_re` |
-| `hist_s01[7:0]` | `input` | 8 | Chuỗi `survivor path` 8 bit của $S_{01}$ nhận từ `smu_re` |
-| `hist_s10[7:0]` | `input` | 8 | Chuỗi `survivor path` 8 bit của $S_{10}$ nhận từ `smu_re` |
-| `hist_s11[7:0]` | `input` | 8 | Chuỗi `survivor path` 8 bit của $S_{11}$ nhận từ `smu_re` |
-| `output_data[7:0]` | `output` | 8 | Bản tin giải mã 8 bit ứng với trạng thái có `PM` nhỏ nhất |
+| `pm_s00[4:0]` | `Input` | 5 | Giá trị `PM` của trạng thái $S_{00}$ nhận từ khối `acsu` |
+| `pm_s01[4:0]` | `Input` | 5 | Giá trị `PM` của trạng thái $S_{01}$ nhận từ khối `acsu` |
+| `pm_s10[4:0]` | `Input` | 5 | Giá trị `PM` của trạng thái $S_{10}$ nhận từ khối `acsu` |
+| `pm_s11[4:0]` | `Input` | 5 | Giá trị `PM` của trạng thái $S_{11}$ nhận từ khối `acsu` |
+| `hist_s00[7:0]` | `Input` | 8 | Chuỗi `survivor path` 8 bit của $S_{00}$ nhận từ `smu_re` |
+| `hist_s01[7:0]` | `Input` | 8 | Chuỗi `survivor path` 8 bit của $S_{01}$ nhận từ `smu_re` |
+| `hist_s10[7:0]` | `Input` | 8 | Chuỗi `survivor path` 8 bit của $S_{10}$ nhận từ `smu_re` |
+| `hist_s11[7:0]` | `Input` | 8 | Chuỗi `survivor path` 8 bit của $S_{11}$ nhận từ `smu_re` |
+| `output_data[7:0]` | `Output` | 8 | Bản tin giải mã 8 bit ứng với trạng thái có `PM` nhỏ nhất |
 
 Các `internal signals` tổ hợp của khối `min_selector` được liệt kê trong Bảng 3.23.
 

@@ -41,7 +41,7 @@ from diagram_style import (
 OUT_DIR = Path(__file__).resolve().parent.parent / "diagrams"
 
 
-def draw_fig_1_3_asic_flow() -> None:
+def draw_fig_2_3_asic_flow() -> None:
     """Two-row RTL-to-GDSII pipeline with PPA feedback loopback rail."""
     pal = set_theme("soft_pastel")
     fig, ax = create_diagram_canvas(11.6, 5.4)
@@ -129,10 +129,10 @@ def draw_fig_1_3_asic_flow() -> None:
         fontsize=7.8,
     )
 
-    save_diagram(fig, OUT_DIR / "fig_1_3_asic_flow")
+    save_diagram(fig, OUT_DIR / "fig_2_3_asic_flow")
 
 
-def draw_fig_5_2_opt_arch() -> None:
+def draw_fig_5_1_opt_arch() -> None:
     """Hardware architecture diagram of Optimized 57-FF RTL (sharp 90-deg turns)."""
     pal = set_theme("soft_pastel")
     fig, ax = create_diagram_canvas(11.8, 5.2)
@@ -228,10 +228,10 @@ def draw_fig_5_2_opt_arch() -> None:
     )
     draw_edge_label(ax, 9.90, 2.75, "raw_out", fontsize=7.5)
 
-    save_diagram(fig, OUT_DIR / "fig_5_2_opt_arch")
+    save_diagram(fig, OUT_DIR / "fig_5_1_opt_arch")
 
 
-def draw_fig_5_5_genus_submodules() -> None:
+def draw_fig_5_7_genus_submodules() -> None:
     """Two-panel horizontal bar chart for Genus submodule Area and Power."""
     set_theme("soft_pastel")
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), dpi=300)
@@ -293,10 +293,10 @@ def draw_fig_5_5_genus_submodules() -> None:
         )
 
     fig.subplots_adjust(left=0.14, right=0.97, top=0.87, bottom=0.17, wspace=0.12)
-    save_diagram(fig, OUT_DIR / "fig_5_5_genus_submodules")
+    save_diagram(fig, OUT_DIR / "fig_5_7_genus_submodules")
 
 
-def draw_fig_5_12_sta_power() -> None:
+def draw_fig_6_7_sta_power() -> None:
     """Two-panel chart: (a) STA slack across stages, (b) Post-Layout power by PVT."""
     set_theme("soft_pastel")
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.8, 4.3), dpi=300)
@@ -380,10 +380,10 @@ def draw_fig_5_12_sta_power() -> None:
     )
 
     fig.subplots_adjust(left=0.16, right=0.98, top=0.82, bottom=0.15, wspace=0.28)
-    save_diagram(fig, OUT_DIR / "fig_5_12_sta_power")
+    save_diagram(fig, OUT_DIR / "fig_6_7_sta_power")
 
 
-def draw_fig_5_13_ppa_sweep() -> None:
+def draw_fig_6_8_ppa_sweep() -> None:
     """Three-panel chart: 4-point frequency sweep (200 / 225.2 / 250 / 266 MHz)."""
     set_theme("soft_pastel")
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(11.6, 4.4), dpi=300)
@@ -500,16 +500,16 @@ def draw_fig_5_13_ppa_sweep() -> None:
     )
 
     fig.subplots_adjust(left=0.06, right=0.985, top=0.81, bottom=0.15, wspace=0.28)
-    save_diagram(fig, OUT_DIR / "fig_5_13_ppa_sweep")
+    save_diagram(fig, OUT_DIR / "fig_6_8_ppa_sweep")
 
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    draw_fig_1_3_asic_flow()
-    draw_fig_5_2_opt_arch()
-    draw_fig_5_5_genus_submodules()
-    draw_fig_5_12_sta_power()
-    draw_fig_5_13_ppa_sweep()
+    draw_fig_2_3_asic_flow()
+    draw_fig_5_1_opt_arch()
+    draw_fig_5_7_genus_submodules()
+    draw_fig_6_7_sta_power()
+    draw_fig_6_8_ppa_sweep()
     print("Generated 5 redrawn figures (PNG + SVG) in", OUT_DIR)
 
 

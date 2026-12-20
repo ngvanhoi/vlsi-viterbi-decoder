@@ -43,7 +43,7 @@ editPin -pin {output_done output_data[0] ... output_data[7]} \
 
 Kết quả Floorplan được thể hiện trong Hình 6.1.
 
-![Floorplan và bố trí chân I/O trên Cadence Innovus](../diagrams/fig_5_6_floorplan.png)
+![Floorplan và bố trí chân I/O trên Cadence Innovus](../diagrams/fig_6_1_floorplan.png)
 
 **Hình 6.1.** Sơ đồ Floorplan và phân bố chân I/O trên Innovus
 
@@ -74,7 +74,7 @@ editTrim -all
 
 Mạng lưới nguồn sau bước Power Planning được minh họa trong Hình 6.2.
 
-![Mạng lưới Power Ring và Power Stripes trên Cadence Innovus](../diagrams/fig_5_7_power_grid.png)
+![Mạng lưới Power Ring và Power Stripes trên Cadence Innovus](../diagrams/fig_6_2_power_grid.png)
 
 **Hình 6.2.** Mạng lưới phân phối nguồn (Power Grid) trên Innovus
 
@@ -90,7 +90,7 @@ place_opt_design
 
 Kết quả đặt cell được thể hiện trong Hình 6.3.
 
-![Kết quả đặt standard cell sau Placement trên Cadence Innovus](../diagrams/fig_5_8_placement.png)
+![Kết quả đặt standard cell sau Placement trên Cadence Innovus](../diagrams/fig_6_3_placement.png)
 
 **Hình 6.3.** Kết quả Placement của thiết kế trên Innovus
 
@@ -112,7 +112,7 @@ optDesign -postCTS -hold
 
 Cấu trúc cây xung nhịp sau tổng hợp được hiển thị trong Hình 6.4 và đối chiếu Pre-CTS vs Post-CTS trong Bảng 6.1.
 
-![Cây xung nhịp Clock Tree Synthesis trên Cadence Innovus](../diagrams/fig_5_9_cts.png)
+![Cây xung nhịp Clock Tree Synthesis trên Cadence Innovus](../diagrams/fig_6_4_cts.png)
 
 **Hình 6.4.** Cấu trúc cây xung nhịp sau CTS trên Innovus
 
@@ -152,7 +152,7 @@ streamOut viterbi_top.gds -libName DesignLib -units 1000 -mode ALL
 
 Ảnh layout hoàn chỉnh sau cùng được thể hiện trong Hình 6.5.
 
-![Ảnh Layout hoàn chỉnh cuối cùng trên Cadence Innovus](../diagrams/fig_5_10_final_layout.png)
+![Ảnh Layout hoàn chỉnh cuối cùng trên Cadence Innovus](../diagrams/fig_6_5_final_layout.png)
 
 **Hình 6.5.** Layout hoàn chỉnh sau Routing và chèn Filler trên Innovus
 
@@ -189,7 +189,7 @@ Netlist hậu layout `viterbi_top_pnr.v` kèm tệp trễ góc chậm nhất `vi
 
 Kết quả đánh giá biên thời gian `STA` qua các giai đoạn và công suất đa góc `PVT` hậu layout ở mốc `200 MHz` được trực quan hóa trong Hình 6.7 và thống kê chi tiết trong Bảng 6.3.
 
-![Biểu đồ STA và phân rã công suất đa góc hậu Layout](../diagrams/fig_5_12_sta_power.png)
+![Biểu đồ STA và phân rã công suất đa góc hậu Layout](../diagrams/fig_6_7_sta_power.png)
 
 **Hình 6.7.** Biên thời gian STA và phân rã công suất hậu layout
 
@@ -222,6 +222,8 @@ Lượt chạy giữ phân cấp trên `Cadence Innovus` (`0` lỗi `DRC`/`Conne
 | `u_min_sel` (`min_selector`) | 65 | `609,408` | `0,0641` (`5,93%`) | `0,0282` | `0,0485` | **`0,0767` (`5,49%`)** |
 | `u_bmu` (`bmu`) | 7 | `60,941` | `0,0150` (`1,39%`) | `0,0055` | `0,0126` | **`0,0181` (`1,30%`)** |
 | **Tổng phân cấp (`viterbi_top`)** *(gồm clock buffers & output gating)* | **366** | **5537,995** *(Die `7008,83`)* | **1,0801 (`100%`)** | **0,8623** | **0,5343** | **1,3969 (`100%`)** |
+
+Trong tổng công suất `VCD` góc `TT` hậu layout, ba khối tuần tự (`u_acsu` `31,39%`, `u_smu` `26,73%`, `u_fsm` `21,99%`) chiếm `80,11%` tổng tiêu thụ điện năng và `84,83%` diện tích standard cell của `viterbi_top` (`4698,16 µm²`); khối `u_bmu` chỉ chiếm `1,30%` công suất (`60,941 µm²`), còn `13,10%` công suất còn lại thuộc về mạng đệm xung nhịp và cụm `Output Gating` tại `viterbi_top`. Tỷ trọng lớn của các khối tuần tự là cơ sở cho đề xuất tích hợp `Clock Gating` ở Chương 7.
 
 ### 6.3.2. Pre-Layout vs. Post-Layout Comparison
 
@@ -266,11 +268,17 @@ Bảng 6.6 so sánh chi tiết giữa **Baseline** và **bản Tối ưu** ở c
 | **`VCD Power` góc `TT` ($\le 1{,}50\text{ mW}$)** | **`1,6167 mW` (Vượt)** | **`1,3293 mW` (Đạt)** | **`-0,2874 mW` (`-17,78%`)** |
 | `VCD Power` góc `FF` (1,98 V / 0 °C) | `1,8903 mW` | **`1,5674 mW`** | **`-0,3229 mW` (`-17,08%`)** |
 
+Nhận xét kết quả đối chiếu sau tối ưu hóa trong Bảng 6.6:
+
+* **Diện tích và chiều dài dây:** Việc rút gọn `16` bit thanh ghi (`acsu` 3-bit và `smu_re` `24` FF) làm giảm `18,72%` diện tích active (`6583,51 -> 5351,36 µm²`), đưa diện tích Die giảm `18,22%` từ `8322,23 µm²` xuống `6805,90 µm²` (đạt ngưỡng $\le 7000\ \mu\text{m}^2$) và rút ngắn `18,69%` tổng chiều dài dây kim loại (`10383,46 -> 8442,96 µm`).
+* **Biên thời gian `STA`:** Cấu trúc `min_selector` 1 tầng song song kết hợp bộ cộng/so sánh 3-bit giúp tăng `Setup Slack` hậu layout từ `+0,073 ns` lên `+0,950 ns` (`+0,877 ns`), đồng thời vẫn bảo toàn `Hold Slack = +0,078 ns` ở góc nhanh `FF`.
+* **Công suất theo `VCD`:** Cắt giảm số lượng Flip-Flop kết hợp `Output Gating` đưa công suất `VCD TT` từ `1,6167 mW` xuống `1,3293 mW` (`-17,78%`, đạt $\le 1{,}50\text{ mW}$), đồng thời giảm `19,58%` ở góc `SS` và `17,08%` ở góc `FF`.
+
 ## 6.4. Frequency Sweep Analysis & Design Debugging
 
 Khảo sát đánh đổi `PPA` của bản Tối ưu qua 4 mốc tần số (`200 / 225,2 / 250 / 266 MHz`) trên cùng mã `RTL` và quy trình Genus/Innovus được biểu diễn trong Hình 6.8 và thống kê trong Bảng 6.7.
 
-![Biểu đồ khảo sát PPA theo 4 mức tần số trên bản Tối ưu](../diagrams/fig_5_13_ppa_sweep.png)
+![Biểu đồ khảo sát PPA theo 4 mức tần số trên bản Tối ưu](../diagrams/fig_6_8_ppa_sweep.png)
 
 **Hình 6.8.** Biểu đồ đánh đổi PPA theo tần số xung nhịp
 
@@ -284,6 +292,8 @@ Khảo sát đánh đổi `PPA` của bản Tối ưu qua 4 mốc tần số (`2
 | `266,0 MHz` (`3,76 ns`) | `386` | `5661,78` | `6259,76` | `7008,83` (Vượt) | `9635,64` | `+0,025` | `+0,111` | `1,957` (Vượt) | `1,550` | `2,281` | `0 / 0` |
 
 *\*Mốc `200,0 MHz` đạt đồng thời cả 3 chỉ tiêu ($\ge 200\text{ MHz}$, $\text{Die} \le 7000\ \mu\text{m}^2$, $\text{VCD TT} \le 1{,}50\text{ mW}$); mốc `266,0 MHz` là tần số lớn nhất còn sạch timing (`Setup +0,025 ns`).*
+
+Khi tăng $F_{\text{clk}}$ từ `200,0 MHz` lên `266,0 MHz`, công suất `VCD TT` tăng gần tuyến tính theo tần số từ `1,329 mW` lên `1,957 mW` (`+47,25%`) và trở thành ngưỡng bị vượt đầu tiên ngay từ mốc `225,2 MHz` (`1,516 mW > 1,50 mW`). Trong khi đó, `Die Area` vẫn giữ dưới trần `7000 µm²` tới `250,0 MHz` (`6951,48 µm²`) và chỉ vượt ngưỡng tại `266,0 MHz` (`7008,83 µm²`) do công cụ phải chèn thêm buffer kích thước lớn (`+33` active cell so với `200 MHz`) để giữ `Setup Slack = +0,025 ns`; do đó `200,0 MHz` là điểm làm việc Sign-off tối ưu thỏa mãn đồng thời cả ba ràng buộc `PPA`.
 
 Bốn lỗi thực tế đã phát hiện và khắc phục trong quá trình triển khai:
 

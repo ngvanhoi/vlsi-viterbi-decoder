@@ -19,3 +19,5 @@
 [9] Siemens EDA, *QuestaSim User's and Reference Manual (v2021.2_1)*, Wilsonville, OR, USA.
 
 [10] SkyWater Technology & Google, *SkyWater Open Source 130nm PDK (`sky130_scl_9T`) Standard Cell Library Documentation*, [Online]. Available: https://github.com/google/skywater-pdk
+
+[11] H. Balakrishnan, C. Terman, and G. Verghese, "Lecture 9: Viterbi Decoding of Convolutional Codes," *MIT 6.02 Introduction to EECS II*, Fall 2010. [Online]. Available: https://web.mit.edu/6.02/www/f2010/handouts/lectures/L9.pdf

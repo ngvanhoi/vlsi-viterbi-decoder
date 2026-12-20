@@ -1,0 +1,199 @@
+             0V	    u_min_sel/VSS
+          1.62V	    u_min_sel/VDD
+             0V	    u_bmu/VSS
+          1.62V	    u_bmu/VDD
+             0V	    VSS
+           1.8V	    VDD
+Using Power View: view_tt.
+Load RC corner of view view_tt
+
+Begin Power Analysis
+
+             0V	    u_min_sel/VSS
+          1.62V	    u_min_sel/VDD
+             0V	    u_bmu/VSS
+          1.62V	    u_bmu/VDD
+             0V	    VSS
+           1.8V	    VDD
+
+Begin Processing Timing Library for Power Calculation
+
+Ended Processing Timing Library for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1511.29MB/3992.69MB/1511.29MB)
+
+
+
+Begin Processing Power Net/Grid for Power Calculation
+
+Ended Processing Power Net/Grid for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1511.29MB/3992.69MB/1511.29MB)
+
+Begin Processing Timing Window Data for Power Calculation
+
+clk(200MHz) CK: assigning clock clk to net clk
+Ended Processing Timing Window Data for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1511.29MB/3992.69MB/1511.29MB)
+
+Begin Processing User Attributes
+
+Ended Processing User Attributes: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1511.29MB/3992.69MB/1511.29MB)
+
+Begin Processing Signal Activity
+
+
+Starting Activity Propagation
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT)
+
+Finished Activity Propagation
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT)
+
+Activity annotation summary:
+        Primary Inputs : 19/19 = 100%
+          Flop outputs : 114/114 = 100%
+  Memory/Macro outputs : 0/0 = 0%
+      Tristate outputs : 0/0 = 0%
+            Total Nets : 485/485 = 100%
+
+Ended Processing Signal Activity: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1511.44MB/3992.69MB/1511.44MB)
+
+Begin Power Computation
+
+      ----------------------------------------------------------
+      # of cell(s) missing both power/leakage table: 0
+      # of cell(s) missing power table: 0
+      # of cell(s) missing leakage table: 0
+      ----------------------------------------------------------
+
+
+
+Starting Calculating power
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT)
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT): 10%
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT): 20%
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT): 30%
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT): 40%
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT): 50%
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT): 60%
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT): 70%
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT): 80%
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT): 90%
+
+Finished Calculating power
+2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT)
+      # of MSMV cell(s) missing power_level: 0
+Ended Power Computation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1515.59MB/3992.69MB/1515.59MB)
+
+Begin Processing User Attributes
+
+Ended Processing User Attributes: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1515.59MB/3992.69MB/1515.59MB)
+
+Ended Power Analysis: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1515.59MB/3992.69MB/1515.59MB)
+
+Begin Boundary Leakage Calculation
+Ended Boundary Leakage Calculation: (cpu=0:00:00, real=0:00:00,
+mem(process/total/peak)=1515.59MB/3992.69MB/1515.59MB)
+Begin Static Power Report Generation
+*----------------------------------------------------------------------------------------
+*	Innovus 21.19-s058_1 (64bit) 04/04/2024 09:59 (Linux 3.10.0-693.el7.x86_64)
+*	
+*
+* 	Date & Time:	2026-Dec-21 00:21:53 (2026-Dec-20 17:21:53 GMT)
+*
+*----------------------------------------------------------------------------------------
+*
+*	Design: viterbi_top
+*
+*	Liberty Libraries used:
+*	        view_tt: /home/thuy_k68/Documents/Viterbi_Decoder/asic/macro_flow/results/viterbi_top_macro.enc.dat/libs/mmmc/sky130_tt_1.8_25_nldm.lib
+*
+*	Parasitic Files used:
+*
+*       Power View : view_tt
+*
+*       User-Defined Activity : N.A.
+*
+*	Switching Activity File used:
+*	        ./asic/macro_flow/results/gls_macro.vcd
+*                  Vcd Window used(Start Time, Stop Time):  
+*                Vcd Scale Factor: 1
+*
+*       Hierarchical Global Activity: N.A.
+*
+*       Global Activity: N.A.
+*
+*       Sequential Element Activity: 0.200000
+*
+*       Primary Input Activity: 0.200000
+*
+*       Default icg ratio: N.A.
+*
+*       Global Comb ClockGate Ratio: N.A.
+*
+*	Power Units = 1mW
+*
+*	Time Units = 1e-09 secs
+*
+*       report_power -view view_tt
+*
+-----------------------------------------------------------------------------------------
+*
+
+
+
+Total Power
+-----------------------------------------------------------------------------------------
+Total Internal Power:        0.88082908 	   68.2405%
+Total Switching Power:       0.40970693 	   31.7412%
+Total Leakage Power:         0.00023563 	    0.0183%
+Total Power:                 1.29077164
+-----------------------------------------------------------------------------------------
+
+
+Group                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+Sequential                          0.58     0.08594   0.0001247       0.666        51.6
+Macro                                  0           0           0           0           0
+IO                                     0           0           0           0           0
+Combinational                     0.2031      0.3238   0.0001059       0.527       40.83
+Clock (Combinational)            0.09776           0   5.033e-06     0.09777       7.575
+Clock (Sequential)                     0           0           0           0           0
+-----------------------------------------------------------------------------------------
+Total                             0.8808      0.4097   0.0002356       1.291         100
+-----------------------------------------------------------------------------------------
+
+
+Rail                  Voltage   Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+VDD                       1.8     0.8808      0.4097   0.0002356       1.291         100
+
+
+Clock                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+clk                              0.09776           0   5.033e-06     0.09777       7.575
+-----------------------------------------------------------------------------------------
+Total                            0.09776           0   5.033e-06     0.09777       7.575
+-----------------------------------------------------------------------------------------
+Clock: clk
+Clock Period: 0.005000 usec 
+Clock Toggle Rate:   400.0000 Mhz 
+Clock Static Probability:  0.5000
+  
+ 
+ 
+-----------------------------------------------------------------------------------------
+*	Power Distribution Summary: 
+*              Highest Average Power:       CTS_ccl_a_buf_00002 (CLKBUFX8):          0.02175
+*              Highest Leakage Power: u_fsm/in_shift_reg_reg[15] (DFFRX4):        3.223e-06
+*                Total Cap:      5.15119e-12 F
+*                Total instances in design:   392
+*                Total instances in design with no power:     0
+*                Total instances in design with no activty:     0
+
+*                Total Fillers and Decap:     0
+-----------------------------------------------------------------------------------------
+ 
+** INFO:  (VOLTUS_POWR-3465): There are 0 decaps and 0 fillers in the design
+
+Ended Static Power Report Generation: (cpu=0:00:00, real=0:00:00,
+mem(process/total/peak)=1515.59MB/3992.69MB/1515.59MB)
+

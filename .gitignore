@@ -64,3 +64,10 @@ __pycache__/
 .DS_Store
 nhom1_code_viterbi.zip
 viterbi_project/
+
+# Macro flow bulky tool logs & intermediate partition DBs
+asic/macro_flow/logs/
+asic/macro_flow/PTN/
+asic/macro_flow/results/*.enc.dat/
+asic/macro_flow/results/*.vcd
+asic/macro_flow/screenshots/*.gif

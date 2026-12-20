@@ -1,0 +1,21 @@
+Checking pins of partition fsm_controller ... completed
+Checking pins of partition bmu ... completed
+Checking pins of partition acsu ... completed
+Checking pins of partition smu_re ... completed
+Checking pins of partition min_selector ... completed
+Checking pins of top cell viterbi_top ... completed
+
+================================================================================================================================
+                                                   checkPinAssignment Summary
+================================================================================================================================
+Partition        | pads  | pins   | legal  | illegal | internal | internal illegal | FT     | FT illegal | constant | unplaced |
+================================================================================================================================
+fsm_controller   |     0 |     24 |     24 |       0 |        0 |                0 |      0 |          0 |        0 |        0 |
+bmu              |     0 |     10 |     10 |       0 |        0 |                0 |      0 |          0 |        0 |        0 |
+acsu             |     0 |     28 |     28 |       0 |        0 |                0 |      0 |          0 |        0 |        0 |
+smu_re           |     0 |     40 |     40 |       0 |        0 |                0 |      0 |          0 |        0 |        0 |
+min_selector     |     0 |     52 |     52 |       0 |        0 |                0 |      0 |          0 |        0 |        0 |
+viterbi_top      |     0 |     28 |     28 |       0 |        0 |                0 |      0 |          0 |        0 |        0 |
+================================================================================================================================
+TOTAL            |     0 |    182 |    182 |       0 |        0 |                0 |      0 |          0 |        0 |        0 |
+================================================================================================================================

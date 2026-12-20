@@ -1,0 +1,295 @@
+[23:57:32.046891] Periodic Lic check successful
+[23:57:32.046930] Feature usage summary:
+[23:57:32.046931] Innovus_Impl_System
+[23:57:32.046931] Innovus_Hier_Opt
+
+This command "deriveTimingBudget -ptn {fsm_controller bmu acsu ..." required an extra checkout of license invs_hier.
+Additional license(s) checked out: 1 'Innovus_Hier_Opt' license(s)
+..Deriving timing budget for partitioned modules
+*** Derive timing budget will use the CTE timing engine ***
+Budgets will be derived for the MMMC views 
+-keepInstInSdc false                  # bool, default=false
+*Info: Begin of createActiveLogicView (mem=2052.804688M)
+*Info: CDTV Extra options: 
+*Info: Creating Virtual Partition for Timingbudget.
+*CDTV Mode - CTE clock propagation
+*Info: Using CTE mode ...
+*** CTE Mark Clock Nets in Setup Analysis Mode Begin (mem=2053.8M) ***
+Ending "propagate_clocks_and_constants" (total cpu=0:00:00.4, real=0:00:00.0, peak res=1419.0M, current mem=1415.7M)
+Ending "determine_constant_pins" (total cpu=0:00:00.1, real=0:00:00.0, peak res=1415.7M, current mem=1415.7M)
+INFO: marked constant on 0 pins
+Ending "mark_constant_in_db" (total cpu=0:00:00.1, real=0:00:00.0, peak res=1415.7M, current mem=1415.7M)
+Ending "mark_clock_in_db" (total cpu=0:00:00.0, real=0:00:00.0, peak res=1415.8M, current mem=1415.8M)
+Ending "propagateConstantAndClockAndSetInDB" (total cpu=0:00:00.6, real=0:00:00.0, peak res=1419.0M, current mem=1415.8M)
+*** CTE Mark Clock Nets End (cpu=0:00:00.6 mem=2164.8M) ***
+*** Clear Unused Logic Marking (cpu=0:00:00.0, mem=2164.8M) ***
+Deriving Virtual Partition of (viterbi_top) using constraint mode cm_func ...
+*** Clear Unused Logic Marking (cpu=0:00:00.0, mem=2164.8M) ***
+*** Marking    13/340 (3%) insts as TAIgnored.
+*** Marking    74/433 (17%) nets as TAIgnored.
+*** Commit Timing View Marking (cpu=0:00:00.4, mem=2160.8M) ***
+-----------------------------------------------------------------------------------
+	Create Active Logic View Summary
+-----------------------------------------------------------------------------------
+Reduced Instances         Reduced Registers 
+-----------------------------------------------------------------------------------
+13/340 (3%)		2/57 (3%)
+-----------------------------------------------------------------------------------
+**WARN: (IMPTR-9998):	The setTrialRouteMode command is obsolete and should not be used anymore.  It still works in this release but will be removed in a future release.  You should change to use setRouteMode to set modes for earlyGlobalRoute which is the replacement tool for trialRoute.
+*** Build Timing Graph Begin (mem=1698.796875M)
+Current (total cpu=0:00:32.9, real=0:00:35.0, peak res=1434.3M, current mem=1245.0M)
+viterbi_top
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_ff.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (IMPCTE-290):	Could not locate cell BUFX2 in any library for view view_tt.
+Type 'man IMPCTE-290' for more detail.
+**WARN: (EMS-27):	Message (IMPCTE-290) has exceeded the current message display limit of 20.
+To increase the message display limit, refer to the product command reference manual.
+Ending "Constraint file reading stats" (total cpu=0:00:00.1, real=0:00:00.0, peak res=1258.6M, current mem=1258.6M)
+Current (total cpu=0:00:33.0, real=0:00:35.0, peak res=1434.3M, current mem=1258.6M)
+*** Build Timing Graph End (cpu=0.49, mem=1997.242188M)
+Ending "createActiveLogicView" (total cpu=0:00:01.7, real=0:00:02.0, peak res=1434.3M, current mem=1258.6M)
+AAE_INFO: opIsDesignInPostRouteState() is 0
+AAE DB initialization (MEM=2024.14 CPU=0:00:00.0 REAL=0:00:00.0) 
+#################################################################################
+# Design Stage: PreRoute
+# Design Name: viterbi_top
+# Design Mode: 130nm
+# Analysis Mode: MMMC Non-OCV 
+# Parasitics Mode: No SPEF/RCDB 
+# Signoff Settings: SI Off 
+#################################################################################
+Extraction called for design 'viterbi_top' of instances=340 and nets=470 using extraction engine 'preRoute' .
+PreRoute RC Extraction called for design viterbi_top.
+RC Extraction called in multi-corner(1) mode.
+RCMode: PreRoute
+      RC Corner Indexes            0   
+Capacitance Scaling Factor   : 1.00000 
+Resistance Scaling Factor    : 1.00000 
+Clock Cap. Scaling Factor    : 1.00000 
+Clock Res. Scaling Factor    : 1.00000 
+Shrink Factor                : 1.00000
+PreRoute extraction is honoring NDR/Shielding/ExtraSpace for clock nets.
+Using Quantus QRC technology file ...
+Updating RC grid for preRoute extraction ...
+Initializing multi-corner resistance tables ...
+PreRoute RC Extraction DONE (CPU Time: 0:00:00.0  Real Time: 0:00:00.0  MEM: 2024.141M)
+Calculate delays in BcWc mode...
+Calculate delays in BcWc mode...
+Start delay calculation (fullDC) (8 T). (MEM=2094.07)
+Total number of fetched objects 416
+AAE_INFO: Total number of nets for which stage creation was skipped for all views 0
+Total number of fetched objects 416
+AAE_INFO: Total number of nets for which stage creation was skipped for all views 0
+End delay calculation. (MEM=2691.32 CPU=0:00:00.4 REAL=0:00:00.0)
+End delay calculation (fullDC). (MEM=2531.93 CPU=0:00:00.9 REAL=0:00:01.0)
+Ending "timingGraphGeneration" (total cpu=0:00:01.8, real=0:00:02.0, peak res=1373.7M, current mem=1373.7M)
+Deriving budgets for Setup view view_tt
+Phase 1 timing budget data preparation (Setup)
+Ptn Name min_selector
+Ptn Name smu_re
+Ptn Name acsu
+Ptn Name bmu
+Ptn Name fsm_controller
+Creating directory budget_model.
+Phase 2 timing budget data preparation (setup) (mem=2219.930M)
+Budgeter Threads available : 8
+Phase 3 timing budget data preparation (setup) (mem=2269.508M)
+Printing design statistics.
+  Top Cell: viterbi_top
+  Num insts: 340
+  Num terms: 1340
+  Num pins: 1296
+Processing clock for object fsm_controller (mem=2269.508M).....
+Processing inputs(SDC) for object fsm_controller (mem=2269.508M)...
+Processing outputs(SDC) for object fsm_controller (mem=2269.508M)...
+Processing inputs(lib) for object fsm_controller (mem=2269.508M)...
+Processing outputs(lib) for object fsm_controller (mem=2269.508M)...
+***Completed processing of object fsm_controller (cpu=0:00:00.0 mem=2269.5M)***
+Processing clock for object bmu (mem=2269.508M).....
+Processing inputs(SDC) for object bmu (mem=2269.508M)...
+Processing outputs(SDC) for object bmu (mem=2269.508M)...
+Processing inputs(lib) for object bmu (mem=2269.508M)...
+Processing outputs(lib) for object bmu (mem=2269.508M)...
+***Completed processing of object bmu (cpu=0:00:00.0 mem=2269.5M)***
+Processing clock for object acsu (mem=2269.508M).....
+Processing inputs(SDC) for object acsu (mem=2269.508M)...
+Processing outputs(SDC) for object acsu (mem=2269.508M)...
+Processing inputs(lib) for object acsu (mem=2269.508M)...
+Processing outputs(lib) for object acsu (mem=2269.508M)...
+***Completed processing of object acsu (cpu=0:00:00.0 mem=2269.5M)***
+Processing clock for object smu_re (mem=2269.508M).....
+Processing inputs(SDC) for object smu_re (mem=2269.508M)...
+Processing outputs(SDC) for object smu_re (mem=2269.508M)...
+Processing inputs(lib) for object smu_re (mem=2269.508M)...
+Processing outputs(lib) for object smu_re (mem=2269.508M)...
+***Completed processing of object smu_re (cpu=0:00:00.0 mem=2269.5M)***
+Processing clock for object min_selector (mem=2269.508M).....
+Processing inputs(SDC) for object min_selector (mem=2269.508M)...
+Processing outputs(SDC) for object min_selector (mem=2269.508M)...
+Processing inputs(lib) for object min_selector (mem=2269.508M)...
+Processing outputs(lib) for object min_selector (mem=2269.508M)...
+***Completed processing of object min_selector (cpu=0:00:00.0 mem=2269.5M)***
+*** Core Derive timing budget (cpu=0:00:00.4 real=0:00:00.0 mem=2269.5M ) ***
+Creating directory budget_justify/fsm_controller.
+Creating directory budget_justify/bmu.
+Creating directory budget_justify/acsu.
+Creating directory budget_justify/smu_re.
+Creating directory budget_justify/min_selector.
+Save timing shell in file /tmp/innovus_temp_26323_edabk_thuy_k68_MyK8b4/.tbTempPushDownCstr_dmPVda
+Ending "deriveTimingBudget_for_Setup_view:view_tt" (total cpu=0:00:00.5, real=0:00:01.0, peak res=1408.8M, current mem=1408.8M)
+Deriving budgets for Setup view view_ss
+Phase 1 timing budget data preparation (Setup)
+Ptn Name min_selector
+Ptn Name smu_re
+Ptn Name acsu
+Ptn Name bmu
+Ptn Name fsm_controller
+Phase 2 timing budget data preparation (setup) (mem=2270.516M)
+Phase 3 timing budget data preparation (setup) (mem=2276.531M)
+Printing design statistics.
+  Top Cell: viterbi_top
+  Num insts: 340
+  Num terms: 1340
+  Num pins: 1296
+Processing clock for object fsm_controller (mem=2276.531M).....
+Processing inputs(SDC) for object fsm_controller (mem=2276.531M)...
+Processing outputs(SDC) for object fsm_controller (mem=2276.531M)...
+Processing inputs(lib) for object fsm_controller (mem=2276.531M)...
+Processing outputs(lib) for object fsm_controller (mem=2276.531M)...
+***Completed processing of object fsm_controller (cpu=0:00:00.0 mem=2276.5M)***
+Processing clock for object bmu (mem=2276.531M).....
+Processing inputs(SDC) for object bmu (mem=2276.531M)...
+Processing outputs(SDC) for object bmu (mem=2276.531M)...
+Processing inputs(lib) for object bmu (mem=2276.531M)...
+Processing outputs(lib) for object bmu (mem=2276.531M)...
+***Completed processing of object bmu (cpu=0:00:00.0 mem=2276.5M)***
+Processing clock for object acsu (mem=2276.531M).....
+Processing inputs(SDC) for object acsu (mem=2276.531M)...
+Processing outputs(SDC) for object acsu (mem=2276.531M)...
+Processing inputs(lib) for object acsu (mem=2276.531M)...
+Processing outputs(lib) for object acsu (mem=2276.531M)...
+***Completed processing of object acsu (cpu=0:00:00.0 mem=2276.5M)***
+Processing clock for object smu_re (mem=2276.531M).....
+Processing inputs(SDC) for object smu_re (mem=2276.531M)...
+Processing outputs(SDC) for object smu_re (mem=2276.531M)...
+Processing inputs(lib) for object smu_re (mem=2276.531M)...
+Processing outputs(lib) for object smu_re (mem=2276.531M)...
+***Completed processing of object smu_re (cpu=0:00:00.0 mem=2276.5M)***
+Processing clock for object min_selector (mem=2276.531M).....
+Processing inputs(SDC) for object min_selector (mem=2276.531M)...
+Processing outputs(SDC) for object min_selector (mem=2276.531M)...
+Processing inputs(lib) for object min_selector (mem=2276.531M)...
+Processing outputs(lib) for object min_selector (mem=2276.531M)...
+***Completed processing of object min_selector (cpu=0:00:00.0 mem=2276.5M)***
+*** Core Derive timing budget (cpu=0:00:00.3 real=0:00:01.0 mem=2276.5M ) ***
+Save timing shell in file /tmp/innovus_temp_26323_edabk_thuy_k68_MyK8b4/.tbTempPushDownCstr_A5TNya
+Ending "deriveTimingBudget_for_Setup_view:view_ss" (total cpu=0:00:00.5, real=0:00:02.0, peak res=1416.4M, current mem=1416.4M)
+AAE_INFO: opIsDesignInPostRouteState() is 0
+#################################################################################
+# Design Stage: PreRoute
+# Design Name: viterbi_top
+# Design Mode: 130nm
+# Analysis Mode: MMMC Non-OCV 
+# Parasitics Mode: No SPEF/RCDB 
+# Signoff Settings: SI Off 
+#################################################################################
+Calculate delays in BcWc mode...
+Start delay calculation (fullDC) (8 T). (MEM=2258)
+*** Calculating scaling factor for lib_ff libraries using the default operating condition of each library.
+Total number of fetched objects 416
+AAE_INFO: Total number of nets for which stage creation was skipped for all views 0
+End delay calculation. (MEM=2613.92 CPU=0:00:00.2 REAL=0:00:00.0)
+End delay calculation (fullDC). (MEM=2613.92 CPU=0:00:00.3 REAL=0:00:00.0)
+Ending "timingGraphGeneration" (total cpu=0:00:00.5, real=0:00:00.0, peak res=1445.5M, current mem=1436.1M)
+Deriving budgets for Hold view view_ff
+Phase 1 timing budget data preparation (Hold)
+Ptn Name min_selector
+Ptn Name smu_re
+Ptn Name acsu
+Ptn Name bmu
+Ptn Name fsm_controller
+Phase 2 timing budget data preparation (hold) (mem=2295.922M)
+Phase 3 timing budget data preparation (hold) (mem=2309.945M)
+Printing design statistics.
+  Top Cell: viterbi_top
+  Num insts: 340
+  Num terms: 1340
+  Num pins: 1296
+Processing clock for object fsm_controller (mem=2309.945M).....
+Processing inputs(SDC) for object fsm_controller (mem=2309.945M)...
+Processing outputs(SDC) for object fsm_controller (mem=2309.945M)...
+Processing inputs(lib) for object fsm_controller (mem=2309.945M)...
+Processing outputs(lib) for object fsm_controller (mem=2309.945M)...
+***Completed processing of object fsm_controller (cpu=0:00:00.0 mem=2309.9M)***
+Processing clock for object bmu (mem=2309.945M).....
+Processing inputs(SDC) for object bmu (mem=2309.945M)...
+Processing outputs(SDC) for object bmu (mem=2309.945M)...
+Processing inputs(lib) for object bmu (mem=2309.945M)...
+Processing outputs(lib) for object bmu (mem=2309.945M)...
+***Completed processing of object bmu (cpu=0:00:00.0 mem=2309.9M)***
+Processing clock for object acsu (mem=2309.945M).....
+Processing inputs(SDC) for object acsu (mem=2309.945M)...
+Processing outputs(SDC) for object acsu (mem=2309.945M)...
+Processing inputs(lib) for object acsu (mem=2309.945M)...
+Processing outputs(lib) for object acsu (mem=2309.945M)...
+***Completed processing of object acsu (cpu=0:00:00.0 mem=2309.9M)***
+Processing clock for object smu_re (mem=2309.945M).....
+Processing inputs(SDC) for object smu_re (mem=2309.945M)...
+Processing outputs(SDC) for object smu_re (mem=2309.945M)...
+Processing inputs(lib) for object smu_re (mem=2309.945M)...
+Processing outputs(lib) for object smu_re (mem=2309.945M)...
+***Completed processing of object smu_re (cpu=0:00:00.0 mem=2309.9M)***
+Processing clock for object min_selector (mem=2309.945M).....
+Processing inputs(SDC) for object min_selector (mem=2309.945M)...
+Processing outputs(SDC) for object min_selector (mem=2309.945M)...
+Processing inputs(lib) for object min_selector (mem=2309.945M)...
+Processing outputs(lib) for object min_selector (mem=2309.945M)...
+***Completed processing of object min_selector (cpu=0:00:00.0 mem=2309.9M)***
+*** Core Derive timing budget (cpu=0:00:00.3 real=0:00:01.0 mem=2309.9M ) ***
+Save timing shell in file /tmp/innovus_temp_26323_edabk_thuy_k68_MyK8b4/.tbTempPushDownCstr_5Mfc8Q
+Ending "deriveTimingBudget_for_Hold_view:view_ff" (total cpu=0:00:00.4, real=0:00:02.0, peak res=1448.4M, current mem=1445.9M)
+*Info: Begin of clearActiveLogicView (mem=2309.945312M)
+*** Clear Unused Logic Marking (cpu=0:00:00.0, mem=2294.4M) ***
+**WARN: (IMPTR-9998):	The setTrialRouteMode command is obsolete and should not be used anymore.  It still works in this release but will be removed in a future release.  You should change to use setRouteMode to set modes for earlyGlobalRoute which is the replacement tool for trialRoute.
+Current (total cpu=0:00:37.7, real=0:00:43.0, peak res=1461.3M, current mem=1333.4M)
+viterbi_top
+Ending "Constraint file reading stats" (total cpu=0:00:00.1, real=0:00:00.0, peak res=1347.2M, current mem=1347.2M)
+Current (total cpu=0:00:37.8, real=0:00:43.0, peak res=1461.3M, current mem=1347.2M)
+Ending "clearActiveLogicView" (total cpu=0:00:00.9, real=0:00:01.0, peak res=1461.3M, current mem=1347.2M)

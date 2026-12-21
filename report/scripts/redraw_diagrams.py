@@ -380,7 +380,7 @@ def draw_fig_6_7_sta_power() -> None:
     )
 
     fig.subplots_adjust(left=0.16, right=0.98, top=0.82, bottom=0.15, wspace=0.28)
-    save_diagram(fig, OUT_DIR / "fig_6_7_sta_power")
+    save_diagram(fig, OUT_DIR / "fig_6_15_sta_power")
 
 
 def draw_fig_6_8_ppa_sweep() -> None:
@@ -509,7 +509,6 @@ def main() -> None:
     draw_fig_5_1_opt_arch()
     draw_fig_5_7_genus_submodules()
     draw_fig_6_7_sta_power()
-    draw_fig_6_8_ppa_sweep()
     print("Generated 5 redrawn figures (PNG + SVG) in", OUT_DIR)
 
 

@@ -73,14 +73,14 @@
   - `5.3.1. Microarchitecture Optimization`: `Hình 5.1` (`fig_5_1_opt_arch.png`), `Hình 5.2` (`fig_5_2_opt_acsu_node.png`), `Hình 5.3` (`fig_5_3_opt_smu_re.png`), `Hình 5.4` (`fig_5_4_opt_min_selector.png`) và các phương trình `(5.1)–(5.4)` cho 3 cải tiến giảm `73 bit -> 57 FF` (`acsu` 3-bit không dấu không tràn với `INIT = 4`, `max_cand = 7 <= 7`; `smu_re` 32 → 24 FF theo trạng thái; `min_selector` 1 tầng song song kết hợp `Output Gating`).
   - `5.3.2. Re-Verification of Optimized RTL`: `Hình 5.5` (`fig_5_5_opt_cov.png`, **`138 / 138` = `100,00%`**) kèm kết quả vét cạn **`65.536 / 65.536 PASS` (`0` tràn, `max_pm = 5`, `0` sai khác Baseline)**, `Verilator`, `Yosys`, `371/371` unit-test và `35.091/35.091` system TB.
 - `5.4. Optimized Logic Synthesis & Submodule PPA`:
-  - `5.4.1. Top-Level & Submodule Synthesis Metrics`: `Hình 5.6` (`fig_5_6_genus_term.png`), `Bảng 5.3` (`329` cell / `57` FF, `Cell Area 5141,88 µm²`, `Setup +674,7 ps`, `SS Vectorless 1,1932 mW`), `Hình 5.7` (`fig_5_7_genus_submodules.png`) & `Bảng 5.4` (phân rã 5 submodule từ lượt giữ phân cấp `340` cell).
+  - `5.4.1. Top-Level & Submodule Synthesis Metrics`: `Hình 5.6` (`fig_5_6_genus_term.png`), `Bảng 5.3` (`329` cell / `57` FF, `Cell Area 5141,88 µm²`, `Setup +674,7 ps`, `SS Vectorless 1,1932 mW`), `Hình 5.7` (`fig_5_7_genus_submodules.png`) & `Bảng 5.4` (thống kê 5 khối con từ lượt giữ phân cấp `340` cell).
   - `5.4.2. Post-Synthesis Gate-Level Schematics`: `Hình 5.8–5.13` (ảnh schematic ánh xạ thư viện `sky130_scl_9T` sau `syn_opt` cho `viterbi_top` và 5 khối con `fsm_controller`, `bmu`, `acsu`, `smu_re`, `min_selector`).
 
 ---
 
 ## CHƯƠNG 6. PHYSICAL DESIGN, SIGN-OFF & PPA EVALUATION *(Thiết kế vật lý, Sign-off & Đánh giá PPA)*
 - `6.1. Layout Optimization Strategy & 5-Stage P&R Flow`:
-  - 6 chiến lược tối ưu layout vật lý (`Utilization 85%`, định hướng chân I/O trái/phải, lưới nguồn `offset 0,55 µm`, cây clock chỉ dùng `CLKBUFX*`/`CLKINVX*`, NanoRoute timing/SI-driven, OCV + `ecoRoute -fix_drc`).
+  - 6 chiến lược tối ưu layout vật lý (`Utilization 85%`, định hướng chân I/O trái/phải, lưới nguồn `offset 0,55 µm`, `Clock Tree` chỉ dùng `CLKBUFX*`/`CLKINVX*`, NanoRoute timing/SI-driven, OCV + `ecoRoute -fix_drc`).
   - Chi tiết kịch bản Tcl, giải thích từng câu lệnh và ảnh thật Innovus cho 5 bước:
     1. Design Import, Floorplan & Pin Placement (`Hình 6.1`)
     2. Power Planning (`Hình 6.2`)
@@ -93,13 +93,13 @@
   - `6.2.3. Chip Assembly, Sign-Off & Flat vs. Hierarchical Comparison`: `Hình 6.13` layout tổng sau `assembleDesign` và `Bảng 6.3` so sánh `P&R phẳng (Flat)` vs `P&R phân cấp (5 macro)` (`Die 6805,90` vs `6983,44 µm²`, `Setup +0,950` vs `+0,148 ns`, `Hold +0,078` vs `+0,176 ns`, `VCD TT 1,3293` vs `1,2908 mW`).
 - `6.3. Physical Verification & Post-Layout SDF Simulation`:
   - Kiểm tra `verify_drc` (`0` vi phạm) và `verifyConnectivity -type all` (`0` lỗi trên 453 net).
-  - Mô phỏng hậu layout kèm trễ `SDF` (`MAXIMUM`) trên **`Cadence Xcelium 24.09` (`xrun`)** đạt **`35.075 / 35.075 PASS`** ở cả hai quy trình P&R và xuất `VCD` thực tế (`Hình 6.14` `fig_6_6_xcelium_term.png` & `Bảng 6.4`).
+  - Mô phỏng sau layout kèm trễ `SDF` (`MAXIMUM`) trên **`Cadence Xcelium 24.09` (`xrun`)** đạt **`35.075 / 35.075 PASS`** ở cả hai quy trình P&R và xuất `VCD` thực tế (`Hình 6.14` `fig_6_14_xcelium_term.png` & `Bảng 6.4`).
 - `6.4. Post-Layout PPA Evaluation & Comparisons`:
-  - `Hình 6.15`, `Bảng 6.5` & `Bảng 6.6`: PPA khối Top (`Die 6805,90 µm²`, `Setup +0,950 ns`, `Hold +0,078 ns`, `VCD TT 1,3293 mW`) và phân rã 5 submodule hậu layout.
-  - `Bảng 6.7`: So sánh trực tiếp Tiền Layout vs Hậu Layout trên **cùng hệ quy chiếu góc `SS` Vectorless** (`1,1932 -> 0,9356 mW`, `-21,59%`) tách bạch với `VCD` (`SS 1,0225 / TT 1,3293 mW`) kèm giải thích biến động (`%`).
+  - `Hình 6.15` (`fig_6_15_sta_power.png`), `Bảng 6.5` & `Bảng 6.6`: PPA khối Top (`Die 6805,90 µm²`, `Setup +0,950 ns`, `Hold +0,078 ns`, `VCD TT 1,3293 mW`) và thống kê 5 khối con sau layout.
+  - `Bảng 6.7`: So sánh trực tiếp trước layout vs sau layout trên **cùng hệ quy chiếu góc `SS` Vectorless** (`1,1932 -> 0,9356 mW`, `-21,59%`) tách bạch với `VCD` (`SS 1,0225 / TT 1,3293 mW`) kèm giải thích chênh lệch (`%`).
   - `Bảng 6.8`: So sánh toàn diện **Baseline vs Bản Tối ưu** (`6356,89 -> 5141,88 µm²`, `Die 8322,23 -> 6805,90 µm² (-18,22%)`, `VCD TT 1,6167 -> 1,3293 mW (-17,78%)`).
 - `6.5. Design Debugging`:
-  - Phân tích 5 lỗi thực tế gặp phải (DRC vòng nguồn–followpin/filler, vượt trần PPA Baseline, rủi ro Hold ở góc nhanh & đường găng đầu ra, nhánh chết trong code coverage, và chèn thừa buffer ở tầng top trước khi lắp ghép).
+  - Phân tích 5 lỗi thực tế gặp phải (DRC vòng nguồn–followpin/filler, vượt trần PPA Baseline, `Hold Slack` nhỏ ở góc nhanh & đường găng đầu ra, nhánh chết trong code coverage, và chèn thừa buffer ở tầng top trước khi lắp ghép).
 
 ---
 

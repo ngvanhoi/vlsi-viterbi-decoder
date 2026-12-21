@@ -47,4 +47,4 @@ Kết quả được xuất ra `report/Bao_cao_BTL_VLSI_Viterbi_Decoder.docx` (g
 
 **Lưu ý khi mở tệp Word lần đầu:** nhấn `Ctrl+A` rồi bấm `F9` (chọn *Update entire table*) trong Microsoft Word để cập nhật lại toàn bộ số trang cho *Mục lục*, *Danh mục hình vẽ* và *Danh mục bảng biểu*.
 
-*(Ghi chú: 30 ảnh trong `diagrams/` đã được xuất sẵn; chỉ chạy lại `redraw_diagrams.py` hoặc `gen_wavedrom.py` khi cần chỉnh sửa hình vẽ.)*
+*(Ghi chú: 49 ảnh trong `diagrams/` đã được xuất sẵn; chỉ chạy lại `redraw_diagrams.py` hoặc `gen_wavedrom.py` khi cần chỉnh sửa hình vẽ.)*

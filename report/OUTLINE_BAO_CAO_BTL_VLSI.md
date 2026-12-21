@@ -73,8 +73,8 @@
   - `5.3.1. Microarchitecture Optimization`: `Hình 5.1` (`fig_5_1_opt_arch.png`), `Hình 5.2` (`fig_5_2_opt_acsu_node.png`), `Hình 5.3` (`fig_5_3_opt_smu_re.png`), `Hình 5.4` (`fig_5_4_opt_min_selector.png`) và các phương trình `(5.1)–(5.4)` cho 3 cải tiến giảm `73 bit -> 57 FF` (`acsu` 3-bit không dấu không tràn với `INIT = 4`, `max_cand = 7 <= 7`; `smu_re` 32 → 24 FF theo trạng thái; `min_selector` 1 tầng song song kết hợp `Output Gating`).
   - `5.3.2. Re-Verification of Optimized RTL`: `Hình 5.5` (`fig_5_5_opt_cov.png`, **`138 / 138` = `100,00%`**) kèm kết quả vét cạn **`65.536 / 65.536 PASS` (`0` tràn, `max_pm = 5`, `0` sai khác Baseline)**, `Verilator`, `Yosys`, `371/371` unit-test và `35.091/35.091` system TB.
 - `5.4. Optimized Logic Synthesis & Submodule PPA`:
-  - `Hình 5.6` (`fig_5_6_genus_term.png`, ảnh chụp terminal báo cáo `Cadence Genus 21.19`) và `Bảng 5.3`: Kết quả tổng hợp khối Top bản Tối ưu (`329` cell / `57` FF, `Cell Area 5141,88 µm²`, `Setup +674,7 ps`, `SS Vectorless 1,1932 mW`).
-  - `Hình 5.7` (`fig_5_7_genus_submodules.png`) & `Bảng 5.4`: Phân rã diện tích và công suất theo 5 submodule (`u_acsu`, `u_smu`, `u_fsm`, `u_min_sel`, `u_bmu`) từ lượt giữ phân cấp.
+  - `5.4.1. Top-Level & Submodule Synthesis Metrics`: `Hình 5.6` (`fig_5_6_genus_term.png`), `Bảng 5.3` (`329` cell / `57` FF, `Cell Area 5141,88 µm²`, `Setup +674,7 ps`, `SS Vectorless 1,1932 mW`), `Hình 5.7` (`fig_5_7_genus_submodules.png`) & `Bảng 5.4` (phân rã 5 submodule từ lượt giữ phân cấp `340` cell).
+  - `5.4.2. Post-Synthesis Gate-Level Schematics`: `Hình 5.8–5.13` (ảnh schematic ánh xạ thư viện `sky130_scl_9T` sau `syn_opt` cho `viterbi_top` và 5 khối con `fsm_controller`, `bmu`, `acsu`, `smu_re`, `min_selector`).
 
 ---
 
@@ -87,21 +87,24 @@
     3. Placement & Pre-CTS Optimization (`Hình 6.3`)
     4. Clock Tree Synthesis (`CCOpt`) (`Hình 6.4`) & `Bảng 6.1` so sánh Pre-CTS vs Post-CTS
     5. Routing, Post-Route Optimization & Final Layout + Filler (`Hình 6.5`)
-- `6.2. Physical Verification & Post-Layout SDF Simulation`:
+- `6.2. Hierarchical 5-Macro Physical Design`:
+  - `6.2.1. Top-Down Partitioning Flow & Narrow Channel Planning`: quy trình `Top-Down Partitioning` 5 khối (`u_fsm`, `u_bmu`, `u_acsu`, `u_smu`, `u_min_sel`) với kênh hẹp `0,92 µm`, `182 / 182` pin hợp lệ (`Hình 6.6` pre-partition `TU%`, `Hình 6.7` sau lệnh `partition`).
+  - `6.2.2. Submodule Layouts & Macro Deliverables`: `Bảng 6.2` thông số 5 khối macro xuất `.gds`/`.lef` và `Hình 6.8–6.12` layout từng khối.
+  - `6.2.3. Chip Assembly, Sign-Off & Flat vs. Hierarchical Comparison`: `Hình 6.13` layout tổng sau `assembleDesign` và `Bảng 6.3` so sánh `P&R phẳng (Flat)` vs `P&R phân cấp (5 macro)` (`Die 6805,90` vs `6983,44 µm²`, `Setup +0,950` vs `+0,148 ns`, `Hold +0,078` vs `+0,176 ns`, `VCD TT 1,3293` vs `1,2908 mW`).
+- `6.3. Physical Verification & Post-Layout SDF Simulation`:
   - Kiểm tra `verify_drc` (`0` vi phạm) và `verifyConnectivity -type all` (`0` lỗi trên 453 net).
-  - Mô phỏng hậu layout kèm trễ `SDF` (`MAXIMUM`) trên **`Cadence Xcelium 24.09` (`xrun`)** đạt **`35.075 / 35.075 PASS`** và xuất `VCD` thực tế (`Hình 6.6` `fig_6_6_xcelium_term.png` & `Bảng 6.2`).
-- `6.3. Post-Layout PPA Evaluation & Comparisons`:
-  - `Hình 6.7`, `Bảng 6.3` & `Bảng 6.4`: PPA khối Top (`Die 6805,90 µm²`, `Setup +0,950 ns`, `Hold +0,078 ns`, `VCD TT 1,3293 mW`) và phân rã 5 submodule hậu layout.
-  - `Bảng 6.5`: So sánh trực tiếp Tiền Layout vs Hậu Layout trên **cùng hệ quy chiếu góc `SS` Vectorless** (`1,1932 -> 0,9356 mW`, `-21,59%`) tách bạch với `VCD` (`SS 1,0225 / TT 1,3293 mW`) kèm giải thích biến động (`%`).
-  - `Bảng 6.6`: So sánh toàn diện **Baseline vs Bản Tối ưu** (`6356,89 -> 5141,88 µm²`, `Die 8322,23 -> 6805,90 µm² (-18,22%)`, `VCD TT 1,6167 -> 1,3293 mW (-17,78%)`).
-- `6.4. Frequency Sweep Analysis & Design Debugging`:
-  - `Hình 6.8` & `Bảng 6.7`: Khảo sát 4 mốc tần số trên bản Tối ưu (`200 / 225,2 / 250 / 266 MHz`), giải thích lựa chọn mốc Sign-off `200 MHz`.
-  - Phân tích 4 lỗi thực tế gặp phải (DRC vòng nguồn–followpin/filler, vượt trần PPA Baseline, rủi ro Hold ở góc nhanh & đường găng đầu ra, nhánh chết trong code coverage) và giải pháp khắc phục.
+  - Mô phỏng hậu layout kèm trễ `SDF` (`MAXIMUM`) trên **`Cadence Xcelium 24.09` (`xrun`)** đạt **`35.075 / 35.075 PASS`** ở cả hai quy trình P&R và xuất `VCD` thực tế (`Hình 6.14` `fig_6_6_xcelium_term.png` & `Bảng 6.4`).
+- `6.4. Post-Layout PPA Evaluation & Comparisons`:
+  - `Hình 6.15`, `Bảng 6.5` & `Bảng 6.6`: PPA khối Top (`Die 6805,90 µm²`, `Setup +0,950 ns`, `Hold +0,078 ns`, `VCD TT 1,3293 mW`) và phân rã 5 submodule hậu layout.
+  - `Bảng 6.7`: So sánh trực tiếp Tiền Layout vs Hậu Layout trên **cùng hệ quy chiếu góc `SS` Vectorless** (`1,1932 -> 0,9356 mW`, `-21,59%`) tách bạch với `VCD` (`SS 1,0225 / TT 1,3293 mW`) kèm giải thích biến động (`%`).
+  - `Bảng 6.8`: So sánh toàn diện **Baseline vs Bản Tối ưu** (`6356,89 -> 5141,88 µm²`, `Die 8322,23 -> 6805,90 µm² (-18,22%)`, `VCD TT 1,6167 -> 1,3293 mW (-17,78%)`).
+- `6.5. Design Debugging`:
+  - Phân tích 5 lỗi thực tế gặp phải (DRC vòng nguồn–followpin/filler, vượt trần PPA Baseline, rủi ro Hold ở góc nhanh & đường găng đầu ra, nhánh chết trong code coverage, và chèn thừa buffer ở tầng top trước khi lắp ghép).
 
 ---
 
 ## CHƯƠNG 7. CONCLUSION & FUTURE WORK *(Thuần văn xuôi — 0 bảng, 0 biểu đồ, 0 phương trình)*
-- `7.1. Conclusion`: Tổng kết mức độ hoàn thành các mục tiêu chức năng, kiểm chứng (`371/371` unit, `35.091/35.091` system, `65.536/65.536` vét cạn RTL, `100%` coverage cả hai phiên bản, `35.075/35.075` SDF GLS) và các chỉ tiêu PPA (`200 MHz`, `6805,90 µm²`, `1,329 mW`, `0 DRC`).
+- `7.1. Conclusion`: Tổng kết mức độ hoàn thành các mục tiêu chức năng, kiểm chứng (`371/371` unit, `35.091/35.091` system, `65.536/65.536` vét cạn RTL, `100%` coverage cả hai phiên bản, `35.075/35.075` SDF GLS) và các chỉ tiêu PPA ở cả P&R phẳng (`200 MHz`, `6805,90 µm²`, `1,3293 mW`, `0 DRC`) lẫn P&R phân cấp 5 khối macro (`6983,44 µm²`, `1,2908 mW`, `0 DRC`).
 - `7.2. Limitations & Future Work`: Các giới hạn hiện tại (thông lượng `8/11` bit/chu kỳ, phạm vi khối lõi IP, không dùng tail-bit) và định hướng phát triển (`Clock Gating` trên thư viện hỗ trợ cell `ICG`, giải mã `soft-decision`, ghép `I/O Pad Ring` + `LVS` transistor cho Tape-out).
 
 ---

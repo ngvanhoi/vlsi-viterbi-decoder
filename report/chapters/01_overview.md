@@ -47,5 +47,5 @@ Nội dung còn lại của báo cáo được tổ chức theo trình tự củ
 * **Chương 3 (`RTL ARCHITECTURE & DETAILED DESIGN`):** Đặc tả kiến trúc tổng thể, các cổng tín hiệu, giản đồ thời gian và thiết kế chi tiết 5 khối con của kiến trúc Baseline (`73` bit thanh ghi `RTL`).
 * **Chương 4 (`FUNCTIONAL VERIFICATION`):** Trình bày phương pháp kiểm chứng tự kiểm, kết quả kiểm tra tĩnh, kiểm chứng đơn vị, kiểm chứng hệ thống, đối chiếu waveform và độ phủ mã nguồn trên kiến trúc Baseline.
 * **Chương 5 (`LOGIC SYNTHESIS & PPA OPTIMIZATION`):** Trình bày ràng buộc `SDC`/`MMMC`, tổng hợp logic Baseline phát hiện nút thắt `PPA`, tối ưu vi kiến trúc xuống `57` Flip-Flop, tái kiểm chứng và tổng hợp bản Tối ưu.
-* **Chương 6 (`PHYSICAL DESIGN, SIGN-OFF & PPA EVALUATION`):** Triển khai quy trình đặt và đi dây 5 bước trên `Cadence Innovus`, kiểm tra `DRC`/`Connectivity`, mô phỏng hậu layout kèm `SDF`, đánh giá `PPA` chi tiết, quét tần số và tổng hợp lỗi thiết kế.
+* **Chương 6 (`PHYSICAL DESIGN, SIGN-OFF & PPA EVALUATION`):** Triển khai quy trình P&R phẳng và P&R phân cấp 5 khối macro trên `Cadence Innovus`, kiểm tra `DRC`/`Connectivity`, mô phỏng hậu layout kèm `SDF`, đánh giá `PPA` chi tiết và tổng hợp lỗi thiết kế.
 * **Chương 7 (`CONCLUSION & FUTURE WORK`):** Tổng kết mức độ hoàn thành các chỉ tiêu thiết kế, nêu hạn chế hiện tại và định hướng phát triển.

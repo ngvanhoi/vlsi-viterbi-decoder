@@ -90,7 +90,7 @@ Kết quả tổng hợp **kiến trúc Baseline** ở mốc `200 MHz` được 
 | Setup Slack (`view_ss`) | `+5,9 ps` | $> 0\text{ ns}$ | Biên thời gian nhỏ (`+5,9 ps`) |
 | Công suất (`SS` Vectorless) | `1,5523 mW` (`43,54%` Reg, `52,39%` Logic) | $\le 1{,}50\text{ mW}$ | Vượt ngưỡng `1,50 mW` ngay ở bước tổng hợp |
 
-Số liệu Bảng 5.2 cho thấy kiến trúc Baseline chưa đạt yêu cầu công suất (`1,5523 mW > 1,50 mW`), sát giới hạn Setup (`+5,9 ps`) và gần chạm trần diện tích trước công đoạn `Place & Route`. *(Kết quả hậu layout của Baseline được đối chiếu riêng trong Bảng 6.6, Mục 6.3.)* Ba nguyên nhân ở mức `RTL`:
+Số liệu Bảng 5.2 cho thấy kiến trúc Baseline chưa đạt yêu cầu công suất (`1,5523 mW > 1,50 mW`), sát giới hạn Setup (`+5,9 ps`) và gần chạm trần diện tích trước công đoạn `Place & Route`. *(Kết quả hậu layout của Baseline được đối chiếu riêng trong Bảng 6.8, Mục 6.4.)* Ba nguyên nhân ở mức `RTL`:
 
 * `acsu` dùng `5` bit cho mỗi `PM` (`20` FF), kéo dài 8 bộ cộng/so sánh 5 bit trên đường găng `u_acsu_pm_s01_reg[0]/CK -> output_data[3]` (`4344 ps`).
 * `smu_re` lưu đủ 8 bit cho cả 4 thanh ghi (`32` FF), dư `2` bit thấp luôn cố định theo chỉ số trạng thái.
@@ -162,6 +162,8 @@ Bản Tối ưu được kiểm chứng lại toàn bộ từ tĩnh đến độ
 
 ## 5.4. Optimized Logic Synthesis & Submodule PPA
 
+### 5.4.1. Top-Level & Submodule Synthesis Metrics
+
 Chạy lại kịch bản `Cadence Genus 21.19` cho bản Tối ưu thu được kết quả như trong Hình 5.6 và chi tiết trong Bảng 5.3.
 
 ![Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19](../diagrams/fig_5_6_genus_term.png)
@@ -199,3 +201,33 @@ So với Baseline (`Bảng 5.2`), bản Tối ưu giảm `22,2%` số cell (`423
 
 * `u_acsu` và `u_smu` chiếm tỷ trọng lớn nhất (`1601,60 µm²` / `0,3885 mW` và `1573,03 µm²` / `0,3542 mW`); `u_bmu` nhỏ nhất (`57,13 µm²`, `0,0131 mW`).
 * Tổng 5 khối con là `330` cell (`5202,81 µm²`), chênh `10` cell (`108,56 µm²`) so với tổng mức `viterbi_top` giữ phân cấp (`340` cell, `5311,37 µm²`); phần chênh lệch này là cụm cổng `Output Gating` đặt trực tiếp trong `viterbi_top`.
+
+### 5.4.2. Post-Synthesis Gate-Level Schematics
+
+Sơ đồ cổng mức top của netlist giữ phân cấp sau bước `syn_opt` (`340` cell, tương ứng Bảng 5.4) được trích xuất từ `Cadence Genus 21.19` như trong Hình 5.8. Sơ đồ thể hiện đúng 5 khối con giữ nguyên phân cấp (`fsm_controller`, `bmu`, `acsu`, `smu_re`, `min_selector`) cùng cụm cổng `Output Gating` gồm `INVX2`, `NOR3X1` và 8 cổng `CLKAND2X2` đặt trước `output_data[7:0]`.
+
+![Sơ đồ cổng mức top viterbi_top sau tổng hợp trên Cadence Genus 21.19](../diagrams/fig_5_8_genus_sch_top.png)
+
+**Hình 5.8.** Sơ đồ cổng mức top viterbi_top sau tổng hợp trên Genus
+
+Sơ đồ cổng đã ánh xạ thư viện `sky130_scl_9T` của từng khối con tương ứng với Bảng 5.4 lần lượt được trình bày từ Hình 5.9 đến Hình 5.13: `u_fsm` (`71` cell, Hình 5.9) gồm Moore FSM, bộ đếm và thanh ghi dịch 16 bit; `u_bmu` (`7` cell, Hình 5.10) gồm `INVX2`, `CLKAND2X2` và `NOR2X1`; `u_acsu` (`103` cell, Hình 5.11) triển khai 4 nút ACS 3-bit; `u_smu` (`85` cell, Hình 5.12) thể hiện rõ 4 hàng × 6 tầng thanh ghi (`24` Flip-Flop); và `u_min_sel` (`64` cell, Hình 5.13) triển khai cây so sánh 1 tầng bằng các cổng `OAI221X1`, `AOI22X1`, `NAND`, `NOR` và `OR`.
+
+![Sơ đồ cổng khối fsm_controller sau tổng hợp trên Genus](../diagrams/fig_5_9_genus_sch_fsm.png)
+
+**Hình 5.9.** Sơ đồ cổng khối fsm_controller sau tổng hợp trên Genus
+
+![Sơ đồ cổng khối bmu sau tổng hợp trên Genus](../diagrams/fig_5_10_genus_sch_bmu.png)
+
+**Hình 5.10.** Sơ đồ cổng khối bmu sau tổng hợp trên Genus
+
+![Sơ đồ cổng khối acsu sau tổng hợp trên Genus](../diagrams/fig_5_11_genus_sch_acsu.png)
+
+**Hình 5.11.** Sơ đồ cổng khối acsu sau tổng hợp trên Genus
+
+![Sơ đồ cổng khối smu_re sau tổng hợp trên Genus](../diagrams/fig_5_12_genus_sch_smu.png)
+
+**Hình 5.12.** Sơ đồ cổng khối smu_re sau tổng hợp trên Genus
+
+![Sơ đồ cổng khối min_selector sau tổng hợp trên Genus](../diagrams/fig_5_13_genus_sch_min_sel.png)
+
+**Hình 5.13.** Sơ đồ cổng khối min_selector sau tổng hợp trên Genus

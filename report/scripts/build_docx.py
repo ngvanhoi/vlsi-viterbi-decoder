@@ -762,7 +762,7 @@ def transplant_cover_page(doc: Document, cover_src_path: Path) -> None:
 
     # P11: Bottom Date (bold italic 14 pt)
     p11 = _mk_cover_p(jc="center", before_pt=78, after_pt=0)
-    _append_text_runs(p11, ["Hà Nội, tháng 12 năm 2026"], 28, bold=True, italic=True)
+    _append_text_runs(p11, ["Hà Nội, ngày 31 tháng 12 năm 2026"], 28, bold=True, italic=True)
     cover_ps.append(p11)
 
     # P12: Explicit Page Break after Cover

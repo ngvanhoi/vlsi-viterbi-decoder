@@ -2,14 +2,35 @@
 
 ## 7.1. Conclusion
 
-Đồ án đã hoàn thành chu trình thiết kế vi mạch số cho bộ giải mã Viterbi (K = 3, R = 1/2) trên công nghệ SkyWater 130nm (`sky130_scl_9T`), từ đặc tả kiến trúc, mô tả phần cứng Verilog-2001 synthesizable, kiểm chứng chức năng, tổng hợp logic, đặt và đi dây (Place & Route), kiểm tra DRC/Connectivity đến mô phỏng sau layout kèm SDF. Phiên bản Sign-off đáp ứng các yêu cầu chức năng, độ phủ mã nguồn, tần số 200 MHz, diện tích Die dưới 7000 µm² và giới hạn công suất 1,50 mW tại góc hoạt động danh định TT.
+Nhóm triển khai bộ giải mã Viterbi hard-decision (K = 3, R = 1/2) trên SkyWater 130 nm với sáu cổng của `viterbi_top`. Bảng 7.1 đối chiếu kết quả của bản Tối ưu với yêu cầu đề bài và các phép kiểm tra bổ sung của nhóm.
 
-Ở mức RTL, khối `viterbi_top` giữ đúng 6 cổng tín hiệu cố định với các mốc thời gian 9 chu kỳ (`output_done`), 10 chu kỳ (Frame Latency) và khoảng cách khung tối thiểu 11 chu kỳ. Công cụ Verilator 5.032 và Yosys 0.52 xác nhận 0 lỗi cú pháp, 0 cảnh báo và 0 latch ở cả hai phiên bản. Toàn bộ 5 unit-testbench đạt 371/371 PASS và testbench mức hệ thống đạt 35091/35091 PASS (0 FAIL) trên các nhóm mẫu sạch, 34816 mẫu lỗi 1–2 bit và các trường hợp biên. Bản Tối ưu đạt 65536/65536 PASS khi chạy vét cạn toàn không gian đầu vào 16 bit. Trên Siemens QuestaSim 2021.2_1, độ phủ mã nguồn trên DUT đạt 100,00% ở cả kiến trúc Baseline (143/143 bin) và bản Tối ưu (138/138 bin) trên toàn bộ các hạng mục phát sinh bin.
+**Bảng 7.1.** Kết quả thiết kế 5 macro tại 200 MHz và phạm vi kiểm chứng
 
-Ở bước tối ưu vi kiến trúc RTL và thiết kế vật lý, việc thu gọn Path Metric xuống 3 bit không dấu không tràn (INIT = 4), rút gọn bộ nhớ `smu_re` xuống 24 Flip-Flop, làm phẳng `min_selector` thành 1 tầng song song và bổ sung Output Gating giúp giảm số bit thanh ghi khai báo ở mức RTL từ 73 xuống 57 bit và số Flip-Flop sau tổng hợp từ 67 xuống 57, qua đó hạ diện tích cell tổng hợp trên Genus 16,45% (từ 6356,89 xuống 5311,37 µm²), tăng Setup Slack thêm +381,7 ps (từ +5,9 lên +387,6 ps) và giảm 21,54% công suất ước lượng góc SS (từ 1,5523 xuống 1,2180 mW). Áp dụng quy trình thiết kế vật lý phân cấp 5 khối macro (*Top-Down Partitioning*) trên Cadence Innovus 21.19 từ netlist giữ phân cấp `viterbi_top_syn_hier.v` (340 cell), mỗi khối con đã xuất riêng cặp tệp vật lý `.gds` và `.lef`. Sau lắp ghép toàn chip, thiết kế đạt diện tích Die 6983,44 µm² ($\le 7000\ \mu\text{m}^2$) và công suất theo VCD ở góc danh định TT (1,80 V / 25 °C) là 1,2908 mW ($\le 1{,}50\text{ mW}$; riêng góc nhanh FF 1,98 V / 0 °C đạt 1,5587 mW, vượt giới hạn 1,50 mW). Tại tần số Sign-off 200,0 MHz với xung nhịp lan truyền, thiết kế đạt Setup Slack = +0,148 ns (SS) và Hold Slack = +0,176 ns (FF), ghi nhận 0 vi phạm DRC, 0 lỗi Connectivity và 35075/35075 PASS khi mô phỏng sau layout kèm trễ SDF (MAXIMUM) trên Cadence Xcelium 24.09.
+| Hạng mục | Yêu cầu hoặc phạm vi | Kết quả |
+|---|---|---|
+| Kiểm thử RTL | Unit và hệ thống | 371/371 và 35091/35091 PASS |
+| Vét cạn RTL | Mọi đầu vào 16 bit | 65536/65536 PASS |
+| Code Coverage | Các bin phát sinh | 138/138 bin |
+| Layout | Ít nhất 5 khối | 5 macro |
+| Tần số | Tối thiểu 200 MHz | Đạt setup và hold ở 200 MHz |
+| Setup / Hold | Slack ≥ 0 | +0,148 ns (SS) / +0,176 ns (FF) |
+| Max Transition | Tối đa 0,500 ns | 0,505 ns tại SS, vượt 5 ps |
+| Diện tích die | Tối đa 7000 µm² | 6983,44 µm² |
+| Power TT / SS | VCD, tối đa 1,5 mW | 1,2908 / 1,0132 mW |
+| Power FF | Cùng VCD và giới hạn | 1,5587 mW, vượt 3,91% |
+| DRC và kết nối | Kiểm tra trên Innovus | 0 vi phạm hình học, 0 lỗi kết nối |
+| GLS với SDF | MAXIMUM, mục 6.4.3 | 35075/35075 PASS |
+| Độ trễ | Báo xong / chốt dữ liệu | 9 / 10 chu kỳ (45 / 50 ns) |
+| Khoảng cách khung | 11 chu kỳ | 55 ns, tương ứng 145,5 Mbps |
+
+Bản Tối ưu dùng PM 3 bit, lưu 24 bit trong `smu_re` và kết hợp so sánh song song với Output Gating. Số FF sau tổng hợp giảm từ 67 xuống 57. Ở góc SS trên Genus, diện tích cell giảm 16,45%, công suất vectorless giảm 21,54% và Setup Slack tăng từ +5,9 lên +387,6 ps.
+
+Register Exchange cập nhật cả bốn survivor history sau mỗi bước. Cách này cần chuyển dữ liệu giữa các thanh ghi nhưng cho phép đọc ngay bản tin sau bước thứ tám. Ở 200 MHz, `output_done` lên sau 45 ns. Phía nhận chốt dữ liệu sau 50 ns và mạch nhận khung kế tiếp sớm nhất sau 55 ns. Vì mỗi khung mang 8 bit hữu ích, thông lượng phụ thuộc vào khoảng cách 11 chu kỳ giữa hai lần nhận. Khi tăng tần số, thời gian mỗi chu kỳ giảm nhưng biên setup và công suất cần được đánh giá lại.
 
 ## 7.2. Limitations & Future Work
 
-Bên cạnh các chỉ tiêu đạt được tại mốc 200,0 MHz, thiết kế hiện tại còn ba giới hạn kỹ thuật chính. Thứ nhất, kiến trúc nối tiếp 8 bước đòi hỏi tối thiểu 11 chu kỳ mỗi khung (Initiation Interval = 11, tương ứng thông lượng 8/11 bit/chu kỳ hay 145,5 Mbps tại 200 MHz) để giữ diện tích Die $\le 7000\ \mu\text{m}^2$ và công suất danh định TT $\le 1{,}50\text{ mW}$ thay cho kiến trúc song song mở rộng (*unrolled*). Thứ hai, phạm vi triển khai dừng ở mức khối lõi standard cell (`met1..met5`) đã kiểm tra DRC/Connectivity trên Cadence Innovus, chưa tích hợp I/O Pad Ring và chưa chạy LVS mức transistor độc lập trên tệp GDSII. Thứ ba, do khung 16 bit không dùng tail-bit để đưa bộ mã hóa về $S_{00}$, lỗi xảy ra tại cặp bit cuối tạo trạng thái hòa điểm khiến tỷ lệ khôi phục bản tin gốc ở mẫu lỗi 1 bit dừng ở 93,75% dù đầu ra khớp 100,00% với bộ giải mã ML chuẩn.
+Thiết kế mới dừng ở mức lõi standard cell, chưa tích hợp I/O Pad Ring và chưa kiểm tra LVS mức transistor độc lập. Do khung không có tail-bit, lỗi ở cặp bit cuối có thể tạo hòa điểm. Tỷ lệ khôi phục bản tin ở mẫu lỗi 1 bit đạt 93,75% dù đầu ra luôn khớp bộ giải mã tham chiếu. Nhóm đã kiểm tra PM 3 bit với `INIT = 4` cho toàn bộ khung 8 bit. Khi tăng độ dài khung, cần xác định lại cận của PM và tổng ứng viên trước khi chọn độ rộng bộ cộng.
 
-Trong hướng phát triển tiếp theo, trước hết có thể nghiên cứu áp dụng kỹ thuật Clock Gating nhằm giảm công suất tiêu thụ động của các khối tuần tự khi bộ giải mã ở trạng thái chờ. Tiếp theo, thiết kế có thể mở rộng sang giải mã soft-decision (đầu vào lượng tử hóa 3–4 bit giúp tăng độ lợi mã hóa trên kênh nhiễu Gaussian [3], [11]) và bổ sung khối giao tiếp chuẩn SoC như APB [7] hoặc AXI4-Stream. Cuối cùng, trước khi tape-out cần hoàn thiện đóng gói cấp chip gồm chèn I/O Pad Ring, kiểm tra LVS mức transistor (Netgen/Calibre) và phân tích IR-Drop tĩnh/động trên tệp layout GDSII.
+Output Gating ở Chương 5 chỉ khóa đường dữ liệu `output_data`. Khi bộ giải mã ở trạng thái chờ, nhóm có thể dùng Clock Gating để giảm công suất chuyển mạch của các Flip-Flop. Với kênh nhiễu Gaussian, giải mã soft-decision với đầu vào lượng tử hóa 3–4 bit có thể tăng độ lợi mã hóa [3], [11]. Để tích hợp vào SoC, nhóm có thể bổ sung giao tiếp APB [7] hoặc AXI4-Stream.
+
+Trước khi tape-out, thiết kế cần bổ sung I/O Pad Ring, kiểm tra LVS mức transistor bằng Netgen hoặc Calibre và phân tích IR-Drop tĩnh và động.

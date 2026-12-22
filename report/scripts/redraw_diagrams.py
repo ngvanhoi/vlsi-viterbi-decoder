@@ -24,25 +24,22 @@ sys.path.insert(0, str(SKILL_SCRIPTS))
 
 import matplotlib.pyplot as plt
 import numpy as np
-from diagram_style import (
-    CHART_COLORS,
-    box_anchor,
-    create_chart_canvas,
-    create_diagram_canvas,
-    draw_box,
-    draw_edge_label,
-    draw_group_zone,
-    draw_junction_dot,
-    rounded_ortho_arrow,
-    save_diagram,
-    set_theme,
-)
+from diagram_style import save_diagram, set_theme
+
+CHART_COLORS = {
+    "ink": "#111827", "blue": "#0072B2", "sky": "#56B4E9",
+    "green": "#2E8B57", "orange": "#E68A3E", "vermillion": "#D62728",
+}
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "diagrams"
 
 
 def draw_fig_2_3_asic_flow() -> None:
     """Two-row RTL-to-GDSII pipeline with PPA feedback loopback rail."""
+    from diagram_style import (
+        box_anchor, create_diagram_canvas, draw_box, draw_edge_label,
+        draw_group_zone, draw_junction_dot, rounded_ortho_arrow,
+    )
     pal = set_theme("soft_pastel")
     fig, ax = create_diagram_canvas(11.6, 5.4)
 
@@ -134,6 +131,10 @@ def draw_fig_2_3_asic_flow() -> None:
 
 def draw_fig_5_1_opt_arch() -> None:
     """Hardware architecture diagram of Optimized 57-FF RTL (sharp 90-deg turns)."""
+    from diagram_style import (
+        box_anchor, create_diagram_canvas, draw_box, draw_edge_label,
+        draw_group_zone, draw_junction_dot, rounded_ortho_arrow,
+    )
     pal = set_theme("soft_pastel")
     fig, ax = create_diagram_canvas(11.8, 5.2)
 
@@ -231,9 +232,8 @@ def draw_fig_5_1_opt_arch() -> None:
     save_diagram(fig, OUT_DIR / "fig_5_1_opt_arch")
 
 
-def draw_fig_5_7_genus_submodules() -> None:
+def draw_fig_5_8_genus_submodules() -> None:
     """Two-panel horizontal bar chart for Genus submodule Area and Power."""
-    set_theme("soft_pastel")
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), dpi=300)
     stroke = CHART_COLORS["ink"]
 
@@ -275,7 +275,7 @@ def draw_fig_5_7_genus_submodules() -> None:
     for bar, val in zip(b_left, areas):
         ax1.text(
             val + 28, bar.get_y() + 0.5 * bar.get_height(),
-            f"{val:.2f} µm²", va="center", ha="left", fontsize=8.0, color=stroke,
+            f"{val:.2f} µm²".replace(".", ","), va="center", ha="left", fontsize=8.0, color=stroke,
             bbox={"facecolor": "#FFFFFF", "edgecolor": "none", "pad": 1.0}, zorder=5,
         )
 
@@ -285,22 +285,22 @@ def draw_fig_5_7_genus_submodules() -> None:
     ax2.set_xlabel("Tổng công suất góc SS (mW)", fontsize=8.8)
     ax2.set_title("(b) Công suất Tổng hợp theo Submodule", fontsize=9.2, pad=8)
     ax2.set_xlim(0, 0.51)
+    ax2.xaxis.set_major_formatter(lambda x, _: f"{x:.1f}".replace(".", ","))
     for bar, val in zip(b_right, powers):
         ax2.text(
             val + 0.008, bar.get_y() + 0.5 * bar.get_height(),
-            f"{val:.4f} mW", va="center", ha="left", fontsize=8.0, color=stroke,
+            f"{val:.4f} mW".replace(".", ","), va="center", ha="left", fontsize=8.0, color=stroke,
             bbox={"facecolor": "#FFFFFF", "edgecolor": "none", "pad": 1.0}, zorder=5,
         )
 
     fig.subplots_adjust(left=0.14, right=0.97, top=0.87, bottom=0.17, wspace=0.12)
-    save_diagram(fig, OUT_DIR / "fig_5_7_genus_submodules")
+    save_diagram(fig, OUT_DIR / "fig_5_8_genus_submodules")
 
 
-def draw_fig_6_12_sta_power() -> None:
+def draw_fig_6_14_sta_power() -> None:
     """Two-panel chart: (a) STA slack across stages, (b) 5-Macro Post-Layout power by PVT."""
-    set_theme("soft_pastel")
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.8, 4.3), dpi=300)
-    stroke = CHART_COLORS["ink"]
+    stroke = "#2B2B2B"
 
     for ax in (ax1, ax2):
         ax.spines["top"].set_visible(False)
@@ -320,29 +320,30 @@ def draw_fig_6_12_sta_power() -> None:
         "5-Macro Post-Route\nHold (FF, Prop)",
     ]
     slacks = [0.0059, 0.3876, 0.148, 0.176]
-    c_sta = ["#9CA3AF", CHART_COLORS["sky"], CHART_COLORS["green"], CHART_COLORS["blue"]]
+    c_sta = ["#9CA3AF", "#6FA8DC", CHART_COLORS["green"], "#4E79A7"]
     y1 = np.arange(len(stages))
     ax1.grid(axis="x", color="#E5E7EB", linestyle="--", linewidth=0.7, alpha=0.85, zorder=0)
     bars1 = ax1.barh(y1, slacks, height=0.52, color=c_sta, edgecolor=stroke, linewidth=0.9, zorder=3)
     ax1.set_yticks(y1, labels=stages)
     ax1.invert_yaxis()
     ax1.set_xlim(0, 0.54)
+    ax1.xaxis.set_major_formatter(lambda x, _: f"{x:.1f}".replace(".", ","))
     ax1.set_xlabel("Timing Slack (ns)", fontsize=8.8)
     ax1.set_title("(a) Setup/Hold Slack qua các giai đoạn", fontsize=9.2, pad=26)
     for bar, val in zip(bars1, slacks):
         ax1.text(
             val + 0.012, bar.get_y() + 0.5 * bar.get_height(),
-            f"+{val:.3f} ns", va="center", ha="left", fontsize=8.0, color=stroke,
+            f"+{val:.3f} ns".replace(".", ","), va="center", ha="left", fontsize=8.0, color=stroke,
             bbox={"facecolor": "#FFFFFF", "edgecolor": "none", "pad": 1.0}, zorder=5,
         )
 
     # Panel (b): Stacked power bars across views (5-Macro Post-Route)
     views = [
-        "Vectorless\nSS (1,62V)",
-        "Vectorless\nTT (1,80V)",
-        "VCD Thực\nSS (1,62V)",
-        "VCD Thực\nTT (1,80V)*",
-        "VCD Thực\nFF (1,98V)",
+        "Vectorless\nSS (1,62 V)",
+        "Vectorless\nTT (1,80 V)",
+        "VCD\nSS (1,62 V)",
+        "VCD\nTT (1,80 V)",
+        "VCD\nFF (1,98 V)",
     ]
     internal = np.array([0.6694, 0.9375, 0.6744, 0.8808, 1.1183])
     switching = np.array([0.3372, 0.4090, 0.3381, 0.4097, 0.4371])
@@ -352,7 +353,7 @@ def draw_fig_6_12_sta_power() -> None:
     ax2.grid(axis="y", color="#E5E7EB", linestyle="--", linewidth=0.7, alpha=0.85, zorder=0)
     ax2.bar(
         x2, internal, width=0.54, label="Internal",
-        color=CHART_COLORS["blue"], edgecolor=stroke, linewidth=0.9, zorder=3,
+        color="#4E79A7", edgecolor=stroke, linewidth=0.9, zorder=3,
     )
     ax2.bar(
         x2, switching, bottom=internal, width=0.54, label="Switching",
@@ -360,16 +361,17 @@ def draw_fig_6_12_sta_power() -> None:
     )
     ax2.axhline(
         1.50, color=CHART_COLORS["vermillion"], linestyle="--", linewidth=1.3,
-        label="Giới hạn <= 1,50 mW", zorder=4,
+        label="Giới hạn ≤ 1,50 mW", zorder=4,
     )
     ax2.set_xticks(x2, labels=views)
     ax2.set_ylim(0, 1.92)
+    ax2.yaxis.set_major_formatter(lambda x, _: f"{x:.2f}".replace(".", ","))
     ax2.set_ylabel("Công suất (mW)", fontsize=8.8)
     ax2.set_title("(b) Phân bổ công suất sau layout theo PVT", fontsize=9.2, pad=26)
     for idx, tot in enumerate(totals):
         c_lbl = CHART_COLORS["green"] if idx == 3 else (CHART_COLORS["vermillion"] if tot > 1.50 else stroke)
         ax2.text(
-            idx, tot + 0.04, f"{tot:.3f}",
+            idx, tot + 0.04, f"{tot:.3f}".replace(".", ","),
             ha="center", va="bottom", fontsize=8.0, color=c_lbl,
             bbox={"facecolor": "#FFFFFF", "edgecolor": "none", "pad": 0.8}, zorder=5,
         )
@@ -379,12 +381,11 @@ def draw_fig_6_12_sta_power() -> None:
     )
 
     fig.subplots_adjust(left=0.18, right=0.98, top=0.82, bottom=0.15, wspace=0.28)
-    save_diagram(fig, OUT_DIR / "fig_6_12_sta_power")
+    save_diagram(fig, OUT_DIR / "fig_6_14_sta_power")
 
 
 def draw_fig_6_8_ppa_sweep() -> None:
     """Three-panel chart: 4-point frequency sweep (200 / 225.2 / 250 / 266 MHz)."""
-    set_theme("soft_pastel")
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(11.6, 4.4), dpi=300)
     stroke = CHART_COLORS["ink"]
 
@@ -504,10 +505,14 @@ def draw_fig_6_8_ppa_sweep() -> None:
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["--charts-only"]:
+        draw_fig_5_8_genus_submodules()
+        draw_fig_6_14_sta_power()
+        return
     draw_fig_2_3_asic_flow()
     draw_fig_5_1_opt_arch()
-    draw_fig_5_7_genus_submodules()
-    draw_fig_6_12_sta_power()
+    draw_fig_5_8_genus_submodules()
+    draw_fig_6_14_sta_power()
     print("Generated 5 redrawn figures (PNG + SVG) in", OUT_DIR)
 
 

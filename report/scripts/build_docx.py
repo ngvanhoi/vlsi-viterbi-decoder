@@ -16,6 +16,7 @@ import argparse
 import copy
 import posixpath
 import re
+import struct
 import sys
 import unicodedata
 import zipfile
@@ -85,13 +86,17 @@ def _insert_in_schema_order(parent, child, order_list: List[str]) -> None:
 
 def _preprocess_latex(tex: str) -> str:
     s = tex.strip()
-    s = s.replace(r"\;", " ").replace(r"\,", " ").replace(r"\:", " ").replace(r"\quad", "  ")
+    # MathML ignores ordinary whitespace. Preserve explicit TeX spacing as text.
+    for cmd, space in ((r"\,", " "), (r"\:", " "), (r"\;", " "), (r"\quad", " ")):
+        s = s.replace(cmd, r"\text{" + space + "}")
     s = s.replace(r"\big(", "(").replace(r"\big)", ")")
     s = s.replace(r"\Big(", "(").replace(r"\Big)", ")")
-    s = s.replace(r"\longrightarrow", r"\rightarrow")
-    s = s.replace(r"\Leftarrow", r"\leftarrow")
-    s = s.replace(r"\text{ }", " ")
-    s = s.replace(r"\arg\min", r"\text{arg }\min")
+    # Keep multi-letter identifiers and operators upright as one OMML run.
+    s = re.sub(r"\\mathrm\{([A-Za-z0-9]+)\}", r"\\text{\1}", s)
+    s = re.sub(r"\\arg\s*\\min(?![a-zA-Z])", r"\\text{arg min}", s)
+    s = re.sub(r"\\min(?![a-zA-Z])", r"\\text{min}", s)
+    # Keep decimal commas inside numbers, without list punctuation spacing.
+    s = re.sub(r"(\d+)\{,\}(\d+)", r"\\text{\1,\2}", s)
     # Preserve Verilog literals (e.g., 1'\text{b}0, 4'\text{hF}) as upright text instead of math primes
     s = re.sub(r"(\d+)'\\text\{([bhd])\}\s*([0-9a-fA-F_xXzZ]+)", r"\\text{\1'\2\3}", s)
     s = re.sub(r"(\d+)'\\text\{([bhd][0-9a-fA-F_xXzZ]*)\}", r"\\text{\1'\2}", s)
@@ -348,13 +353,33 @@ def _add_update_fields_setting(doc: Document) -> None:
     settings.append(uf)
 
 
-def _add_display_equation(doc: Document, tex: str, eq_num: Optional[str]) -> None:
-    """Render display equation as raw LaTeX ($$...$$) in a single Normal paragraph using center (7.5cm) & right (15.0cm) tabs."""
+def _png_dimensions(path: Path) -> Optional[Tuple[int, int]]:
+    """Read (width, height) from a PNG IHDR chunk without extra dependencies."""
+    try:
+        with path.open("rb") as f:
+            hdr = f.read(24)
+        if len(hdr) >= 24 and hdr[:8] == b"\x89PNG\r\n\x1a\n" and hdr[12:16] == b"IHDR":
+            w, h = struct.unpack(">II", hdr[16:24])
+            if w > 0 and h > 0:
+                return w, h
+    except OSError:
+        pass
+    return None
+
+
+def _add_display_equation(
+    doc: Document,
+    tex: str,
+    eq_num: Optional[str],
+    keep_with_next: bool = False,
+) -> None:
+    """Render display equation as raw LaTeX ($$...$$) or OMML in a single Normal paragraph using center (7.5cm) & right (15.0cm) tabs."""
     p = doc.add_paragraph(style="Normal")
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     p.paragraph_format.space_before = Pt(4)
     p.paragraph_format.space_after = Pt(4)
     p.paragraph_format.keep_together = True
+    p.paragraph_format.keep_with_next = keep_with_next
     p.paragraph_format.tab_stops.add_tab_stop(Cm(7.5), WD_TAB_ALIGNMENT.CENTER)
     p.paragraph_format.tab_stops.add_tab_stop(Cm(15.0), WD_TAB_ALIGNMENT.RIGHT)
 
@@ -508,6 +533,7 @@ def _add_seq_caption(
 ) -> None:
     p = doc.add_paragraph(style="Caption")
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.keep_together = True
     p.paragraph_format.keep_with_next = keep_with_next
     p.paragraph_format.space_before = Pt(6 if keep_with_next else 3)
     p.paragraph_format.space_after = Pt(3 if keep_with_next else 8)
@@ -552,6 +578,34 @@ def _add_seq_caption(
 
 def _compute_col_widths_dxa(rows: List[List[str]], ncols: int, total_dxa: int = 8504) -> List[int]:
     """Compute proportional column widths summing to exact `total_dxa` (15.0 cm = 8504 dxa)."""
+    # Reserve enough space for unbreakable port names, paths and technical headers.
+    layouts = {
+        ("Chu kỳ", "Cặp thu"): (11, 9, 11, 13, 12, 10, 19, 15),
+        ("Trạng thái hiện tại<br>$S_0 S_1$", "Bit đầu vào<br>$u(k)$"): (24, 18, 24, 8, 8, 18),
+        ("Giai đoạn", "Công cụ / Công nghệ"): (18, 18, 28, 36),
+        ("Khối", "Loại mạch"): (22, 16, 62),
+        ("Mã TC", "Kịch bản / Đầu vào"): (13, 25, 23, 39),
+        ("Trạng thái", "Mã hóa"): (19, 11, 39, 18, 7, 6),
+        ("Cổng kiểm tra", "Công cụ"): (24, 15, 22, 39),
+        ("Thành phần cấu hình", "Tham số / Thư viện áp dụng"): (18, 37, 45),
+        ("Nhóm mạch / Chỉ số", "Số lượng / Diện tích"): (20, 19, 11, 11, 14, 13, 12),
+        ("Tên tín hiệu", "Hướng"): (24, 12, 11, 53),
+        ("Testbench / Khối kiểm tra", "Phạm vi kịch bản kiểm chứng"): (20, 47, 11, 11, 11),
+        ("Nhóm kiểm thử", "Mô tả bộ vector & kịch bản"): (14, 41, 17, 17, 11),
+        ("Module (Instance)", "Stmt."): (21, 10, 11, 11, 10, 10, 11, 16),
+        ("Thông số critical path (Genus, SS)", "Kiến trúc Baseline"): (30, 35, 35),
+        ("Module", "Số cell"): (21, 9, 13, 14, 13, 14, 16),
+        ("Khối (Module)", "Pin hợp lệ"): (21, 11, 12, 17, 12, 11, 16),
+    }
+    ratios = layouts.get(tuple(rows[0][:2]))
+    if rows[0][:2] == ["Tín hiệu", "Độ rộng"] and any(
+        "in_shift_reg" in row[0] or "pm_next_" in row[0] for row in rows[1:]
+    ):
+        ratios = (26, 11, 13, 50)
+    if ratios and len(ratios) == ncols:
+        widths = [round(total_dxa * ratio / 100) for ratio in ratios]
+        widths[-1] += total_dxa - sum(widths)
+        return widths
     weights: List[float] = []
     min_w = 640 if ncols >= 6 else (760 if ncols >= 4 else 900)
     for c_idx in range(ncols):
@@ -613,12 +667,21 @@ def _add_markdown_table(
         tblGrid.append(gc)
 
     cell_font = 10.0 if ncols >= 7 else (11.0 if ncols >= 5 else 12.0)
+    short_table = len(rows) <= 8
+    ppa_summary = rows[0][:2] == ["Nhóm chỉ tiêu", "Thông số chi tiết"]
+    spacing = Pt(0) if ppa_summary or rows[0][:2] == ["Khối", "Thanh ghi nội"] else Pt(1.5)
 
     for r_idx, row_vals in enumerate(rows):
         row = tbl.rows[r_idx]
         _set_row_cant_split(row)
         if r_idx == 0:
             _set_row_header(row)
+        if short_table:
+            row_keep_next = r_idx < len(rows) - 1
+        else:
+            row_keep_next = (r_idx == 0) or (r_idx == len(rows) - 2)
+        if row_vals[0].startswith("**STA**") and row_vals[1].startswith("Setup Slack"):
+            row_keep_next = True
         for c_idx in range(ncols):
             val = row_vals[c_idx].strip() if c_idx < len(row_vals) else ""
             cell = row.cells[c_idx]
@@ -628,10 +691,12 @@ def _add_markdown_table(
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
 
             p = cell.paragraphs[0]
-            p.paragraph_format.space_before = Pt(1.5)
-            p.paragraph_format.space_after = Pt(1.5)
-            p.paragraph_format.line_spacing = 1.08
+            p.paragraph_format.space_before = spacing
+            p.paragraph_format.space_after = spacing
+            p.paragraph_format.line_spacing = 1.0 if ppa_summary else 1.08
+            p.paragraph_format.keep_with_next = row_keep_next
             if r_idx == 0:
+                _set_cell_shading(cell, "DCEAF6")
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             elif col_aligns and c_idx < len(col_aligns):
                 p.alignment = col_aligns[c_idx]
@@ -800,7 +865,7 @@ def transplant_cover_page(doc: Document, cover_src_path: Path) -> None:
     _append_text_runs(p4, ["Thiết kế bộ giải mã Viterbi", "(K = 3, R = 1/2)"], 48, bold=False)
     cover_ps.append(p4)
 
-    # P5..P10: Metadata block (italic labels + bold values aligned at tab stop 3240 dxa)
+    # P5..P10: Metadata block (regular labels + bold values aligned at tab stop 3240 dxa)
     meta_rows = [
         ("Giảng viên hướng dẫn:", "TS. Nguyễn Vũ Thắng"),
         ("Lớp:", "CTTN Kỹ thuật Điện tử - Viễn thông K68"),
@@ -812,7 +877,7 @@ def transplant_cover_page(doc: Document, cover_src_path: Path) -> None:
     for lbl, val in meta_rows:
         pm = _mk_cover_p(jc="left", before_pt=2, after_pt=3, line_val=312, left_dxa=360, tab_dxa=3240)
         if lbl:
-            _append_text_runs(pm, [lbl], 27, bold=False, italic=True)
+            _append_text_runs(pm, [lbl], 27, bold=False, italic=False)
         r_tab = OxmlElement("w:r")
         r_tab.append(_mk_run_rpr(27, bold=True))
         r_tab.append(OxmlElement("w:tab"))
@@ -821,7 +886,7 @@ def transplant_cover_page(doc: Document, cover_src_path: Path) -> None:
         cover_ps.append(pm)
 
     # P11: Bottom Date (bold italic 14 pt)
-    p11 = _mk_cover_p(jc="center", before_pt=78, after_pt=0)
+    p11 = _mk_cover_p(jc="center", before_pt=124, after_pt=0)
     _append_text_runs(p11, ["Hà Nội, ngày 31 tháng 12 năm 2026"], 28, bold=True, italic=True)
     cover_ps.append(p11)
 
@@ -1015,11 +1080,26 @@ def patch_front_matter(
     seen_dmhv = 0
     for p in doc.paragraphs[:60]:
         txt = p.text.strip()
-        if txt.startswith("Đây là mục tùy chọn") and front_src_path is None:
-            p.text = front_meta.get("acknowledgment", "")
-            ppr = p._p.get_or_add_pPr()
-            _insert_in_schema_order(ppr, parse_xml(f'<w:ind {nsdecls("w")} w:firstLine="567"/>'), PPR_ORDER)
-            _insert_in_schema_order(ppr, parse_xml(f'<w:spacing {nsdecls("w")} w:before="120" w:after="120" w:line="288" w:lineRule="auto"/>'), PPR_ORDER)
+        if front_src_path is None and txt.startswith(("Giảng viên hướng dẫn:", "Lớp:", "Mã lớp:", "Sinh viên:")):
+            for run in p.runs:
+                if "\t" in run.text:
+                    break
+                run.italic = False
+        elif front_src_path is None and txt.startswith("Hà Nội, ngày "):
+            p.paragraph_format.space_before = Pt(124)
+        elif front_src_path is None and txt.startswith(("Đây là mục tùy chọn", "Nhóm 1 xin gửi lời cảm ơn")):
+            paragraphs = front_meta.get("acknowledgment", "").split("\n\n")
+            p.text = paragraphs[0]
+            p.paragraph_format.first_line_indent = Cm(1)
+            p.paragraph_format.space_before = Pt(6)
+            p.paragraph_format.space_after = Pt(6)
+            p.paragraph_format.line_spacing = 1.2
+            previous = p._p
+            for text in paragraphs[1:]:
+                extra = copy.deepcopy(p._p)
+                extra.find(qn("w:r")).find(qn("w:t")).text = text
+                previous.addnext(extra)
+                previous = extra
         elif txt == "DANH MỤC HÌNH VẼ":
             seen_dmhv += 1
             if seen_dmhv == 2:
@@ -1042,6 +1122,8 @@ def patch_front_matter(
                     dt_i = idx
                 elif t == "Lời cảm ơn":
                     ack_i = idx
+                    for node in ch.iter(qn("w:t")):
+                        node.text = (node.text or "").upper()
                 elif t == "Tóm tắt nội dung đồ án":
                     abs_i = idx
                 elif t == "MỤC LỤC":
@@ -1138,7 +1220,7 @@ def populate_dynamic_lists(doc: Document, tracker: StateTracker) -> None:
     def _replace_tof_section(heading_text: str, entries: List[Tuple[str, str]], seq_label: str) -> None:
         cur_children = list(body)
         h_idx = None
-        for idx, ch in enumerate(cur_children[:80]):
+        for idx, ch in enumerate(cur_children[:300]):
             if ch.tag.endswith("}p") and unicodedata.normalize("NFC", _el_text(ch)).strip() == heading_text:
                 h_idx = idx
                 break
@@ -1221,7 +1303,13 @@ def append_markdown_file(
             if m_tag:
                 eq_num = (m_tag.group(1) or m_tag.group(2)).strip()
                 math_body = math_body[: m_tag.start()].strip()
-            _add_display_equation(doc, math_body, eq_num)
+            peek_idx = i
+            while peek_idx < n and not lines[peek_idx].strip():
+                peek_idx += 1
+            next_is_math = peek_idx < n and (
+                lines[peek_idx].strip() == "```math" or lines[peek_idx].strip().startswith("$$")
+            )
+            _add_display_equation(doc, math_body, eq_num, keep_with_next=next_is_math)
             continue
 
         # Code block
@@ -1234,8 +1322,25 @@ def append_markdown_file(
             i += 1
             tbl = doc.add_table(rows=1, cols=1)
             tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+            tbl.autofit = False
+            tblPr = tbl._tbl.tblPr
+            _insert_in_schema_order(tblPr, parse_xml(f'<w:tblW {nsdecls("w")} w:w="8504" w:type="dxa"/>'), TBLPR_ORDER)
+            _insert_in_schema_order(tblPr, parse_xml(f'<w:tblLayout {nsdecls("w")} w:type="fixed"/>'), TBLPR_ORDER)
             _set_table_borders(tbl, color="CBD5E1", sz="4")
+            tblGrid = tbl._tbl.tblGrid
+            if tblGrid is None:
+                tblGrid = OxmlElement("w:tblGrid")
+                tbl._tbl.insert(1, tblGrid)
+            for gc in list(tblGrid):
+                tblGrid.remove(gc)
+            gc = OxmlElement("w:gridCol")
+            gc.set(qn("w:w"), "8504")
+            tblGrid.append(gc)
+            if len(code_lines) <= 22:
+                _set_row_cant_split(tbl.rows[0])
             cell = tbl.rows[0].cells[0]
+            tcPr = cell._tc.get_or_add_tcPr()
+            _insert_in_schema_order(tcPr, parse_xml(f'<w:tcW {nsdecls("w")} w:w="8504" w:type="dxa"/>'), TCPR_ORDER)
             _set_cell_shading(cell, "F8FAFC")
             _set_cell_margins(cell, top=80, bottom=80, left=120, right=120)
             p = cell.paragraphs[0]
@@ -1271,7 +1376,13 @@ def append_markdown_file(
             if m_tag:
                 eq_num = (m_tag.group(1) or m_tag.group(2)).strip()
                 math_body = math_body[: m_tag.start()].strip()
-            _add_display_equation(doc, math_body, eq_num)
+            peek_idx = i
+            while peek_idx < n and not lines[peek_idx].strip():
+                peek_idx += 1
+            next_is_math = peek_idx < n and (
+                lines[peek_idx].strip() == "```math" or lines[peek_idx].strip().startswith("$$")
+            )
+            _add_display_equation(doc, math_body, eq_num, keep_with_next=next_is_math)
             continue
 
         # Headings
@@ -1311,6 +1422,8 @@ def append_markdown_file(
         if stripped.startswith("## "):
             title = re.sub(r"^\d+\.\d+\.?\s+", "", stripped[3:].strip())
             p = doc.add_paragraph(style="Heading 2")
+            if title == "Limitations & Future Work":
+                p.paragraph_format.page_break_before = True
             if is_unnumbered_h1:
                 ppr = p._p.get_or_add_pPr()
                 numPr = parse_xml(f'<w:numPr {nsdecls("w")}><w:ilvl w:val="0"/><w:numId w:val="0"/></w:numPr>')
@@ -1372,6 +1485,8 @@ def append_markdown_file(
                 doc, tracker, "Bảng", chap_part, item_part, cap_desc,
                 use_seq=use_seq, keep_with_next=True,
             )
+            if cap_desc == "Tổng hợp kết quả PPA sau layout của viterbi_top":
+                doc.paragraphs[-1].paragraph_format.page_break_before = True
             tbl_count += 1
             i += 1
             continue
@@ -1395,15 +1510,18 @@ def append_markdown_file(
                 p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 p_img.paragraph_format.space_before = Pt(6)
                 p_img.paragraph_format.space_after = Pt(2)
+                p_img.paragraph_format.keep_together = True
                 p_img.paragraph_format.keep_with_next = True
-                compact_keys = ("fig_2_1_", "fig_2_3_", "fig_5_1_")
-                medium_keys = ("fig_2_2_",)
-                if any(img_path.name.startswith(k) for k in compact_keys):
+                width_cm = 15.0
+                if img_path.name == "fig_2_1_conv_encoder.png":
                     width_cm = 12.5
-                elif any(img_path.name.startswith(k) for k in medium_keys):
-                    width_cm = 13.5
-                else:
-                    width_cm = 15.0
+                elif img_path.name.startswith(("fig_5_13_", "fig_5_14_")):
+                    width_cm = 13.6
+                dims = _png_dimensions(img_path)
+                if dims is not None:
+                    img_w, img_h = dims
+                    if width_cm * img_h / img_w > 18.0:
+                        width_cm = 18.0 * img_w / img_h
                 p_img.add_run().add_picture(str(img_path), width=Cm(width_cm))
             else:
                 p_miss = doc.add_paragraph(f"[Thiếu hình vẽ: {img_rel}]")
@@ -1419,6 +1537,9 @@ def append_markdown_file(
             else:
                 p_c = doc.add_paragraph(style="Caption")
                 p_c.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p_c.paragraph_format.keep_together = True
+                p_c.paragraph_format.space_before = Pt(3)
+                p_c.paragraph_format.space_after = Pt(8)
                 append_inline_runs(
                     p_c, cap_full, font_size_pt=12, force_italic=True,
                     is_heading_or_caption=True,
@@ -1513,7 +1634,24 @@ def append_markdown_file(
         ppr = p._p.get_or_add_pPr()
         ind = parse_xml(f'<w:ind {nsdecls("w")} w:firstLine="567"/>')
         _insert_in_schema_order(ppr, ind, PPR_ORDER)
-        append_inline_runs(p, " ".join(para_lines))
+        para_text = " ".join(para_lines)
+        if len(para_text) <= 220 and para_text.endswith(":"):
+            peek_idx = i
+            while peek_idx < n and not lines[peek_idx].strip():
+                peek_idx += 1
+            if peek_idx < n:
+                peek = lines[peek_idx].strip()
+                if (
+                    STRICT_TBL_CAP_RE.match(peek)
+                    or peek.startswith("|")
+                    or peek.startswith("![")
+                    or peek.startswith("```")
+                    or peek.startswith("$$")
+                    or re.match(r"^[-*]\s+", peek)
+                    or re.match(r"^\d+\.\s+", peek)
+                ):
+                    p.paragraph_format.keep_with_next = True
+        append_inline_runs(p, para_text)
 
     return fig_count, tbl_count
 
@@ -1523,7 +1661,7 @@ def _configure_readable_styles(doc: Document) -> None:
     styles_el = doc.styles.element
     for st in styles_el.findall(qn("w:style")):
         sid = st.get(qn("w:styleId"))
-        if sid not in ("Normal", "Heading2", "Heading3", "Heading4", "ListParagraph", "Caption", "TOC2", "TOC3", "TableofFigures"):
+        if sid not in ("Normal", "Heading1", "Heading2", "Heading3", "Heading4", "ListParagraph", "Caption", "TOC2", "TOC3", "TableofFigures"):
             continue
         ppr = st.find(qn("w:pPr"))
         if ppr is None:
@@ -1535,6 +1673,9 @@ def _configure_readable_styles(doc: Document) -> None:
             _insert_in_schema_order(ppr, sp, PPR_ORDER)
             jc = parse_xml(f'<w:jc {nsdecls("w")} w:val="both"/>')
             _insert_in_schema_order(ppr, jc, PPR_ORDER)
+        elif sid == "Heading1":
+            _insert_in_schema_order(ppr, OxmlElement("w:keepNext"), PPR_ORDER)
+            _insert_in_schema_order(ppr, OxmlElement("w:keepLines"), PPR_ORDER)
         elif sid == "Heading2":
             _insert_in_schema_order(ppr, OxmlElement("w:keepNext"), PPR_ORDER)
             _insert_in_schema_order(ppr, OxmlElement("w:keepLines"), PPR_ORDER)
@@ -1724,7 +1865,7 @@ def main() -> None:
     parser.add_argument("--front-src", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=default_out)
     parser.add_argument("--chapters", type=Path, nargs="+", default=None)
-    parser.add_argument("--render-omml", action="store_true", help="Convert LaTeX math to native Word OMML equations")
+    parser.add_argument("--render-omml", action=argparse.BooleanOptionalAction, default=True, help="Convert LaTeX math to native Word OMML equations")
     parser.add_argument("--include-all-tot", action="store_true", help="Include unnumbered/appendix tables in TOT")
     args = parser.parse_args()
 
@@ -1734,9 +1875,19 @@ def main() -> None:
 
     front_meta = {
         "acknowledgment": (
-            "Nhóm 1 xin gửi lời cảm ơn tới TS. Nguyễn Vũ Thắng đã hướng dẫn, góp ý về "
-            "phương pháp thiết kế, kiểm chứng và thiết kế vật lý trong quá trình thực hiện bài tập lớn thiết kế vi mạch "
-            "bộ giải mã Viterbi."
+            "Trước hết, chúng em xin gửi lời cảm ơn chân thành đến TS. Nguyễn Vũ Thắng, giảng viên học phần "
+            "Thiết kế VLSI, đã tận tình giảng dạy và hướng dẫn chúng em trong suốt quá trình học tập và "
+            "thực hiện bài tập lớn với đề tài “Thiết kế bộ giải mã Viterbi”.\n\n"
+            "Những kiến thức thầy truyền đạt trong quá trình giảng dạy đã giúp chúng em có được nền tảng "
+            "cần thiết để tiếp cận và thực hành quy trình thiết kế vi mạch số. Bên cạnh đó, sự hướng dẫn "
+            "và những ý kiến đóng góp của thầy trong quá trình thực hiện đề tài đã giúp chúng em nhận ra "
+            "những thiếu sót, từng bước hoàn thiện thiết kế và báo cáo của nhóm.\n\n"
+            "Mặc dù đã có nhiều cố gắng, song do kiến thức và kinh nghiệm thực tế còn hạn chế, bài làm của "
+            "chúng em khó tránh khỏi những thiếu sót. Chúng em rất mong nhận được những ý kiến nhận xét "
+            "và góp ý của thầy để có thể hoàn thiện hơn kiến thức cũng như kỹ năng thiết kế vi mạch của mình.\n\n"
+            "Cuối cùng, chúng em xin kính chúc thầy luôn mạnh khỏe, hạnh phúc và thành công trong công tác "
+            "giảng dạy và nghiên cứu khoa học.\n\n"
+            "Chúng em xin chân thành cảm ơn!"
         ),
     }
 

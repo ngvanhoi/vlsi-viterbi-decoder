@@ -29,7 +29,7 @@ python3 report/scripts/audit_chapter.py report/chapters/*.md
 
 Tiêu chí đạt: `0 errors`, `0 warnings` trên cả 9 tệp. Các quy ước chính cần giữ khi chỉnh sửa:
 
-* Giữ công thức toán ở dạng LaTeX `$...$` và `$$...$$` (nhất quán với `nhom1_viterbi_spec_ver2.pdf`).
+* Viết công thức bằng LaTeX trong Markdown. Bản Word mặc định dùng OMML để chỉnh sửa trực tiếp. Dùng `--no-render-omml` nếu cần giữ mã LaTeX.
 * Chỉ dùng thuật ngữ `Baseline` và `bản Tối ưu` / `Optimized` (không dùng nhãn nhánh nội bộ trong văn bản hay chú thích hình).
 * Đặt hình minh họa trước bảng số liệu và phần mô tả chi tiết ở mỗi mục; mọi ảnh trong `chapters/` phải trỏ tới `../diagrams/`.
 * Tiêu đề mục `##`/`###` viết bằng tiếng Anh không chứa backtick hoặc ký tự `$`.

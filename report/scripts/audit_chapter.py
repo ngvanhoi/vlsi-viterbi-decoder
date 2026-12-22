@@ -177,7 +177,7 @@ def audit_file(md_path: Path) -> tuple[list[str], list[str], set[str], set[str]]
             for r in re.findall(r"(?<![A-Za-z0-9_}\]])\[(\d+)\]", no_math):
                 cited_refs.add(r)
 
-        # 6. Images & Conclusion prose-only constraint
+        # 6. Images and conclusion layout
         for im in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", line):
             img_path = (base_dir / im).resolve()
             if not img_path.exists():
@@ -187,7 +187,8 @@ def audit_file(md_path: Path) -> tuple[list[str], list[str], set[str], set[str]]
 
         if is_conclusion:
             if stripped.startswith("|") and "---" in stripped:
-                errors.append(f"{name}:{idx}: table not allowed in Conclusion chapter")
+                if idx < 4 or not lines[idx - 4].startswith("**Bảng 7.1.**"):
+                    errors.append(f"{name}:{idx}: only the results summary (Bảng 7.1) is allowed in Conclusion")
             if stripped.startswith("$$"):
                 errors.append(f"{name}:{idx}: display equation not allowed in Conclusion chapter")
 

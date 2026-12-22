@@ -1,6 +1,6 @@
 # 3. RTL ARCHITECTURE & DETAILED DESIGN
 
-Chương 3 trình bày kiến trúc RTL của **kiến trúc Baseline** theo cấu trúc đặc tả phần cứng chuẩn [6], từ 6 cổng tín hiệu cố định và sơ đồ khối tổng thể của `viterbi_top` đến thiết kế chi tiết 5 khối con (`fsm_controller`, `bmu`, `acsu`, `smu_re`, `min_selector`) cùng thống kê tài nguyên thanh ghi. Phân tích điểm nghẽn PPA sau tổng hợp và các bước tối ưu sang bản Tối ưu được trình bày tại Chương 5.
+Chương 3 trình bày thiết kế RTL của bản Baseline theo cấu trúc đặc tả phần cứng chuẩn [6], từ 6 cổng tín hiệu cố định và sơ đồ khối tổng thể của `viterbi_top` đến thiết kế chi tiết 5 khối (`fsm_controller`, `bmu`, `acsu`, `smu_re`, `min_selector`) cùng thống kê tài nguyên thanh ghi. Phân tích điểm nghẽn PPA sau tổng hợp và các bước tối ưu sang bản Tối ưu được trình bày tại Chương 5.
 
 ## 3.1. Top-Level Architecture & Interfaces
 
@@ -13,6 +13,8 @@ Sơ đồ khối chi tiết bên trong `viterbi_top` gồm 5 khối chức năng
 ![Sơ đồ khối chi tiết của viterbi_top](../diagrams/fig_3_1_top_block.png)
 
 **Hình 3.1.** Sơ đồ khối chi tiết của viterbi_top
+
+Từ trái sang phải, `fsm_controller` cấp từng cặp bit cho `bmu`, `acsu` chọn nhánh để `smu_re` cập nhật survivor path, rồi `min_selector` chọn kết quả theo PM.
 
 Chức năng của từng khối được tóm tắt trong Bảng 3.1.
 
@@ -32,7 +34,7 @@ Quá trình giải mã một khung 16 bit diễn ra qua ba pha liên tiếp như
 * **Giải mã 8 chu kỳ (C3 tới C10):** Trong 8 chu kỳ tiếp theo (`en = 1`), `fsm_controller` lần lượt trích từng cặp 2 bit `rx_pair[1:0]` theo thứ tự MSB-first đưa tới `bmu` để tính `bm_00..bm_11`. Ở mỗi chu kỳ, `acsu` cộng các giá trị BM vào PM hiện tại, chọn survivor path cho từng trạng thái để cập nhật PM và xuất 4 bit quyết định `surv_dec[3:0]`, đồng thời `smu_re` cập nhật 4 thanh ghi survivor path 8 bit theo `surv_dec[3:0]`.
 * **Xuất kết quả (C11):** Kết thúc bước thứ 8, `min_selector` so sánh 4 PM cuối cùng để xuất bản tin giải mã 8 bit ứng với trạng thái có PM nhỏ nhất ra `output_data[7:0]` và `fsm_controller` đưa `output_done` lên mức 1 báo hoàn tất.
 
-Toàn bộ các dây nối giữa 5 khối con và 6 cổng vào/ra của `viterbi_top` được tổng hợp trong Bảng 3.2.
+Toàn bộ các dây nối giữa 5 khối và 6 cổng vào/ra của `viterbi_top` được tổng hợp trong Bảng 3.2.
 
 **Bảng 3.2.** Kết nối tín hiệu giữa các khối và cổng của viterbi_top
 
@@ -87,7 +89,7 @@ Các trường hợp biên của `viterbi_top` được xử lý theo quy ước
 | Trường hợp biên | Cách xử lý của mạch |
 |---|---|
 | `viterbi_enable = 1` khi mạch đang bận (C2 tới C10, như xung tại C6 kèm `0xAAAA` trên Hình 3.2) | Bị bỏ qua hoàn toàn, khung đang giải mã không bị ghi đè hay gián đoạn |
-| `viterbi_enable = 1` tại chu kỳ C11 (`output_done = 1`) hoặc giữ mức 1 liên tục | Trong C11, FSM đang ở trạng thái `ST_DONE` nên bỏ qua yêu cầu kích hoạt mới. Tại cạnh lên kết thúc C11, FSM chuyển về `ST_IDLE`. Khung tiếp theo chỉ được nhận sớm nhất từ C12 (Initiation Interval tối thiểu là **11 chu kỳ** `clk`) |
+| `viterbi_enable = 1` tại chu kỳ C11 (`output_done = 1`) hoặc giữ mức 1 liên tục | Trong C11, FSM đang ở trạng thái `ST_DONE` nên bỏ qua yêu cầu kích hoạt mới. Tại cạnh lên kết thúc C11, FSM chuyển về `ST_IDLE`. Khung tiếp theo chỉ được nhận sớm nhất từ C12 (Initiation Interval tối thiểu là 11 chu kỳ `clk`) |
 | `rstn = 0` trong khi đang giải mã | Hủy khung đang giải mã (async reset), đưa ngay `output_done = 0` và `output_data = 8'h00` |
 | Lấy mẫu `output_data[7:0]` khi `output_done = 0` | Dữ liệu trung gian trong C3 tới C10 chưa hợp lệ, mạch ngoài chỉ được đọc kết quả khi `output_done = 1` |
 | Thay đổi `input_data[15:0]` từ C3 trở đi | Không ảnh hưởng kết quả do khung 16 bit đã được chốt xong tại cạnh lên cuối C2 |
@@ -137,7 +139,7 @@ Các tín hiệu nội bộ (internal signals) của khối `fsm_controller` đ�
 
 ### 3.2.3. Operation & Logic
 
-Máy trạng thái của `fsm_controller` hoạt động theo mô hình Moore FSM với ba thành phần chính:
+Khối `fsm_controller` dùng Moore FSM 3 khối tách biệt để tránh truyền trực tiếp glitch từ `viterbi_enable` tới các đầu ra điều khiển. Trong Bảng 3.6, `next_state` khai báo kiểu `reg` để gán trong `always @(*)` nhưng được gán trên mọi nhánh nên tổng hợp thành mạch tổ hợp.
 
 * **Thanh ghi trạng thái (State Reg [1:0]):** Đặt về `ST_IDLE` bất đồng bộ khi `rstn = 0` và chuyển trạng thái đồng bộ tại cạnh lên `clk` khi `rstn = 1`.
 * **Đầu ra Moore:** Ba tín hiệu điều khiển `output_done`, `init`, `en` được tạo trực tiếp bằng mạch tổ hợp chỉ phụ thuộc vào trạng thái hiện tại (Bảng 3.7).
@@ -156,13 +158,13 @@ Máy trạng thái của `fsm_controller` hoạt động theo mô hình Moore FS
 
 | Trạng thái hiện tại | Điều kiện | Trạng thái kế tiếp |
 |---|---|---|
-| *(Mọi trạng thái)* | `rstn == 0` *(async)* | `ST_IDLE` |
+| (Mọi trạng thái) | `rstn == 0` (async) | `ST_IDLE` |
 | `ST_IDLE` | `viterbi_enable == 1` | `ST_LOAD` |
 | `ST_IDLE` | `viterbi_enable == 0` | `ST_IDLE` |
-| `ST_LOAD` | 1 *(mặc định)* | `ST_DECODE` |
+| `ST_LOAD` | 1 (mặc định) | `ST_DECODE` |
 | `ST_DECODE` | `step_cnt == 3'd7` | `ST_DONE` |
 | `ST_DECODE` | `step_cnt < 3'd7` | `ST_DECODE` |
-| `ST_DONE` | 1 *(mặc định)* | `ST_IDLE` |
+| `ST_DONE` | 1 (mặc định) | `ST_IDLE` |
 
 Hai thanh ghi dữ liệu nội bộ của `fsm_controller` gồm bộ đếm bước `step_cnt[2:0]` (Cnt Reg) và thanh ghi dịch khung `in_shift_reg[15:0]` (Shift Reg) cập nhật theo thứ tự ưu tiên 1..4 qua các nhánh MUX 3:1 trên Hình 3.4, được đặc tả chi tiết trong Bảng 3.9.
 
@@ -183,9 +185,9 @@ Hoạt động theo chu kỳ `clk` của `fsm_controller` với khung ví dụ `
 
 ![Timing diagram hoạt động của khối fsm_controller](../diagrams/fig_3_5_fsm_timing.png)
 
-**Hình 3.5.** Timing diagram hoạt động của khối fsm_controller với khung 0xEF52
+**Hình 3.5.** Timing diagram của fsm_controller với khung 0xEF52
 
-Hoạt động theo từng chu kỳ `clk` của `fsm_controller` trên Hình 3.5 thể hiện hai đặc tính quan trọng:
+Hình 3.5 cho thấy hai đặc tính của `fsm_controller`:
 
 * **Hiệu lực đầu ra Moore:** Các tín hiệu `init`, `en` và `output_done` chuyển mức ngay sau cạnh lên `clk` cập nhật State Reg và giữ ổn định trọn chu kỳ tương ứng (`init = 1` tại C2, `en = 1` từ C3 tới C10, `output_done = 1` tại C11).
 * **Bỏ qua kích hoạt khi đang bận:** Khi đang ở `ST_DECODE` (như xung `viterbi_enable = 1` kèm `0xAAAA` tại C6), `fsm_controller` bỏ qua kích hoạt mới để `step_cnt` tiếp tục đếm từ 0 tới 7 và `in_shift_reg` dịch trái hết 8 cặp `rx_pair[1:0]`.
@@ -194,15 +196,15 @@ Hoạt động theo từng chu kỳ `clk` của `fsm_controller` trên Hình 3.5
 
 ### 3.3.1. Function & Diagram
 
-Khối `bmu` là mạch tổ hợp tính khoảng cách Hamming giữa cặp 2 bit nhận được `rx_pair[1:0]` và 4 nhãn nhánh kỳ vọng (expected symbol) 00, 01, 10, 11. Sơ đồ mức cổng của `bmu` được trình bày trong Hình 3.6, dùng chung biểu thức $s = rx_1 \oplus rx_2$ để giảm số cổng logic.
+Khối `bmu` là mạch tổ hợp tính khoảng cách Hamming giữa cặp 2 bit nhận được `rx_pair[1:0]` và 4 nhãn nhánh kỳ vọng (expected symbol) 00, 01, 10, 11. Như Hình 3.6 minh họa, `bmu` dùng chung biểu thức $s = \mathrm{rx}_{1} \oplus \mathrm{rx}_{2}$ để giảm số cổng logic.
 
-![Sơ đồ mức cổng của khối bmu](../diagrams/fig_3_6_bmu_arch.png)
+![Sơ đồ khối bmu](../diagrams/fig_3_6_bmu_arch.png)
 
-**Hình 3.6.** Sơ đồ mức cổng của khối bmu
+**Hình 3.6.** Sơ đồ khối bmu
 
 ### 3.3.2. Block Interface
 
-Các tín hiệu vào/ra của khối `bmu` được mô tả trong Bảng 3.10. Vì `bmu` là mạch tổ hợp, khối không sử dụng xung nhịp và tín hiệu reset.
+Khối `bmu` là mạch tổ hợp, không sử dụng clock và reset. Bảng 3.10 liệt kê các cổng vào, ra của khối.
 
 **Bảng 3.10.** Mô tả các tín hiệu của khối bmu
 
@@ -226,26 +228,26 @@ Các tín hiệu nội bộ (internal signals) tổ hợp của khối `bmu` đ�
 
 ### 3.3.3. Operation & Logic
 
-Với $rx_1 =$ `rx_pair[1]` và $rx_2 =$ `rx_pair[0]`, biểu thức dùng chung $s = rx_1 \oplus rx_2$ quyết định bit thấp nhất `[0]` của cả 4 đầu ra BM. Bit cao `[1]` chỉ bằng 1 khi cả hai bit của `rx_pair[1:0]` đều sai khác với expected symbol tương ứng:
+Ký hiệu $\mathrm{rx}_{1}$ ứng với `rx_pair[1]` và $\mathrm{rx}_{2}$ ứng với `rx_pair[0]`. Biểu thức dùng chung $s = \mathrm{rx}_{1} \oplus \mathrm{rx}_{2}$ quyết định bit thấp nhất `[0]` của cả 4 đầu ra BM. Bit cao `[1]` chỉ bằng 1 khi cả hai bit của `rx_pair[1:0]` đều sai khác với expected symbol tương ứng:
 
 ```math
-s = rx_1 \oplus rx_2 \qquad \text{(3.1)}
+s = \mathrm{rx}_{1} \oplus \mathrm{rx}_{2} \qquad \text{(3.1)}
 ```
 
 ```math
-\text{bm\_00}[1:0] = \{rx_1 \land rx_2,\, s\} \qquad \text{(3.2)}
+\mathrm{bm}_{00}[1:0] = \{\mathrm{rx}_{1} \land \mathrm{rx}_{2},\, s\} \qquad \text{(3.2)}
 ```
 
 ```math
-\text{bm\_01}[1:0] = \{rx_1 \land \overline{rx_2},\, \overline{s}\} \qquad \text{(3.3)}
+\mathrm{bm}_{01}[1:0] = \{\mathrm{rx}_{1} \land \overline{\mathrm{rx}_{2}},\, \overline{s}\} \qquad \text{(3.3)}
 ```
 
 ```math
-\text{bm\_10}[1:0] = \{\overline{rx_1} \land rx_2,\, \overline{s}\} \qquad \text{(3.4)}
+\mathrm{bm}_{10}[1:0] = \{\overline{\mathrm{rx}_{1}} \land \mathrm{rx}_{2},\, \overline{s}\} \qquad \text{(3.4)}
 ```
 
 ```math
-\text{bm\_11}[1:0] = \{\overline{rx_1} \land \overline{rx_2},\, s\} \qquad \text{(3.5)}
+\mathrm{bm}_{11}[1:0] = \{\overline{\mathrm{rx}_{1}} \land \overline{\mathrm{rx}_{2}},\, s\} \qquad \text{(3.5)}
 ```
 
 Bảng chân lý cho 4 tổ hợp của `rx_pair[1:0]` được trình bày trong Bảng 3.12.
@@ -293,7 +295,7 @@ Các tín hiệu vào/ra của khối `acsu` được mô tả trong Bảng 3.13
 | `bm_01[1:0]` | Input | 2 | Giá trị BM ứng với expected symbol `2'b01` từ `bmu` |
 | `bm_10[1:0]` | Input | 2 | Giá trị BM ứng với expected symbol `2'b10` từ `bmu` |
 | `bm_11[1:0]` | Input | 2 | Giá trị BM ứng với expected symbol `2'b11` từ `bmu` |
-| `surv_dec[3:0]` | Output | 4 | Vector bit quyết định survivor path cho 4 trạng thái (`surv_dec[0..3]` ứng với $S_{00}..S_{11}$) |
+| `surv_dec[3:0]` | Output | 4 | Vector bit quyết định survivor path cho 4 trạng thái (`surv_dec[0..3]` ứng với $S_{00}, \ldots, S_{11}$) |
 | `pm_s00[4:0]` | Output | 5 | Thanh ghi Path Metric của trạng thái $S_{00}$ (reset về `5'd0`) |
 | `pm_s01[4:0]` | Output | 5 | Thanh ghi Path Metric của trạng thái $S_{01}$ (reset về `5'd0`) |
 | `pm_s10[4:0]` | Output | 5 | Thanh ghi Path Metric của trạng thái $S_{10}$ (reset về `5'd0`) |
@@ -305,9 +307,9 @@ Các tín hiệu nội bộ (internal signals) tổ hợp của khối `acsu` đ
 
 | Tín hiệu | Độ rộng | Loại | Mô tả |
 |---|---:|---|---|
-| `sum_a0[4:0]`<br>`sum_a1[4:0]`<br>`sum_a2[4:0]`<br>`sum_a3[4:0]` | 5 | `wire` | Tổng nhánh A (`SumA` trên Hình 3.8) của ACS Node 0..3 ($S_{00}..S_{11}$), mở rộng không dấu BM lên 5 bit |
-| `sum_b0[4:0]`<br>`sum_b1[4:0]`<br>`sum_b2[4:0]`<br>`sum_b3[4:0]` | 5 | `wire` | Tổng nhánh B (`SumB` trên Hình 3.8) của ACS Node 0..3 ($S_{00}..S_{11}$), mở rộng không dấu BM lên 5 bit |
-| `pm_next_s00[4:0]`<br>`pm_next_s01[4:0]`<br>`pm_next_s10[4:0]`<br>`pm_next_s11[4:0]` | 5 | `wire` | Giá trị PM kế tiếp (`pm_next` trên Hình 3.8) sau MUX 2:1 cho 4 trạng thái $S_{00}..S_{11}$ |
+| `sum_a0[4:0]`<br>`sum_a1[4:0]`<br>`sum_a2[4:0]`<br>`sum_a3[4:0]` | 5 | `wire` | Tổng nhánh A (`SumA` trên Hình 3.8) của ACS Node 0..3 ($S_{00}, \ldots, S_{11}$), mở rộng không dấu BM lên 5 bit |
+| `sum_b0[4:0]`<br>`sum_b1[4:0]`<br>`sum_b2[4:0]`<br>`sum_b3[4:0]` | 5 | `wire` | Tổng nhánh B (`SumB` trên Hình 3.8) của ACS Node 0..3 ($S_{00}, \ldots, S_{11}$), mở rộng không dấu BM lên 5 bit |
+| `pm_next_s00[4:0]`<br>`pm_next_s01[4:0]`<br>`pm_next_s10[4:0]`<br>`pm_next_s11[4:0]` | 5 | `wire` | Giá trị PM kế tiếp (`pm_next` trên Hình 3.8) sau MUX 2:1 cho 4 trạng thái $S_{00}, \ldots, S_{11}$ |
 
 ### 3.4.3. Operation & Logic
 
@@ -346,9 +348,9 @@ Quy tắc cập nhật 4 thanh ghi `pm_s00[4:0]..pm_s11[4:0]` theo cạnh lên `
 
 Ở kiến trúc Baseline, việc chọn giá trị khởi tạo PM = 16 và độ rộng 5 bit dựa trên ba phân tích sau:
 
-* **Khởi tạo PM = 16 để cố định trạng thái xuất phát $S_{00}$:** Bộ mã hóa luôn bắt đầu tại $S_{00}$ ở mốc $t_0$. Trong 8 bước giải mã, mỗi bước BM lớn nhất bằng 2 nên mọi đường đi xuất phát từ $S_{00}$ có tổng PM sau 8 bước không vượt quá $8 \times 2 = 16$. Khi khởi tạo `pm_s00 = 0` và 3 trạng thái còn lại bằng 16, mọi đường đi không hợp lệ (invalid paths, không xuất phát từ $S_{00}$) luôn có $PM \ge 16$.
-* **Các đường đi không hợp lệ bị loại hoàn toàn sau bước $t_2$:** Ở bước $t_1$, từ $S_{00}$ chỉ đi tới được $S_{00}$ và $S_{10}$, còn $S_{01}, S_{11}$ chỉ nhận đường đi từ các trạng thái có PM khởi tạo bằng 16 nên tại bước này có PM tối đa bằng 17 (vì với mọi cặp 2 bit thu `rx_pair[1:0]`, khoảng cách Hamming nhỏ nhất tới hai nhãn nhánh `2'b10` và `2'b01` không vượt quá 1). Tới bước $t_2$, các đường đi xuất phát từ $S_{00}$ đã đi tới đủ cả 4 trạng thái với $PM \le 2 + 2 = 4 < 16$, nên toàn bộ đường đi không hợp lệ bị loại hoàn toàn sau $t_2$.
-* **Vì sao 5 bit không bị tràn:** Trước khi so sánh tại bước $t_2$, phép cộng trung gian lớn nhất có thể xảy ra là $17 + 2 = 19$ (`SumA` hoặc `SumB`), còn sau $t_2$ giá trị PM của cả 4 trạng thái đều giảm xuống $\le 4$ rồi tăng tối đa không quá 16 tới cuối khung. Giá trị lớn nhất 19 nằm trong dải biểu diễn của số nguyên không dấu 5 bit (0 tới 31) nên không cần mạch bão hòa (saturation).
+* **Khởi tạo PM = 16 để cố định trạng thái xuất phát $S_{00}$:** Bộ mã hóa luôn bắt đầu tại $S_{00}$ ở mốc $t_0$. Trong 8 bước giải mã, mỗi bước BM lớn nhất bằng 2 nên mọi đường đi xuất phát từ $S_{00}$ có tổng PM sau 8 bước không vượt quá $8 \times 2 = 16$. Khi khởi tạo `pm_s00 = 0` và 3 trạng thái còn lại bằng 16, mọi đường đi không hợp lệ (invalid paths, không xuất phát từ $S_{00}$) luôn có $\mathrm{PM} \ge 16$.
+* **Các đường đi không hợp lệ bị loại hoàn toàn sau bước $t_2$:** Ở bước $t_1$, từ $S_{00}$ chỉ đi tới được $S_{00}$ và $S_{10}$, còn $S_{01}, S_{11}$ chỉ nhận đường đi từ các trạng thái có PM khởi tạo bằng 16 nên tại bước này có PM tối đa bằng 17. Với mọi cặp 2 bit thu `rx_pair[1:0]`, khoảng cách Hamming nhỏ nhất tới hai nhãn nhánh `2'b10` và `2'b01` không vượt quá 1. Tới bước $t_2$, các đường đi xuất phát từ $S_{00}$ đã đi tới đủ cả 4 trạng thái với $\mathrm{PM} \le 2 + 2 = 4 < 16$, nên toàn bộ đường đi không hợp lệ bị loại sau $t_2$.
+* **Vì sao 5 bit không bị tràn:** Trước khi so sánh tại bước $t_2$, phép cộng trung gian lớn nhất có thể xảy ra là $17 + 2 = 19$ (`SumA` hoặc `SumB`). Tại bước $t_2$, giá trị PM của cả 4 trạng thái đều không vượt quá 4. Đến cuối khung, PM không vượt quá 16. Giá trị lớn nhất 19 nằm trong dải biểu diễn của số nguyên không dấu 5 bit (0 tới 31) nên không cần mạch bão hòa (saturation).
 
 ### 3.4.4. Timing
 
@@ -361,7 +363,8 @@ Hình 3.9 minh họa 4 giá trị thanh ghi `pm_s00..pm_s11[4:0]` và vector quy
 Diễn biến cập nhật Path Metric trên Hình 3.9 qua từng pha:
 
 * **Tín hiệu quyết định tổ hợp (C3 tới C10):** Vector `surv_dec[3:0]` được tính tổ hợp từ `pm_s00..pm_s11` và `bm_00..11` trong mỗi chu kỳ `en = 1`, sẵn sàng trước cạnh lên `clk` để `acsu` và `smu_re` cập nhật đồng thời.
-* **Khởi tạo và loại đường không hợp lệ (C3 tới C5):** `acsu` nạp `[0, 16, 16, 16]` tại đầu C3 và đạt giá trị trung gian `[2, 17, 0, 17]` tại C4. Từ C5, các đường đi xuất phát từ trạng thái khác $S_{00}$ đã bị loại, 4 giá trị PM lần lượt là `[3, 0, 3, 2]`.
+* **Cập nhật PM từ C3 đến C5.** Đầu C3, `acsu` nạp PM theo thứ tự $S_{00}, S_{01}, S_{10}, S_{11}$ với giá trị `[0, 16, 16, 16]`. Bước $t_1$ xử lý cặp `11`, nên BM của các nhãn `00, 01, 10, 11` lần lượt là `[2, 1, 1, 0]`. Với đích $S_{10}$, nút ACS chọn $\min(0+0,16+2)=0$. Đầu C4, bốn PM là `[2, 17, 0, 17]`.
+* Ở $t_2$, cặp nhận là `10`. Hai nhánh đến $S_{01}$ từ $S_{10}$ và $S_{11}$ có nhãn `10` và `01`, nên PM mới là $\min(0+0,17+2)=0$. Tại C5, bốn PM là `[3, 0, 3, 2]` và mọi đường xuất phát sai đã bị loại. Tại C6, PM đổi thành `[0, 3, 2, 3]`. Trên waveform, kết quả bước $t_k$ xuất hiện ở đầu chu kỳ $C_{k+3}$ với $1 \le k \le 8$.
 * **Kết thúc khung (C11):** Tại C11, khung kết thúc với trạng thái $S_{01}$ có PM nhỏ nhất (`pm_s01 = 0`).
 
 ## 3.5. Block smu_re
@@ -407,7 +410,7 @@ Các tín hiệu nội bộ (internal signals) tổ hợp của khối `smu_re` 
 
 Ở mỗi bước giải mã, MUX 2:1 của từng trạng thái chọn 7 bit thấp `[6:0]` của thanh ghi predecessor state theo `surv_dec[i]`, dịch trái 1 vị trí và ghép thêm bit giải mã mới ($u = 0$ cho $S_{00}, S_{01}$ và $u = 1$ cho $S_{10}, S_{11}$) vào vị trí `[0]` theo Bảng 3.20.
 
-**Bảng 3.20.** Quy tắc chọn và dịch bit của các thanh ghi survivor path trong smu_re
+**Bảng 3.20.** Quy tắc chọn và dịch bit trong smu_re
 
 | Thanh ghi | Bit điều khiển | Giá trị khi `surv_dec[i] = 0` | Giá trị khi `surv_dec[i] = 1` | Bit ghép vào `[0]` |
 |:---:|:---:|---|---|:---:|
@@ -439,6 +442,8 @@ Diễn biến cập nhật thanh ghi trên Hình 3.11 gồm hai giai đoạn:
 
 * **Xóa đồng bộ (C2 tới đầu C3):** Khi `init = 1` trong C2, cạnh lên `clk` cuối C2 (đầu C3) xóa đồng bộ cả 4 thanh ghi về `8'h00`.
 * **Dịch và ghép bit (C3 tới C11):** Trong 8 chu kỳ `en = 1` (C3 tới C10), mỗi thanh ghi dịch trái 1 bit và sao chép survivor path từ predecessor state theo `surv_dec[3:0]` (Hình 3.11), đưa bit giải mã đầu tiên (`k = 0`) tới `bit[7]` và bit cuối (`k = 7`) vào `bit[0]` để đạt `[98, 9A, 99, 9B]` tại C11.
+
+Sau hai bước, bit mới nhất $S_0$ nằm ở vị trí thấp nhất và bit trước đó $S_1$ nằm kế bên, nên hai bit thấp là `{S1, S0}`. Bốn giá trị trên có chung tiền tố `100110` và lần lượt kết thúc bằng `00, 10, 01, 11`, cơ sở để Chương 5 chỉ lưu 6 bit cao mỗi hàng.
 
 ## 3.6. Block min_selector
 
@@ -527,6 +532,8 @@ Các thông số Latency và Throughput của `viterbi_top` được tổng hợ
 | Initiation Interval | 11 chu kỳ | Khoảng cách tối thiểu giữa hai khung liên tiếp: `1 ST_IDLE + 1 ST_LOAD + 8 ST_DECODE + 1 ST_DONE` |
 | Max Throughput | 145,5 Mbps | $8 / 11 \approx 0{,}727\text{ bit/chu kỳ}$ tại $F_{\text{clk}} = 200\text{ MHz}$ |
 
+Với 8 bit hữu ích mỗi 11 chu kỳ, thông lượng tối đa là (8 / 11) × 200 MHz ≈ 145,5 Mbps.
+
 ### 3.7.2. RTL Register Resources
 
 Tổng số bit thanh ghi mức RTL của kiến trúc Baseline trong `viterbi_top` được tổng hợp trong Bảng 3.27.
@@ -541,4 +548,4 @@ Tổng số bit thanh ghi mức RTL của kiến trúc Baseline trong `viterbi_t
 | `bmu`, `min_selector` | Mạch tổ hợp | 0 | Không dùng thanh ghi |
 | **Tổng (`viterbi_top`)** | - | **73** | Tổng số bit thanh ghi mức RTL của Baseline |
 
-*Ghi chú:* Số liệu trong Bảng 3.27 tính trực tiếp từ khai báo thanh ghi mức RTL (RTL Register Bit Count), chưa phải số Flip-Flop sau tổng hợp (Synthesized FF Count).
+Trong 73 bit thanh ghi RTL, `smu_re` chiếm 43,8%, `fsm_controller` chiếm 28,8% và `acsu` chiếm 27,4%. Chương 5 thống kê số Flip-Flop sau tổng hợp.

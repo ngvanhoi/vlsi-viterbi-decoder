@@ -79,7 +79,7 @@ Trình tự hoạt động chuẩn từ C0 tới C12 gồm các giai đoạn sau
 
 * **Reset (C0):** Khi `rstn = 0`, mạch đưa ngay `output_done = 0` và `output_data = 8'h00`. Sau khi đưa `rstn` lên mức 1 (deassert reset) ổn định trước cạnh lên cuối C0, mạch sẵn sàng nhận lệnh kích hoạt ở C1.
 * **Kích hoạt và chốt khung (C1 tới C2):** Ở C1, mạch ngoài đặt `viterbi_enable = 1` cùng khung mã hóa `input_data[15:0]` (`0xEF52`). Cạnh lên cuối C1 lấy mẫu `viterbi_enable = 1` để chuyển sang trạng thái nạp khung `ST_LOAD` (C2), sau đó cạnh lên cuối C2 mới chốt `input_data[15:0]` vào thanh ghi nội. Vì vậy `input_data[15:0]` phải giữ ổn định trong cả C1 và C2; từ C3 trở đi bus đầu vào có thể thay đổi tự do (Don't Care).
-* **Giải mã tuần tự 8 bước (C3 tới C10):** Bộ giải mã xử lý tuần tự 8 cặp bit trong 8 chu kỳ `clk` liên tiếp. Trong quá trình nạp và giải mã (C2 tới C10), `output_done = 0`, còn giá trị trên `output_data[7:0]` (01, 02, ..., 4D) ở kiến trúc Baseline là đầu ra tổ hợp trung gian và chưa hợp lệ.
+* **Giải mã tuần tự 8 bước (C3 tới C10):** Đầu C3, các thanh ghi PM chứa giá trị khởi tạo tại $t_0$. Trong C3, bộ giải mã xử lý cặp bit đầu tiên và chốt kết quả $t_1$ ở cạnh lên đầu C4. C4 xử lý cặp thứ hai để chuyển từ $t_1$ sang $t_2$. Tương tự, C10 xử lý cặp thứ tám và kết quả $t_8$ có ở đầu C11. Trong quá trình nạp và giải mã (C2 tới C10), `output_done = 0`, còn giá trị trên `output_data[7:0]` (01, 02, ..., 4D) ở kiến trúc Baseline là đầu ra tổ hợp trung gian và chưa hợp lệ.
 * **Xuất kết quả và Latency (C11 tới C12):** Tại cạnh lên `clk` bắt đầu chu kỳ C11 (sau **9 chu kỳ** kể từ cạnh cuối C1), mạch đưa `output_done` lên mức 1 trong đúng 1 chu kỳ (C11) và xuất bản tin hợp lệ `0x9A` trên `output_data[7:0]`. Mạch ngoài lấy mẫu `output_data[7:0]` tại cạnh lên cuối C11, tương ứng Frame Latency bằng **10 chu kỳ** `clk` kể từ cạnh lên cuối C1. Sang C12, `output_done` trở về 0, còn `output_data[7:0]` tiếp tục giữ giá trị `0x9A` cho đến khi bắt đầu giải mã khung mới hoặc reset.
 
 Các trường hợp biên của `viterbi_top` được xử lý theo quy ước trong Bảng 3.4.
@@ -228,7 +228,13 @@ Các tín hiệu nội bộ (internal signals) tổ hợp của khối `bmu` đ�
 
 ### 3.3.3. Operation & Logic
 
-Ký hiệu $\mathrm{rx}_{1}$ ứng với `rx_pair[1]` và $\mathrm{rx}_{2}$ ứng với `rx_pair[0]`. Biểu thức dùng chung $s = \mathrm{rx}_{1} \oplus \mathrm{rx}_{2}$ quyết định bit thấp nhất `[0]` của cả 4 đầu ra BM. Bit cao `[1]` chỉ bằng 1 khi cả hai bit của `rx_pair[1:0]` đều sai khác với expected symbol tương ứng:
+Gọi $\mathrm{rx}_{1}$ và $\mathrm{rx}_{2}$ lần lượt là `rx_pair[1]` và `rx_pair[0]`. Với nhãn nhánh $(c_1,c_2)$, đặt $e_1 = \mathrm{rx}_{1} \oplus c_1$ và $e_2 = \mathrm{rx}_{2} \oplus c_2$. Mỗi $e_i$ bằng 1 khi bit nhận được khác bit kỳ vọng ở vị trí tương ứng. Theo (2.5), khoảng cách Hamming là tổng số bit sai khác, nên $\mathrm{BM} = e_1 + e_2$.
+
+Tổng này nhận một trong ba giá trị 0, 1 hoặc 2, tương ứng với `00`, `01` và `10`. Theo nguyên lý của Half Adder, bit thấp $\mathrm{BM}[0] = e_1 \oplus e_2$ bằng 1 khi đúng một bit sai khác, còn bit nhớ $\mathrm{BM}[1] = e_1 \land e_2$ bằng 1 khi cả hai bit đều sai khác.
+
+Do đó, $\mathrm{BM}[0] = (\mathrm{rx}_{1} \oplus \mathrm{rx}_{2}) \oplus (c_1 \oplus c_2)$. Đặt $s = \mathrm{rx}_{1} \oplus \mathrm{rx}_{2}$.
+
+Với nhãn `00` hoặc `11`, hai bit của nhãn giống nhau nên bit thấp bằng $s$. Với nhãn `01` hoặc `10`, bit thấp bằng $\overline{s}$. Thay từng nhãn vào biểu thức của bit nhớ rồi ghép hai bit theo thứ tự `{BM[1], BM[0]}` trong Verilog, ta thu được (3.2)–(3.5).
 
 ```math
 s = \mathrm{rx}_{1} \oplus \mathrm{rx}_{2} \qquad \text{(3.1)}
@@ -313,7 +319,7 @@ Các tín hiệu nội bộ (internal signals) tổ hợp của khối `acsu` đ
 
 ### 3.4.3. Operation & Logic
 
-Mỗi nút ACS thực hiện phép toán Add-Compare-Select theo cấu trúc kết nối trellis ở Bảng 3.15 và quy tắc ở Bảng 3.16:
+Trong ví dụ ở mục 2.1.2, tại $t_3$, nút ACS của $S_{00}$ chọn nhánh từ $S_{01}$ nên `surv_dec[0] = 1`. Bảng 3.15 và Bảng 3.16 mô tả kết nối và quy tắc chọn nhánh cho cả bốn nút ACS:
 
 * **Cấu trúc nút ACS:** Gồm hai bộ cộng không dấu 5 bit tính `SumA` và `SumB`, một bộ so sánh `SumA > SumB` và một MUX 2:1.
 * **Quy tắc chọn nhánh và phá hòa:** Khi `SumA <= SumB`, bộ so sánh xuất `surv_dec[i] = 0` để chọn nhánh A (predecessor state nhỏ hơn) qua đầu vào 0 của MUX 2:1; khi `SumA > SumB`, đầu ra `surv_dec[i] = 1` chọn nhánh B qua đầu vào 1.
@@ -350,7 +356,7 @@ Quy tắc cập nhật 4 thanh ghi `pm_s00[4:0]..pm_s11[4:0]` theo cạnh lên `
 
 * **Khởi tạo PM = 16 để cố định trạng thái xuất phát $S_{00}$:** Bộ mã hóa luôn bắt đầu tại $S_{00}$ ở mốc $t_0$. Trong 8 bước giải mã, mỗi bước BM lớn nhất bằng 2 nên mọi đường đi xuất phát từ $S_{00}$ có tổng PM sau 8 bước không vượt quá $8 \times 2 = 16$. Khi khởi tạo `pm_s00 = 0` và 3 trạng thái còn lại bằng 16, mọi đường đi không hợp lệ (invalid paths, không xuất phát từ $S_{00}$) luôn có $\mathrm{PM} \ge 16$.
 * **Các đường đi không hợp lệ bị loại hoàn toàn sau bước $t_2$:** Ở bước $t_1$, từ $S_{00}$ chỉ đi tới được $S_{00}$ và $S_{10}$, còn $S_{01}, S_{11}$ chỉ nhận đường đi từ các trạng thái có PM khởi tạo bằng 16 nên tại bước này có PM tối đa bằng 17. Với mọi cặp 2 bit thu `rx_pair[1:0]`, khoảng cách Hamming nhỏ nhất tới hai nhãn nhánh `2'b10` và `2'b01` không vượt quá 1. Tới bước $t_2$, các đường đi xuất phát từ $S_{00}$ đã đi tới đủ cả 4 trạng thái với $\mathrm{PM} \le 2 + 2 = 4 < 16$, nên toàn bộ đường đi không hợp lệ bị loại sau $t_2$.
-* **Vì sao 5 bit không bị tràn:** Trước khi so sánh tại bước $t_2$, phép cộng trung gian lớn nhất có thể xảy ra là $17 + 2 = 19$ (`SumA` hoặc `SumB`). Tại bước $t_2$, giá trị PM của cả 4 trạng thái đều không vượt quá 4. Đến cuối khung, PM không vượt quá 16. Giá trị lớn nhất 19 nằm trong dải biểu diễn của số nguyên không dấu 5 bit (0 tới 31) nên không cần mạch bão hòa (saturation).
+* **Vì sao 5 bit không bị tràn:** Trước khi so sánh tại bước $t_2$, phép cộng trung gian lớn nhất có thể xảy ra là $17 + 2 = 19$ (`SumA` hoặc `SumB`). Tại bước $t_2$, giá trị PM của cả 4 trạng thái đều không vượt quá 4. Đến cuối khung, PM không vượt quá 16. Vì $2^4 - 1 = 15 < 19 \le 2^5 - 1 = 31$, cần ít nhất 5 bit không dấu để biểu diễn đầy đủ các tổng ứng viên của Baseline mà không cần mạch bão hòa (saturation).
 
 ### 3.4.4. Timing
 
@@ -408,7 +414,7 @@ Các tín hiệu nội bộ (internal signals) tổ hợp của khối `smu_re` 
 
 ### 3.5.3. Operation & Logic
 
-Ở mỗi bước giải mã, MUX 2:1 của từng trạng thái chọn 7 bit thấp `[6:0]` của thanh ghi predecessor state theo `surv_dec[i]`, dịch trái 1 vị trí và ghép thêm bit giải mã mới ($u = 0$ cho $S_{00}, S_{01}$ và $u = 1$ cho $S_{10}, S_{11}$) vào vị trí `[0]` theo Bảng 3.20.
+Ở mỗi bước giải mã, MUX 2:1 của từng trạng thái chọn 7 bit thấp `[6:0]` của thanh ghi predecessor state theo `surv_dec[i]`, dịch trái 1 vị trí và ghép thêm bit giải mã mới ($u = 0$ cho $S_{00}, S_{01}$ và $u = 1$ cho $S_{10}, S_{11}$) vào vị trí `[0]` theo Bảng 3.20. Ở bước $t_3$ trong ví dụ tại mục 2.1.2, `surv_dec[0]` chọn history `10` của $S_{01}$, còn trạng thái đích $S_{00}$ xác định bit 0 ghép vào cuối chuỗi.
 
 **Bảng 3.20.** Quy tắc chọn và dịch bit trong smu_re
 
@@ -443,7 +449,9 @@ Diễn biến cập nhật thanh ghi trên Hình 3.11 gồm hai giai đoạn:
 * **Xóa đồng bộ (C2 tới đầu C3):** Khi `init = 1` trong C2, cạnh lên `clk` cuối C2 (đầu C3) xóa đồng bộ cả 4 thanh ghi về `8'h00`.
 * **Dịch và ghép bit (C3 tới C11):** Trong 8 chu kỳ `en = 1` (C3 tới C10), mỗi thanh ghi dịch trái 1 bit và sao chép survivor path từ predecessor state theo `surv_dec[3:0]` (Hình 3.11), đưa bit giải mã đầu tiên (`k = 0`) tới `bit[7]` và bit cuối (`k = 7`) vào `bit[0]` để đạt `[98, 9A, 99, 9B]` tại C11.
 
-Sau hai bước, bit mới nhất $S_0$ nằm ở vị trí thấp nhất và bit trước đó $S_1$ nằm kế bên, nên hai bit thấp là `{S1, S0}`. Bốn giá trị trên có chung tiền tố `100110` và lần lượt kết thúc bằng `00, 10, 01, 11`, cơ sở để Chương 5 chỉ lưu 6 bit cao mỗi hàng.
+Với khung `0xEF52`, bốn history tại C11 có chung tiền tố `100110`. Sáu bit cao này có thể khác nhau ở các khung khác.
+
+Sau ít nhất hai bước giải mã, hai bit thấp của mỗi history luôn bằng `{S1, S0}` vì $S_0$ là bit mới nhất và $S_1$ là bit liền trước. Nhờ đó, `smu_re` trong bản Tối ưu ở Chương 5 chỉ cần lưu sáu bit cao của từng history và khôi phục hai bit thấp từ trạng thái tương ứng.
 
 ## 3.6. Block min_selector
 

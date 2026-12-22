@@ -35,10 +35,11 @@ Các yêu cầu chức năng của bộ giải mã được liệt kê trong B�
 | Tần số hoạt động ($F_{\text{clk}}$) | $\ge 200\text{ MHz}$ (chu kỳ $T_{\text{clk}} \le 5{,}0\text{ ns}$) |
 | Diện tích chip (Die Area) | $\le 7000\text{ µm}^{2}$ |
 | Công suất tiêu thụ (Power) | $\le 1{,}5\text{ mW}$ |
+| Layout | Bố trí tối thiểu 5 khối chức năng trong `viterbi_top` |
 | Kiểm chứng chức năng (Directed Test) | PASS 100% với cặp tệp vector chuẩn (`output.txt` / `input.txt`), tập mẫu lỗi 1–2 bit và các trường hợp biên |
 | Độ phủ mã nguồn (Code Coverage) | Đạt 100% các tiêu chí trên DUT (Statement, Branch, FSM, Conditions, Expressions) |
 
-Nhóm dùng 200 MHz làm mốc đánh giá PPA và khảo sát thêm các chu kỳ ngắn hơn ở mục 6.5.2. Đề bài không quy định góc PVT hay dữ liệu đầu vào khi đo công suất. Nhóm chọn TT làm góc danh định và đối chiếu với SS và FF ở mục 6.5.1. Công suất ở FF vượt giới hạn 1,5 mW.
+Theo yêu cầu của bài tập 8, nhóm giữ phân cấp của năm khối khi tổng hợp để triển khai mỗi khối thành một macro ở Chương 6. Nhóm dùng 200 MHz làm mốc đánh giá PPA và khảo sát thêm các chu kỳ ngắn hơn ở mục 6.5.2. Đề bài không quy định góc PVT hay dữ liệu đầu vào khi đo công suất. Nhóm chọn TT làm góc danh định và đối chiếu với SS và FF ở mục 6.5.1. Công suất ở FF vượt giới hạn 1,5 mW.
 
 PASS 100% nghĩa là mọi đầu ra đều khớp kết quả kỳ vọng. Với mẫu có lỗi, nhóm dùng mô hình tham chiếu (Reference Model) vì khung 8 bit không có tail-bit nên có thể giải mã khác bản tin gốc.
 
@@ -50,12 +51,12 @@ Thiết kế dùng một miền xung nhịp duy nhất `clk` trong suốt quá t
 
 ## 1.3. Report Organization
 
-Nội dung còn lại của báo cáo được tổ chức theo trình tự của luồng thiết kế ASIC:
+Các chương tiếp theo trình bày lần lượt các bước thiết kế ASIC.
 
 * **Chương 2 (THEORETICAL BACKGROUND & ASIC DESIGN FLOW):** Trình bày cơ sở toán học mã tích chập ($K = 3, R = 1/2$), thuật toán giải mã Viterbi, quy ước thiết kế và bộ công cụ EDA trên SkyWater 130 nm.
 * **Chương 3 (RTL ARCHITECTURE & DETAILED DESIGN):** Đặc tả kiến trúc tổng thể, các cổng tín hiệu, giản đồ thời gian và thiết kế chi tiết 5 khối của kiến trúc Baseline (73 bit thanh ghi RTL).
-* **Chương 4 (FUNCTIONAL VERIFICATION):** Trình bày phương pháp kiểm chứng tự kiểm, kết quả kiểm tra tĩnh, kiểm chứng mức đơn vị, kiểm chứng hệ thống, đối chiếu waveform và độ phủ mã nguồn trên kiến trúc Baseline.
+* **Chương 4 (FUNCTIONAL VERIFICATION):** Trình bày testbench tự kiểm, kết quả kiểm tra tĩnh, kiểm chứng từng khối và toàn hệ thống, waveform và độ phủ mã nguồn của Baseline.
 * **Chương 5 (LOGIC SYNTHESIS & PPA OPTIMIZATION):** Trình bày ràng buộc SDC/MMMC, tổng hợp logic Baseline phát hiện điểm nghẽn PPA, tối ưu vi kiến trúc xuống 57 Flip-Flop, tái kiểm chứng và tổng hợp logic giữ phân cấp cho bản Tối ưu.
 * **Chương 6 (PHYSICAL DESIGN, SIGN-OFF & PPA EVALUATION):** Triển khai quy trình P&R phân cấp 5 khối macro (Top-Down Partitioning) trên Cadence Innovus, kiểm tra DRC/Connectivity, mô phỏng sau layout kèm SDF, đánh giá PPA và phân tích các lỗi thiết kế đã khắc phục.
-* **Chương 7 (CONCLUSION & FUTURE WORK):** Tổng kết mức độ hoàn thành các chỉ tiêu thiết kế, nêu hạn chế hiện tại và định hướng phát triển.
+* **Chương 7 (CONCLUSION & FUTURE WORK):** Đánh giá các chỉ tiêu thiết kế, nêu hạn chế và hướng phát triển.
 * **REFERENCES** liệt kê các tài liệu về thuật toán, kiến trúc và công cụ thiết kế.

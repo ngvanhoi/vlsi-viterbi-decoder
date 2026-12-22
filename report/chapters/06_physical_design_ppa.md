@@ -1,6 +1,6 @@
 # 6. PHYSICAL DESIGN, SIGN-OFF & PPA EVALUATION
 
-Chương 6 trình bày quy trình thiết kế vật lý phân cấp 5 khối macro (Top-Down Hierarchical Partitioning) [8] trên Cadence Innovus 21.19 (SkyWater 130 nm) từ netlist giữ phân cấp `viterbi_top_syn_hier.v` (340 cell, Chương 5), kèm kiểm tra DRC/Connectivity, mô phỏng sau layout với trễ SDF trên Cadence Xcelium 24.09 và đánh giá PPA sau layout.
+Để đáp ứng yêu cầu layout tối thiểu 5 khối trong Bảng 1.2, nhóm dùng Top-Down Hierarchical Partitioning [8] trên Cadence Innovus 21.19 (SkyWater 130 nm). Netlist `viterbi_top_syn_hier.v` ở Chương 5 gồm 340 cell và giữ ranh giới của năm khối để triển khai từng macro. Sau khi lắp ghép, nhóm kiểm tra DRC và connectivity, mô phỏng với SDF trên Cadence Xcelium 24.09 và đánh giá PPA.
 
 ## 6.1. Floorplanning, Partitioning & Power Planning
 
@@ -103,7 +103,7 @@ Trên Hình 6.5, đường xung nhịp `clk` đi từ pin cạnh trái qua bộ 
 
 Mỗi khối được giới hạn đi dây nội khối tối đa trên lớp `met4` (`routeTopRoutingLayer 4`), dành riêng lớp `met5` cho kết nối liên khối ở tầng top. Sau đó, bước `optDesign -postRoute` tinh chỉnh timing và `addFiller` chèn cell filler nối liền vùng N-well và đường nguồn liên tục.
 
-Với khối `acsu`, mật độ đặt cell đạt 97,17%, cao nhất trong 5 khối. Do diện tích hạn chế, nhật ký triển khai ghi nhận hiện tượng nghẽn đi dây trung gian trong lượt Early Global Route và một lượt Global Routing sau đó (`11,36% H` và `0,76% V` trước khi hoàn tất đi dây chi tiết). Quá trình đi dây chi tiết (`routeDesign -globalDetail`) và tối ưu sau đi dây (`optDesign -postRoute`) xử lý xong toàn bộ kết nối với 701 via và đạt 0 lỗi kết nối; tuy nhiên mật độ cao này để lại rất ít dư địa cho việc mở rộng thêm logic bên trong khối.
+Mật độ của từng macro trong mục này và mục 6.2.3 là Placement Density do Innovus ghi nhận khi đi dây từng khối, trước khi lắp ghép. Với `acsu`, mật độ này đạt 97,17%, cao nhất trong 5 khối. Do diện tích hạn chế, nhật ký triển khai ghi nhận hiện tượng nghẽn đi dây trung gian trong lượt Early Global Route và một lượt Global Routing sau đó (`11,36% H` và `0,76% V` trước khi hoàn tất đi dây chi tiết). Quá trình đi dây chi tiết (`routeDesign -globalDetail`) và tối ưu sau đi dây (`optDesign -postRoute`) xử lý xong toàn bộ kết nối với 701 via và đạt 0 lỗi kết nối; tuy nhiên mật độ cao này để lại rất ít dư địa cho việc mở rộng thêm logic bên trong khối.
 
 ### 6.2.3. Macro Layout Results & Physical Abstracts
 
@@ -237,7 +237,9 @@ Các báo cáo đếm net theo phạm vi khác nhau: kiểm tra kết nối xét
 
 ### 6.4.2. Static Timing Analysis
 
-Phân tích thời gian tĩnh đa góc sau lắp ghép với xung nhịp lan truyền (`propagated clock`) đạt Setup Slack +0,148 ns tại góc chậm SS và Hold Slack +0,176 ns tại góc nhanh FF ở mốc 200 MHz. Hình 6.14 đánh dấu trực tiếp critical path Setup trên layout hoàn chỉnh.
+Phân tích thời gian tĩnh đa góc sau lắp ghép với xung nhịp lan truyền (`propagated clock`) đạt Setup Slack +0,148 ns tại góc chậm SS và Hold Slack +0,176 ns tại góc nhanh FF ở mốc 200 MHz. Với setup, dữ liệu phải đến trước hạn nên Setup Slack bằng Required Time trừ Arrival Time. Với hold, dữ liệu cũ phải được giữ đến hết khoảng thời gian yêu cầu nên Hold Slack bằng Arrival Time trừ Required Time. Ở góc SS, Setup Slack bằng 4,350 − 4,202 = 0,148 ns. Ở góc FF, Hold Slack bằng 0,370 − 0,194 = 0,176 ns.
+
+Hình 6.14 đánh dấu trực tiếp critical path Setup trên layout hoàn chỉnh.
 
 ![Critical path Setup góc SS trên layout hoàn chỉnh](../diagrams/fig_6_macro_crit_path.png)
 
@@ -323,7 +325,7 @@ Kết quả đánh giá Setup/Hold Slack qua các giai đoạn và phân bổ c�
 
 **Hình 6.18.** Setup/Hold Slack và phân bổ công suất sau layout
 
-Trên Hình 6.18, Setup/Hold Slack đều dương ở các mốc kiểm tra. Biểu đồ công suất cho thấy sự phân bố các thành phần công suất ở ba góc SS, TT và FF.
+Trên Hình 6.18, Setup/Hold Slack đều dương ở các mốc kiểm tra. Ở mỗi góc SS, TT và FF, tổng công suất là $P_{\mathrm{total}} = P_{\mathrm{internal}} + P_{\mathrm{switching}} + P_{\mathrm{leakage}}$.
 
 **Bảng 6.5.** Tổng hợp kết quả PPA sau layout của viterbi_top
 
@@ -351,7 +353,7 @@ VDD    1.8       0.8808     0.4097        0.0002356   1.291   100%
 Total instances in design: 392  (no power: 0, no activity: 0)
 ```
 
-Mật độ Pure Gate Density 93,18% trong Bảng 6.5 để lại ít chỗ trống để thêm cell hoặc mở rộng chức năng. Ở 200 MHz với VCD của 256 khung không lỗi, Internal chiếm 68,24% công suất TT, cao hơn Switching (31,74%), còn Leakage chỉ chiếm 0,02%. Công suất VCD FF 1,5587 mW vượt giới hạn 1,50 mW khoảng 3,91% và cao hơn VCD TT 1,2908 mW. Hai phép ước lượng khác nhau đồng thời về điện áp (1,98 V so với 1,80 V), đặc tính cell (góc nhanh FF so với TT) và nhiệt độ (0 °C so với 25 °C).
+Sau lắp ghép, Pure Gate Density trong Bảng 6.5 tính trên toàn bộ core, kể cả logic tầng top. Chia diện tích cell active (không tính filler) cho diện tích core, ta được 5945,537 / 6380,798 × 100% ≈ 93,18%. Ở 200 MHz với VCD của 256 khung không lỗi, Internal chiếm 68,24% công suất TT, cao hơn Switching (31,74%), còn Leakage chỉ chiếm 0,02%. Công suất VCD FF 1,5587 mW vượt giới hạn 1,50 mW khoảng 3,91% và cao hơn VCD TT 1,2908 mW. Hai phép ước lượng khác nhau đồng thời về điện áp (1,98 V so với 1,80 V), đặc tính cell (góc nhanh FF so với TT) và nhiệt độ (0 °C so với 25 °C).
 
 Phân bổ diện tích active và công suất VCD TT theo từng khối cùng phần logic tầng top được trình bày trong Bảng 6.6.
 
@@ -400,9 +402,11 @@ Sau layout, số cell active tăng khi triển khai Clock Tree và bổ sung b�
 | 4,734 | 211,238 | −1 | +176 | Vi phạm setup |
 | 4,700 | 212,766 | −35 | +176 | Vi phạm setup |
 
-Ở 5,000 ns, critical path kết thúc tại `output_data[6]`. Ở 4,750 ns, đường từ `u_fsm/in_shift_reg_reg[15]/Q` đến `u_acsu/pm_s00_reg[1]/D` quyết định Setup Slack. Vì đường giới hạn thay đổi, phép trừ trực tiếp 0,148 ns khỏi chu kỳ 5 ns chỉ cho ước lượng ban đầu.
+Ở chu kỳ 5,000 ns, đường từ `u_acsu/pm_s00_reg[1]/Q` đến `output_data[6]` có Arrival Time 4,202 ns và Setup Slack +148 ps (Bảng 6.3). Tại 4,750 ns, Innovus báo Arrival Time của cùng đường này là 4,030 ns. Với Output Delay 0,500 ns và Clock Uncertainty 0,150 ns, Required Time bằng 4,100 ns nên đường này còn dư 70 ps.
 
-Điểm cao nhất đạt setup và hold trong dãy khảo sát là 211,193 MHz. Innovus báo MET tại 4,735 ns với slack hiển thị 0 ps, còn tại 4,734 ns đã thiếu 1 ps. Nhóm giữ 200 MHz làm mốc đánh giá PPA vì chưa đo lại công suất hoặc chạy GLS ở các tần số cao hơn. Khảo sát này cũng chưa xử lý vi phạm Max Transition ở mục 6.4.2.
+Tại 4,750 ns, đường từ `u_fsm/in_shift_reg_reg[15]/Q` đến `u_acsu/pm_s00_reg[1]/D` có Setup Slack nhỏ nhất (+15 ps). Khi chu kỳ giảm còn 4,735 ns, slack của đường này bằng 0 ps, còn đường đến `output_data[6]` vẫn dư 55 ps. Do Arrival Time thay đổi giữa các điểm khảo sát, chỉ dùng slack tại 5 ns để suy ra chu kỳ nhỏ nhất sẽ cho kết quả khác với Bảng 6.8.
+
+Chu kỳ ngắn nhất đạt cả setup và hold trong dãy khảo sát là 4,735 ns, tương ứng với tần số 1000 / 4,735 ≈ 211,193 MHz. Innovus báo MET tại 4,735 ns với slack hiển thị 0 ps, còn tại 4,734 ns đã thiếu 1 ps. Nhóm giữ 200 MHz làm mốc đánh giá PPA vì chưa đo lại công suất hoặc chạy GLS ở các tần số cao hơn. Khảo sát này cũng chưa xử lý vi phạm Max Transition ở mục 6.4.2.
 
 ### 6.5.3. Implementation Issues & Limitations
 

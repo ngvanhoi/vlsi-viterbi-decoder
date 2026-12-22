@@ -96,11 +96,11 @@ Kết quả tổng hợp **kiến trúc Baseline** ở mốc 200 MHz được t�
 | Chỉ số đánh giá (Genus Synthesis) | Kết quả Baseline | Giới hạn mục tiêu | Nhận định |
 |---|---:|---:|---|
 | Tổng số cell (FF / Tổ hợp) | 423 (67 + 356) | - | Dư thanh ghi và logic MUX |
-| Diện tích cell (Cell Area) | 6356,89 µm² | Die $\le 7000\text{ µm}^{2}$ | Chiếm 90,8% giới hạn diện tích chip trước khi đặt và đi dây |
+| Diện tích cell (Cell Area) | 6356,89 µm² | Die $\le 7000\text{ µm}^{2}$ | Bằng 90,8% giới hạn Die Area |
 | Setup Slack (`view_ss`) | +5,9 ps | $\ge 0\text{ ns}$ | Setup Slack nhỏ (+5,9 ps) |
-| Công suất (SS Vectorless) | 1,5523 mW (43,54% Reg, 52,39% Logic, 4,07% Clock) | $\le 1{,}50\text{ mW}$ | Vượt giới hạn 1,50 mW ngay ở bước tổng hợp |
+| Công suất (SS Vectorless) | 1,5523 mW (43,54% Reg, 52,39% Logic, 4,07% Clock) | $\le 1{,}50\text{ mW}$ | Ước lượng cao hơn mục tiêu 1,50 mW |
 
-Theo Bảng 5.2, công suất SS Vectorless vượt giới hạn 1,50 mW và Setup Slack chỉ còn +5,9 ps. Diện tích cell chiếm 90,8% giới hạn Die, trong khi diện tích Die thực tế còn phụ thuộc bố trí vật lý. Nhóm chọn ba vị trí sau để tối ưu.
+Genus báo tổng diện tích cell bằng 90,8% giới hạn diện tích die. Die Area thực tế còn phụ thuộc vào cách bố trí cell và khoảng trống dành cho đi dây. Với Setup Slack chỉ còn +5,9 ps và công suất ước lượng ở SS theo phương pháp vectorless cao hơn 1,50 mW, nhóm chọn ba vị trí sau để tối ưu. Chương 6 đánh giá công suất danh định sau layout ở TT với dữ liệu chuyển mạch từ VCD.
 
 * `acsu` dùng 5 bit cho mỗi PM (20 FF) cùng 8 bộ cộng song song và 4 bộ so sánh 5 bit; trên critical path tổng hợp `u_acsu_pm_s01_reg[0]/CK -> output_data[3]` (4344 ps, 19 tầng tổ hợp), tín hiệu đi từ thanh ghi PM qua cây so sánh 2 tầng của `min_selector` tới cổng đầu ra.
 * `smu_re` khai báo 32 bit RTL (26 FF sau tổng hợp), trong đó hai bit thấp mỗi hàng có thể suy ra từ trạng thái sau hai bước.
@@ -118,7 +118,9 @@ Hình 5.2 tóm tắt ba cải tiến vi kiến trúc giúp giảm số thanh ghi
 
 Theo luồng dữ liệu trên Hình 5.2, `acsu` chuyển sang PM 3 bit, `smu_re` lưu 6 bit mỗi hàng và `min_selector` so sánh song song trước cụm Output Gating.
 
-1. **Thu gọn độ rộng Path Metric xuống 3 bit không dấu không tràn (20 -> 12 FF):** Khởi tạo `pm_s00 = 3'd0`, `pm_s01..s11 = 3'd4` và giữ nguyên phép cộng/so sánh nguyên không dấu thông thường (không dùng số học modulo):
+1. **Thu gọn độ rộng Path Metric xuống 3 bit không dấu không tràn (20 -> 12 FF):** Khởi tạo `pm_s00 = 3'd0`, `pm_s01..s11 = 3'd4` và dùng phép cộng, so sánh không dấu.
+
+Trong (5.1) và (5.2), mỗi BM có 2 bit. Ghép `1'b0` vào bên trái BM giữ nguyên giá trị và đưa hai toán hạng về cùng độ rộng 3 bit. Theo quy tắc phá hòa ở Chương 3, nhánh B chỉ thắng khi tổng của nó nhỏ hơn tổng của nhánh A. Vì vậy, (5.3) dùng dấu `>` để `surv_dec` bằng 0 khi hai tổng bằng nhau, tức chọn nhánh A.
 
 ```math
 \mathrm{sum}_a = \mathrm{pm}_a + \{\text{1'b0}, \mathrm{bm}_a\} \qquad \text{(5.1)}
@@ -162,7 +164,9 @@ Tại `t2` và `t8`, tổng ứng viên đạt đúng 7, giá trị lớn nhất
 
 Trong Hình 5.4, hai bộ cộng làm việc song song và phép so sánh lớn hơn giữ ưu tiên nhánh A khi hòa điểm.
 
-2. **Rút gọn `smu_re` theo 2 bit trạng thái cố định (26 -> 24 FF):** Từ phương trình (2.3)–(2.4), sau 2 bước giải mã, 2 bit thấp của mỗi survivor path bằng `{S1, S0}` (đảo thứ tự 2 bit chỉ số trạng thái `{S0, S1}`: `S01` kết thúc bằng `2'b10`, `S10` kết thúc bằng `2'b01`) nên chỉ cần lưu `h00..h11[7:2]` (4 × 6 = 24 FF):
+2. **Rút gọn `smu_re` theo hai bit trạng thái (26 -> 24 FF):** Theo (2.3) và (2.4), sau khi xử lý $u(k)$, trạng thái đích có $S_0^+ = u(k)$ và $S_1^+ = u(k-1)$. Trong khi đó, `smu_re` dịch trái history của nhánh thắng và ghi $u(k)$ vào bit thấp nhất. Sau ít nhất hai bước, `hist[0]` chứa $u(k)$ và `hist[1]` chứa $u(k-1)$.
+
+Với mỗi trạng thái đích `S0S1`, hai bit `hist[1:0]` vì thế có thứ tự `{S1, S0}`. Chẳng hạn, từ bước thứ hai, mọi đường đến `S01` đều kết thúc bằng `10`. Mạch chỉ cần lưu sáu bit cao `h[7:2]` của mỗi hàng, tổng cộng $4 \times 6 = 24$ FF. Hai bit thấp được ghép lại theo (5.4)–(5.7).
 
 ```math
 \mathrm{hist}_{00} = \{\mathrm{h}_{00}, \text{2'b00}\} \qquad \text{(5.4)}
@@ -188,9 +192,15 @@ Trong đó `next_h00 = {surv_dec[0] ? h01[6:2] : h00[6:2], surv_dec[0]}` (tươn
 
 Hình 5.5 cho thấy `hist_s00[1:0] = 2'b00` và `hist_s01[1:0] = 2'b10`. Khi dịch trái một bit, bit `[1]` của tiền nhiệm được chọn chuyển tới `[2]`. Giá trị này bằng 0 nếu chọn `S00` và bằng 1 nếu chọn `S01`, đúng bằng `surv_dec[0]`.
 
-**Ví dụ phục hồi hai bit thấp của `smu_re` trên khung `16'hEF52`:** xét quá trình tạo giá trị cuối `hist_s01 = 8'h9A` (`8'b10011010`). Ở `t6` (`C8`), bốn thanh ghi 6 bit đều bằng `6'b000100`, nên `hist_s00 = {000100, 00}` và `hist_s01 = {000100, 10}`. Sang `t7` (`C9`), `surv_dec = 4'b1111` khiến `next_h01` lấy `h11[6:2] = 5'b00100` ghép thêm `surv_dec[1] = 1` thành `h01 = 6'b001001` (`hist_s01 = 8'h26`). Tại `t8` (`C10`), `surv_dec = 4'b0000` khiến `next_h01` lấy `h10[6:2] = 5'b01001` ghép `0` thành `h01 = 6'b010011` (`hist_s01 = 8'h4E`). Cuối cùng sau cạnh lên bắt đầu `C11`, `surv_dec = 4'b1111` cập nhật `h01 = 6'b100110`; ghép thêm hậu tố cố định `2'b10` của $S_{01}$ cho kết quả `8'b10011010` (`8'h9A`).
+**Ví dụ phục hồi hai bit thấp của `smu_re` trên khung `16'hEF52`.** Trong Bảng 5.6, mỗi hàng ghi giá trị thanh ghi ở đầu chu kỳ. Tín hiệu tổ hợp `surv_dec` trong chu kỳ đó quyết định dữ liệu chốt ở cạnh lên tiếp theo.
 
-3. **Tối ưu `min_selector` bằng so sánh song song và Output Gating:** Thay cây 2 tầng bằng 6 bộ so sánh 3 bit song song $\mathrm{le}_{ij}$ với $0 \le i < j \le 3$. Chỉ số 0, 1, 2, 3 của $\mathrm{pm}$ lần lượt ứng với các trạng thái $S_{00}, S_{01}, S_{10}, S_{11}$. Kết quả so sánh được giải mã thành 4 tín hiệu chọn one-hot.
+Ở đầu C8 ($t_5$), cả bốn thanh ghi 6 bit đều bằng `000100`. Trong C8, `surv_dec[1] = 1` nên `next_h01` lấy `h11[6:2] = 00100` và ghép thêm `1`. Đầu C9 ($t_6$), `h01` nhận `001001`, tương ứng với `hist_s01 = 8'h26`.
+
+Trong C9, `surv_dec[1] = 1` nên mạch ghép `h11[6:2] = 01001` với `1`. Đầu C10 ($t_7$), `h01` nhận `010011` và `hist_s01 = 8'h4E`. Trong C10, `surv_dec[1] = 0` nên mạch ghép `h10[6:2] = 10011` với `0`. Đầu C11 ($t_8$), `h01` nhận `100110`. Ghép thêm hậu tố `10` của trạng thái `S01`, ta được `hist_s01 = 8'b10011010` (`8'h9A`).
+
+3. **Tối ưu `min_selector` bằng so sánh song song và Output Gating:** Bốn PM tạo thành $C_4^2 = 6$ cặp khác nhau. Để so sánh đồng thời mọi cặp, nhóm thay cây hai tầng bằng sáu bộ so sánh 3 bit song song $\mathrm{le}_{ij}$ với $0 \le i < j \le 3$. Chỉ số 0, 1, 2, 3 của $\mathrm{pm}$ lần lượt ứng với các trạng thái $S_{00}, S_{01}, S_{10}, S_{11}$. Kết quả so sánh được giải mã thành bốn tín hiệu chọn one-hot.
+
+Để ưu tiên chỉ số nhỏ hơn khi hòa, PM của trạng thái được chọn phải nhỏ hơn mọi PM có chỉ số thấp hơn và nhỏ hơn hoặc bằng mọi PM có chỉ số cao hơn. Chẳng hạn, để chọn $S_{01}$, cần $\mathrm{pm}_1 < \mathrm{pm}_0$ nhưng chỉ cần $\mathrm{pm}_1 \le \mathrm{pm}_2$ và $\mathrm{pm}_1 \le \mathrm{pm}_3$. Điều kiện đầu là phủ định của $\mathrm{le}_{01}$ trong (5.8), nên (5.10) dùng $\overline{\mathrm{le}_{01}}$ cùng với $\mathrm{le}_{12}$ và $\mathrm{le}_{13}$.
 
 ```math
 \mathrm{le}_{ij} = (\mathrm{pm}_{i} \le \mathrm{pm}_{j}) \qquad \text{(5.8)}
@@ -212,9 +222,7 @@ Hình 5.5 cho thấy `hist_s00[1:0] = 2'b00` và `hist_s01[1:0] = 2'b10`. Khi d�
 \mathrm{sel}_{11} = \overline{\mathrm{le}_{03}} \land \overline{\mathrm{le}_{13}} \land \overline{\mathrm{le}_{23}} \qquad \text{(5.12)}
 ```
 
-Theo (5.9)–(5.12), một trạng thái được chọn khi PM của nó nhỏ hơn PM của mọi trạng thái có chỉ số thấp hơn và nhỏ hơn hoặc bằng PM của mọi trạng thái có chỉ số cao hơn. Chẳng hạn, $S_{01}$ phải có PM nhỏ hơn PM của $S_{00}$ nhưng có thể hòa với $S_{10}$ hoặc $S_{11}$. Vì thế, khi nhiều PM cùng nhỏ nhất, chỉ tín hiệu chọn của trạng thái có chỉ số thấp nhất lên 1.
-
-Tại `viterbi_top`, cổng đầu ra được khóa về `8'h00` khi giải mã để chặn chuyển mạch thừa ra tải 20 fF (Hình 5.6):
+Tại `viterbi_top`, cổng đầu ra được khóa về `8'h00` khi giải mã để chặn chuyển mạch thừa ra tải 20 fF (Hình 5.6). Trong (5.14), `{8{min_en}}` lặp bit `min_en` tám lần. Mặt nạ `8'h00` buộc cả tám bit đầu ra về 0, còn `8'hFF` cho phép dữ liệu đi qua.
 
 ```math
 \text{min\_en} = \text{rstn} \land \overline{\text{en} \lor \text{init}} \qquad \text{(5.13)}
@@ -328,7 +336,9 @@ Terminal Genus trong Hình 5.9 xác nhận 340 cell, diện tích 5311,37 µm²,
 | Clock (Clock Tree ước lượng) | - | 0,00000 | 0,0000 | 0,0539 | 0,0539 | 4,42% |
 | **Tổng `viterbi_top`** | **340 cell / 5311,37 µm²** | **0,00064** | **0,7162** | **0,5011** | **1,2180** | **100,00%** |
 
-So với Baseline (Bảng 5.2), bản Tối ưu giữ phân cấp giảm 19,62% số cell (423 -> 340), giảm 16,45% diện tích cell (6356,89 -> 5311,37 µm²), tăng Setup Slack thêm +381,7 ps (+5,9 -> +387,6 ps) và giảm 21,54% công suất ước lượng (1,5523 -> 1,2180 mW). Bảng 5.8 tách rõ mức giảm ở từng thành phần công suất giữa hai lượt tổng hợp Genus (góc SS, chế độ vectorless).
+So với Baseline (Bảng 5.2), bản Tối ưu giữ phân cấp giảm 19,62% số cell (423 -> 340), giảm 16,45% diện tích cell (6356,89 -> 5311,37 µm²), tăng Setup Slack thêm +381,7 ps (+5,9 -> +387,6 ps) và giảm 21,54% công suất ước lượng (1,5523 -> 1,2180 mW). Baseline được tổng hợp phẳng, còn bản Tối ưu giữ phân cấp. Vì vậy, các mức cải thiện trên phản ánh cả thay đổi RTL và cấu hình tổng hợp. Hai lượt chạy chưa tách riêng đóng góp của từng thay đổi.
+
+Với mỗi đại lượng $X$, nhóm tính tỷ lệ thay đổi bằng $(X_{\mathrm{opt}}-X_{\mathrm{base}})/X_{\mathrm{base}}$ × 100%. Chẳng hạn, diện tích cell thay đổi (5311,37 − 6356,89)/6356,89 × 100% ≈ −16,45%. Dấu âm biểu thị mức giảm. Bảng 5.8 so sánh các thành phần công suất ở góc SS theo phương pháp vectorless.
 
 **Bảng 5.8.** So sánh công suất tổng hợp Baseline và bản Tối ưu
 

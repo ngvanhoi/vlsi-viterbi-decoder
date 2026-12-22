@@ -1422,8 +1422,6 @@ def append_markdown_file(
         if stripped.startswith("## "):
             title = re.sub(r"^\d+\.\d+\.?\s+", "", stripped[3:].strip())
             p = doc.add_paragraph(style="Heading 2")
-            if title == "Limitations & Future Work":
-                p.paragraph_format.page_break_before = True
             if is_unnumbered_h1:
                 ppr = p._p.get_or_add_pPr()
                 numPr = parse_xml(f'<w:numPr {nsdecls("w")}><w:ilvl w:val="0"/><w:numId w:val="0"/></w:numPr>')

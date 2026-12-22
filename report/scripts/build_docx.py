@@ -91,10 +91,93 @@ def _preprocess_latex(tex: str) -> str:
     s = s.replace(r"\longrightarrow", r"\rightarrow")
     s = s.replace(r"\Leftarrow", r"\leftarrow")
     s = s.replace(r"\text{ }", " ")
+    s = s.replace(r"\arg\min", r"\text{arg }\min")
+    # Preserve Verilog literals (e.g., 1'\text{b}0, 4'\text{hF}) as upright text instead of math primes
+    s = re.sub(r"(\d+)'\\text\{([bhd])\}\s*([0-9a-fA-F_xXzZ]+)", r"\\text{\1'\2\3}", s)
+    s = re.sub(r"(\d+)'\\text\{([bhd][0-9a-fA-F_xXzZ]*)\}", r"\\text{\1'\2}", s)
+    # Normalize temperature degrees (^{\circ}\text{C} or ^\circ\text{C}) to upright °C
+    s = re.sub(r"\^\s*(?:\{\s*\\circ\s*\}|\\circ)\s*\\text\{\s*C\s*\}", r"\\text{°C}", s)
     return s
 
 
-def latex_to_omml_element(tex: str) -> Optional[etree._Element]:
+_BAR_LIM_CHARS = {"―", "¯", "‾", "\u2015", "\u00af", "\u203e", "\u0304", "\u0305"}
+
+
+def _normalize_omml(omath: etree._Element, orig_tex: str, font_size_pt: Optional[float] = None) -> None:
+    """Normalize converted OMML for Word/LibreOffice fidelity and strict schema ordering."""
+    # Unwrap any accidental inner <m:oMath> if mathml2omml ever nested one
+    for inner in list(omath.findall(f".//{{{M_NS}}}oMath")):
+        parent = inner.getparent()
+        if parent is not None:
+            idx = list(parent).index(inner)
+            for j, c in enumerate(list(inner)):
+                parent.insert(idx + j, c)
+            parent.remove(inner)
+
+    # 1. Unescape literal \_ inside <m:t> nodes (e.g., bm\_00 -> bm_00)
+    for t in omath.iter(f"{{{M_NS}}}t"):
+        if t.text and r"\_" in t.text:
+            t.text = t.text.replace(r"\_", "_")
+
+    # 2. Convert horizontal-bar <m:limUpp> into native Word <m:bar> (top overline)
+    for lim_upp in list(omath.findall(f".//{{{M_NS}}}limUpp")):
+        lim = lim_upp.find(f"{{{M_NS}}}lim")
+        e_el = lim_upp.find(f"{{{M_NS}}}e")
+        if lim is None or e_el is None:
+            continue
+        lim_text = "".join(t.text or "" for t in lim.iter(f"{{{M_NS}}}t")).strip()
+        if lim_text and all(ch in _BAR_LIM_CHARS for ch in lim_text):
+            bar = etree.Element(f"{{{M_NS}}}bar")
+            bar_pr = etree.SubElement(bar, f"{{{M_NS}}}barPr")
+            pos = etree.SubElement(bar_pr, f"{{{M_NS}}}pos")
+            pos.set(f"{{{M_NS}}}val", "top")
+            bar.append(e_el)
+            parent = lim_upp.getparent()
+            if parent is not None:
+                idx = list(parent).index(lim_upp)
+                parent.insert(idx, bar)
+                parent.remove(lim_upp)
+
+    # 3. Fix \binom fraction bar: set <m:fPr><m:type m:val="noBar"/></m:fPr>
+    if r"\binom" in orig_tex:
+        for frac in omath.findall(f".//{{{M_NS}}}f"):
+            fpr = frac.find(f"{{{M_NS}}}fPr")
+            if fpr is None:
+                fpr = etree.Element(f"{{{M_NS}}}fPr")
+                frac.insert(0, fpr)
+            mtype = fpr.find(f"{{{M_NS}}}type")
+            if mtype is None:
+                mtype = etree.SubElement(fpr, f"{{{M_NS}}}type")
+            mtype.set(f"{{{M_NS}}}val", "noBar")
+
+    # 4. Fix <m:r> schema order: <m:rPr> MUST come BEFORE <w:rPr>, which comes BEFORE <m:t>
+    half_pts = str(int(round(font_size_pt * 2))) if font_size_pt is not None else None
+    for r in omath.findall(f".//{{{M_NS}}}r"):
+        wrpr = r.find(f"{{{W_NS}}}rPr")
+        if wrpr is None:
+            wrpr = etree.Element(f"{{{W_NS}}}rPr")
+            mrpr = r.find(f"{{{M_NS}}}rPr")
+            if mrpr is not None:
+                idx = list(r).index(mrpr) + 1
+                r.insert(idx, wrpr)
+            else:
+                r.insert(0, wrpr)
+        if wrpr.find(f"{{{W_NS}}}rFonts") is None:
+            rf = etree.SubElement(wrpr, f"{{{W_NS}}}rFonts")
+            rf.set(f"{{{W_NS}}}ascii", "Cambria Math")
+            rf.set(f"{{{W_NS}}}hAnsi", "Cambria Math")
+        if half_pts is not None:
+            sz = wrpr.find(f"{{{W_NS}}}sz")
+            if sz is None:
+                sz = etree.SubElement(wrpr, f"{{{W_NS}}}sz")
+            sz.set(f"{{{W_NS}}}val", half_pts)
+            sz_cs = wrpr.find(f"{{{W_NS}}}szCs")
+            if sz_cs is None:
+                sz_cs = etree.SubElement(wrpr, f"{{{W_NS}}}szCs")
+            sz_cs.set(f"{{{W_NS}}}val", half_pts)
+
+
+def latex_to_omml_element(tex: str, font_size_pt: Optional[float] = None) -> Optional[etree._Element]:
     cleaned = _preprocess_latex(tex)
     try:
         mml = latex2mathml.converter.convert(cleaned)
@@ -115,32 +198,11 @@ def latex_to_omml_element(tex: str) -> Optional[etree._Element]:
                 etree.tostring(omath, encoding="utf-8")
             )
 
-        # Unwrap any accidental inner <m:oMath> if mathml2omml ever nested one
-        for inner in list(omath.findall(f".//{{{M_NS}}}oMath")):
-            parent = inner.getparent()
-            if parent is not None:
-                idx = list(parent).index(inner)
-                for j, c in enumerate(list(inner)):
-                    parent.insert(idx + j, c)
-                parent.remove(inner)
-
-        # Fix <m:r> schema order: <m:rPr> MUST come BEFORE <w:rPr>, which comes BEFORE <m:t>
-        for r in omath.findall(f".//{{{M_NS}}}r"):
-            wrpr = r.find(f"{{{W_NS}}}rPr")
-            if wrpr is None:
-                wrpr = etree.Element(f"{{{W_NS}}}rPr")
-                mrpr = r.find(f"{{{M_NS}}}rPr")
-                if mrpr is not None:
-                    idx = list(r).index(mrpr) + 1
-                    r.insert(idx, wrpr)
-                else:
-                    r.insert(0, wrpr)
-            if wrpr.find(f"{{{W_NS}}}rFonts") is None:
-                rf = etree.SubElement(wrpr, f"{{{W_NS}}}rFonts")
-                rf.set(f"{{{W_NS}}}ascii", "Cambria Math")
-                rf.set(f"{{{W_NS}}}hAnsi", "Cambria Math")
+        _normalize_omml(omath, tex, font_size_pt=font_size_pt)
         return omath
     except Exception as exc:
+        if _RENDER_OMML:
+            raise RuntimeError(f"OMML conversion failed for '{tex}': {exc}") from exc
         print(f"[WARN] OMML conversion failed for '{tex}': {exc}", file=sys.stderr)
         return None
 
@@ -150,10 +212,10 @@ def latex_to_omml_element(tex: str) -> Optional[etree._Element]:
 # ---------------------------------------------------------------------------
 
 INLINE_TOKEN_RE = re.compile(
-    r"(\$(?!\$)(?:\\.|[^$\\])+\$"
+    r"(`[^`]+`"
+    r"|\$(?!\$)(?:\\.|[^$\\])+\$"
     r"|\*\*(?:[^*]|\*(?!\*))+\*\*"
-    r"|\*(?:[^*])+\*"
-    r"|`[^`]+`)"
+    r"|\*(?:[^*])+\*)"
 )
 
 
@@ -179,11 +241,10 @@ def append_inline_runs(
                 if is_heading_or_caption:
                     _add_text_run(paragraph, _clean_plain_math(tok), font_size_pt, force_bold, force_italic)
                 else:
-                    omath = latex_to_omml_element(tok[1:-1])
-                    if omath is not None:
-                        paragraph._p.append(omath)
-                    else:
-                        _add_text_run(paragraph, _clean_plain_math(tok), font_size_pt, force_bold, force_italic)
+                    omath = latex_to_omml_element(tok[1:-1], font_size_pt=font_size_pt)
+                    if omath is None:
+                        raise RuntimeError(f"OMML conversion returned None for inline math: {tok}")
+                    paragraph._p.append(omath)
             else:
                 _add_text_run(paragraph, tok, font_size_pt, force_bold, force_italic)
         elif tok.startswith("**") and tok.endswith("**"):
@@ -293,6 +354,7 @@ def _add_display_equation(doc: Document, tex: str, eq_num: Optional[str]) -> Non
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     p.paragraph_format.space_before = Pt(4)
     p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.keep_together = True
     p.paragraph_format.tab_stops.add_tab_stop(Cm(7.5), WD_TAB_ALIGNMENT.CENTER)
     p.paragraph_format.tab_stops.add_tab_stop(Cm(15.0), WD_TAB_ALIGNMENT.RIGHT)
 
@@ -300,12 +362,10 @@ def _add_display_equation(doc: Document, tex: str, eq_num: Optional[str]) -> Non
     r_t1.add_tab()
 
     if _RENDER_OMML:
-        omath = latex_to_omml_element(tex)
-        if omath is not None:
-            p._p.append(omath)
-        else:
-            r = p.add_run(_clean_plain_math(f"${tex}$"))
-            r.font.name = "Times New Roman"
+        omath = latex_to_omml_element(tex, font_size_pt=12.0)
+        if omath is None:
+            raise RuntimeError(f"OMML conversion returned None for display math: {tex}")
+        p._p.append(omath)
     else:
         r = p.add_run(f"$${tex}$$")
         r.font.name = "Times New Roman"
@@ -1540,8 +1600,31 @@ def _verify_docx_ooxml(out_path: Path, render_omml: bool) -> None:
                             raise RuntimeError(f"OOXML missing relationship target '{full}'")
 
         omaths = doc_root.findall(f".//{{{M_NS}}}oMath")
+        bar_count = 0
         if not render_omml and omaths:
             raise RuntimeError(f"Found {len(omaths)} unexpected <m:oMath> elements without --render-omml")
+        if render_omml:
+            if len(omaths) == 0:
+                raise RuntimeError("Expected native <m:oMath> elements with --render-omml, found 0")
+            for idx, omath in enumerate(omaths, 1):
+                if omath.find(f".//{{{M_NS}}}oMath") is not None:
+                    raise RuntimeError(f"Nested <m:oMath> found at equation #{idx}")
+                text = "".join(t.text or "" for t in omath.iter(f"{{{M_NS}}}t"))
+                if not text.strip():
+                    raise RuntimeError(f"Empty <m:oMath> found at equation #{idx}")
+                if re.search(r"\\(?:[A-Za-z]+|_)", text):
+                    raise RuntimeError(f"Residual LaTeX in equation #{idx}: {text!r}")
+                for lim_upp in omath.findall(f".//{{{M_NS}}}limUpp"):
+                    lim = lim_upp.find(f"{{{M_NS}}}lim")
+                    lim_text = "".join(t.text or "" for t in lim.iter(f"{{{M_NS}}}t")).strip() if lim is not None else ""
+                    if lim_text and all(ch in _BAR_LIM_CHARS for ch in lim_text):
+                        raise RuntimeError(f"Fake horizontal-bar <m:limUpp> found at equation #{idx}: {text!r}")
+                for d_el in omath.findall(f".//{{{M_NS}}}d"):
+                    for f_el in d_el.findall(f".//{{{M_NS}}}f"):
+                        mtype = f_el.find(f"{{{M_NS}}}fPr/{{{M_NS}}}type")
+                        if mtype is None or mtype.attrib.get(f"{{{M_NS}}}val") != "noBar":
+                            raise RuntimeError(f"Delimiter-wrapped fraction without noBar found at equation #{idx}: {text!r}")
+                bar_count += len(omath.findall(f".//{{{M_NS}}}bar"))
 
         media_count = sum(1 for n in names if n.startswith("word/media/"))
 
@@ -1555,7 +1638,10 @@ def _verify_docx_ooxml(out_path: Path, render_omml: bool) -> None:
     banned = re.findall(r"\b(v8|v9c|v10[abc]|v11a)\b", all_text, re.I)
     if banned:
         raise RuntimeError(f"Found internal version tags in built DOCX: {sorted(set(banned))}")
-    print(f"[VERIFY PASS] OOXML valid | media={media_count} | <m:oMath>={len(omaths)} | 0 '**' | 0 internal tags")
+    if render_omml:
+        print(f"[VERIFY PASS] OOXML valid | media={media_count} | <m:oMath>={len(omaths)} | <m:bar>={bar_count} | 0 residual LaTeX | 0 fake limUpp | 0 '**' | 0 internal tags")
+    else:
+        print(f"[VERIFY PASS] OOXML valid | media={media_count} | <m:oMath>={len(omaths)} | 0 '**' | 0 internal tags")
 
 
 def build_report(

@@ -5,6 +5,7 @@ sim/cov_html/
 sim/simv
 sim/*.vcd
 sim/*.log
+!sim/exhaustive_65536.log
 sim/*.ucdb
 sim/questa_cov_detail.txt
 transcript

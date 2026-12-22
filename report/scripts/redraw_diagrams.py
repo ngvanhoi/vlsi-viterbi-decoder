@@ -296,8 +296,8 @@ def draw_fig_5_7_genus_submodules() -> None:
     save_diagram(fig, OUT_DIR / "fig_5_7_genus_submodules")
 
 
-def draw_fig_6_7_sta_power() -> None:
-    """Two-panel chart: (a) STA slack across stages, (b) Post-Layout power by PVT."""
+def draw_fig_6_12_sta_power() -> None:
+    """Two-panel chart: (a) STA slack across stages, (b) 5-Macro Post-Layout power by PVT."""
     set_theme("soft_pastel")
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.8, 4.3), dpi=300)
     stroke = CHART_COLORS["ink"]
@@ -312,32 +312,31 @@ def draw_fig_6_7_sta_power() -> None:
         ax.tick_params(axis="both", colors=stroke, labelsize=8.1)
         ax.set_axisbelow(True)
 
-    # Panel (a): STA slacks
+    # Panel (a): STA slacks (Baseline -> Genus Hier -> 5-Macro Post-Route)
     stages = [
-        "Genus Pre-Layout\nSetup (SS)",
-        "Innovus Pre-CTS\nSetup (SS)",
-        "Innovus Post-CTS\nSetup (SS)",
-        "Innovus Post-Route\nSetup (SS)",
-        "Innovus Post-Route\nHold (FF)",
+        "Baseline Genus\nSetup (SS)",
+        "Tối ưu Genus (Hier)\nSetup (SS)",
+        "5-Macro Post-Route\nSetup (SS, Prop)",
+        "5-Macro Post-Route\nHold (FF, Prop)",
     ]
-    slacks = [0.675, 0.639, 0.800, 0.950, 0.078]
-    c_sta = ["#9CA3AF", "#9CA3AF", CHART_COLORS["sky"], CHART_COLORS["green"], CHART_COLORS["blue"]]
+    slacks = [0.0059, 0.3876, 0.148, 0.176]
+    c_sta = ["#9CA3AF", CHART_COLORS["sky"], CHART_COLORS["green"], CHART_COLORS["blue"]]
     y1 = np.arange(len(stages))
     ax1.grid(axis="x", color="#E5E7EB", linestyle="--", linewidth=0.7, alpha=0.85, zorder=0)
-    bars1 = ax1.barh(y1, slacks, height=0.55, color=c_sta, edgecolor=stroke, linewidth=0.9, zorder=3)
+    bars1 = ax1.barh(y1, slacks, height=0.52, color=c_sta, edgecolor=stroke, linewidth=0.9, zorder=3)
     ax1.set_yticks(y1, labels=stages)
     ax1.invert_yaxis()
-    ax1.set_xlim(0, 1.24)
+    ax1.set_xlim(0, 0.54)
     ax1.set_xlabel("Timing Slack (ns)", fontsize=8.8)
-    ax1.set_title("(a) Biên thời gian STA qua các giai đoạn", fontsize=9.2, pad=26)
+    ax1.set_title("(a) Setup/Hold Slack qua các giai đoạn", fontsize=9.2, pad=26)
     for bar, val in zip(bars1, slacks):
         ax1.text(
-            val + 0.022, bar.get_y() + 0.5 * bar.get_height(),
+            val + 0.012, bar.get_y() + 0.5 * bar.get_height(),
             f"+{val:.3f} ns", va="center", ha="left", fontsize=8.0, color=stroke,
             bbox={"facecolor": "#FFFFFF", "edgecolor": "none", "pad": 1.0}, zorder=5,
         )
 
-    # Panel (b): Stacked power bars across views
+    # Panel (b): Stacked power bars across views (5-Macro Post-Route)
     views = [
         "Vectorless\nSS (1,62V)",
         "Vectorless\nTT (1,80V)",
@@ -345,9 +344,9 @@ def draw_fig_6_7_sta_power() -> None:
         "VCD Thực\nTT (1,80V)*",
         "VCD Thực\nFF (1,98V)",
     ]
-    internal = np.array([0.5666, 0.8065, 0.6104, 0.8240, 1.0235])
-    switching = np.array([0.3690, 0.4517, 0.4121, 0.5053, 0.5439])
-    totals = internal + switching
+    internal = np.array([0.6694, 0.9375, 0.6744, 0.8808, 1.1183])
+    switching = np.array([0.3372, 0.4090, 0.3381, 0.4097, 0.4371])
+    totals = np.array([1.0074, 1.3468, 1.0132, 1.2908, 1.5587])
     x2 = np.arange(len(views))
 
     ax2.grid(axis="y", color="#E5E7EB", linestyle="--", linewidth=0.7, alpha=0.85, zorder=0)
@@ -361,16 +360,16 @@ def draw_fig_6_7_sta_power() -> None:
     )
     ax2.axhline(
         1.50, color=CHART_COLORS["vermillion"], linestyle="--", linewidth=1.3,
-        label="Ngưỡng <= 1,50 mW", zorder=4,
+        label="Giới hạn <= 1,50 mW", zorder=4,
     )
     ax2.set_xticks(x2, labels=views)
     ax2.set_ylim(0, 1.92)
     ax2.set_ylabel("Công suất (mW)", fontsize=8.8)
-    ax2.set_title("(b) Phân rã công suất hậu Layout theo PVT", fontsize=9.2, pad=26)
+    ax2.set_title("(b) Phân bổ công suất sau layout theo PVT", fontsize=9.2, pad=26)
     for idx, tot in enumerate(totals):
         c_lbl = CHART_COLORS["green"] if idx == 3 else (CHART_COLORS["vermillion"] if tot > 1.50 else stroke)
         ax2.text(
-            idx, tot + 0.04, f"{tot + 1e-6:.3f}",
+            idx, tot + 0.04, f"{tot:.3f}",
             ha="center", va="bottom", fontsize=8.0, color=c_lbl,
             bbox={"facecolor": "#FFFFFF", "edgecolor": "none", "pad": 0.8}, zorder=5,
         )
@@ -379,8 +378,8 @@ def draw_fig_6_7_sta_power() -> None:
         fontsize=7.6, frameon=False, handlelength=1.6, columnspacing=1.0,
     )
 
-    fig.subplots_adjust(left=0.16, right=0.98, top=0.82, bottom=0.15, wspace=0.28)
-    save_diagram(fig, OUT_DIR / "fig_6_15_sta_power")
+    fig.subplots_adjust(left=0.18, right=0.98, top=0.82, bottom=0.15, wspace=0.28)
+    save_diagram(fig, OUT_DIR / "fig_6_12_sta_power")
 
 
 def draw_fig_6_8_ppa_sweep() -> None:
@@ -508,7 +507,7 @@ def main() -> None:
     draw_fig_2_3_asic_flow()
     draw_fig_5_1_opt_arch()
     draw_fig_5_7_genus_submodules()
-    draw_fig_6_7_sta_power()
+    draw_fig_6_12_sta_power()
     print("Generated 5 redrawn figures (PNG + SVG) in", OUT_DIR)
 
 

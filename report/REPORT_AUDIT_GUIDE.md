@@ -54,7 +54,7 @@ Tài liệu này quy định quy trình kiểm định báo cáo thiết kế vi
 * **Nguyên tắc:** Đặt sơ đồ khối, lưu đồ, timing diagram hoặc biểu đồ ở đầu mục (sau 1–2 câu dẫn) **trước** bảng chi tiết và giải thích dài. Không dùng ký hiệu nội bộ trước khi định nghĩa. Thống nhất chuẩn số học và khoảng trắng đơn vị ISO 80000.
 * **Phép thử thứ tự đọc:** Người đọc nhìn hình tổng quan trước khi đọc bảng chi tiết và không gặp ký hiệu lạ chưa được giới thiệu.
 * **Ví dụ đối chiếu:**
-  * `1,80V/25°C`, `4{,}096` lẫn `4.096` $\to$ `1,80 V / 25 °C`, thống nhất `4.096` (chấm phân tách nghìn, phẩy thập phân).
+  * `1,80V/25°C`, `4{,}096` lẫn `4.096` $\to$ `1,80 V / 25 °C`, viết liền `4096` (không dùng dấu chấm hàng nghìn, chỉ dùng `,` cho phần thập phân; giữ nguyên số phiên bản như `5.032`).
 
 ### `G6` — Truy vết & Nhất quán toàn cục
 * **Nguyên tắc:** Tên tín hiệu, độ rộng bit, số liệu `PPA`, tên hình/bảng phải khớp 100% giữa văn bản, bảng, sơ đồ và chương Kết luận. Mọi tài liệu trong `References` phải được trích `[n]` và mọi chữ viết tắt phải được định nghĩa trước khi dùng.
@@ -85,4 +85,4 @@ Tài liệu này quy định quy trình kiểm định báo cáo thiết kế vi
   8. `Baseline` và `bản Tối ưu` / `Optimized` *(đặt trong bảng/chú thích thay cho tên nhánh git)*.
   9. `khối` / `khối con` *(không dùng phân khối)*.
   10. `lưới trellis` *(không dùng cấu trúc cánh bướm)*.
-* **Quy ước định dạng riêng:** Tiêu đề `##`/`###` viết tiếng Anh không chứa backtick hoặc `$`; giữ công thức LaTeX `$...$`/`$$...$$` thô khi xuất Word (không bật `--render-omml`); chữ số dùng dấu `.` phân tách hàng nghìn và dấu `,` cho phần thập phân.
+* **Quy ước định dạng riêng:** Tiêu đề `##`/`###` viết tiếng Anh không chứa backtick hoặc `$`; giữ công thức LaTeX `$...$`/`$$...$$` thô khi xuất Word (không bật `--render-omml`); dùng `critical path` (không dịch `đường găng`), không đưa đường dẫn nội bộ (`tb/`, `sim/`, `PTN/`, `.tcl`, `.rpt`, `.log`) vào văn xuôi, không dùng tỷ số `N×` cho `Setup Slack`, và không dùng dấu `.` phân tách hàng nghìn (chỉ dùng `,` cho phần thập phân).

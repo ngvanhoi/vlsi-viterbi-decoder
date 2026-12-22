@@ -1,6 +1,6 @@
 # 5. LOGIC SYNTHESIS & PPA OPTIMIZATION
 
-Chương 5 trình bày thiết lập ràng buộc SDC / MMMC, tổng hợp logic (Cadence Genus 21.19) cho kiến trúc Baseline, tối ưu vi kiến trúc xuống 57 Flip-Flop, tái kiểm chứng mã RTL tối ưu và tổng hợp netlist bàn giao cho công đoạn thiết kế vật lý tại Chương 6.
+Chương 5 trình bày thiết lập ràng buộc SDC / MMMC, tổng hợp logic (Cadence Genus 21.19) cho kiến trúc Baseline, tối ưu vi kiến trúc xuống 57 Flip-Flop, tái kiểm chứng mã RTL tối ưu và tổng hợp netlist dùng cho bước thiết kế vật lý tại Chương 6.
 
 ## 5.1. Timing Constraints & Multi-Corner Setup
 
@@ -31,13 +31,13 @@ set_max_transition 0.50 [current_design]
 * `create_clock -name clk -period 5.0 [get_ports clk]`: chu kỳ xung nhịp $T_{\text{clk}} = 5{,}0\text{ ns}$ ($F_{\text{clk}} = 200\text{ MHz}$).
 * `set_clock_uncertainty` (`-setup 0.15`, `-hold 0.05`): dự phòng jitter và Clock Skew $t_{\text{unc,setup}} = 0{,}15\text{ ns}$, $t_{\text{unc,hold}} = 0{,}05\text{ ns}$.
 * `set_clock_transition 0.10 [get_clocks clk]`: thời gian chuyển mức danh định của `clk` là $t_{\text{slew,clk}} = 0{,}10\text{ ns}$.
-* `set_false_path -from [get_ports rstn]`: bỏ qua đường truyền từ chân reset bất đồng bộ `rstn` trong phân tích đồng bộ Setup/Hold.
+* `set_false_path -from [get_ports rstn]`: bỏ qua đường truyền từ chân reset bất đồng bộ `rstn` trong phân tích đồng bộ Setup/Hold. *(Lưu ý: ràng buộc này loại trừ kiểm tra timing đồng bộ trên đường reset khỏi STA, không thay thế kiểm tra đồng bộ hóa lúc kết thúc reset).*
 * `set_input_delay 0.50` và `set_output_delay 0.50`: dành $0{,}50\text{ ns}$ cho mạch ngoại vi; quỹ thời gian Setup (timing budget) cho logic nội còn $T_{\text{reg-reg}} = 5{,}0 - 0{,}15 = 4{,}85\text{ ns}$ và $T_{\text{io}} = 5{,}0 - 0{,}15 - 0{,}50 = 4{,}35\text{ ns}$.
 * `set_driving_cell -lib_cell BUFX2`: mô hình hóa driving cell đầu vào (trừ `clk`) bằng `BUFX2`.
 * `set_load 0.02 [all_outputs]`: tải điện dung ngoại vi $C_L = 0{,}02\text{ pF}$ ($20\text{ fF}$) trên 9 chân ra (`output_data[7:0]`, `output_done`).
 * `set_max_transition 0.50 [current_design]`: giới hạn thời gian chuyển mức tối đa toàn mạch $t_{\text{slew,max}} = 0{,}50\text{ ns}$.
 
-Cấu hình MMMC trên nền `sky130_scl_9T_0.0.3` gồm 3 góc PVT và tệp trích xuất ký sinh trong Bảng 5.1.
+Cấu hình phân tích đa góc MMMC trên nền `sky130_scl_9T_0.0.3` gồm 3 góc PVT (Bảng 5.1): góc chậm `SS` (điện áp thấp, nhiệt độ cao làm cổng trễ lớn nhất, dùng kiểm tra Setup), góc nhanh `FF` (điện áp cao, nhiệt độ thấp làm cổng chạy nhanh nhất, dùng kiểm tra Hold) và góc danh định `TT` (điều kiện hoạt động tiêu chuẩn, dùng đánh giá công suất).
 
 **Bảng 5.1.** Cấu hình các góc phân tích MMMC trên SkyWater 130nm
 
@@ -49,6 +49,12 @@ Cấu hình MMMC trên nền `sky130_scl_9T_0.0.3` gồm 3 góc PVT và tệp tr
 | `rc_typ` (RC Extraction) | `qrcTechFile_RCgen` | Trích xuất $R, C$ ký sinh cho các lớp kim loại `met1..met5` |
 
 ## 5.2. Baseline Logic Synthesis & PPA Bottleneck
+
+Quy trình tổng hợp logic từ mã RTL Verilog-2001 sang netlist mức cổng cùng vòng lặp tối ưu khi chưa đạt chỉ tiêu PPA trước layout được thể hiện trong Hình 5.1.
+
+![Lưu đồ quy trình tổng hợp logic từ RTL sang netlist cổng](../diagrams/fig_5_1_syn_flow.png)
+
+**Hình 5.1.** Lưu đồ quy trình tổng hợp logic
 
 Kịch bản tổng hợp logic trên Cadence Genus 21.19 sử dụng chuỗi lệnh Tcl sau:
 
@@ -74,25 +80,25 @@ write_sdc > viterbi_top_syn.sdc
 
 Chức năng từng nhóm lệnh:
 
-* `set_db`, `read_hdl -v2001`: nạp thư viện chậm nhất `sky130_ss_1.62_125_nldm.lib`, tệp vật lý `.tlef`/`.lef` cho ước lượng dây nối vật lý (Physical Layout Estimation, PLE) và 6 tệp mã Verilog-2001.
+* `set_db`, `read_hdl -v2001`: nạp thư viện chậm nhất `sky130_ss_1.62_125_nldm.lib`, tệp vật lý `.tlef`/`.lef` để ước lượng kích thước cell cùng dây nối và 6 tệp mã Verilog-2001.
 * `elaborate`, `check_design -unresolved`: dựng cây phân cấp từ `viterbi_top` và kiểm tra cổng hoặc module chưa liên kết.
 * `read_sdc`, `syn_generic`, `syn_map`, `syn_opt`: áp `constraints.sdc` và chạy 3 bước tổng hợp ở chế độ tối ưu high.
-* `report_*`, `write_hdl`, `write_sdc`: xuất báo cáo chất lượng kết quả (Quality of Results, QoR), timing, diện tích, công suất và bàn giao netlist cùng SDC sang Innovus.
+* `report_*`, `write_hdl`, `write_sdc`: xuất báo cáo chất lượng kết quả (Quality of Results, QoR), timing, diện tích, công suất và xuất netlist cùng SDC sang Innovus.
 
 Kết quả tổng hợp **kiến trúc Baseline** ở mốc 200 MHz được tổng hợp trong Bảng 5.2.
 
 **Bảng 5.2.** Kết quả tổng hợp logic của kiến trúc Baseline
 
-| Chỉ số đánh giá (Genus Synthesis) | Kết quả Baseline | Ngưỡng mục tiêu | Nhận định |
+| Chỉ số đánh giá (Genus Synthesis) | Kết quả Baseline | Giới hạn mục tiêu | Nhận định |
 |---|---:|---:|---|
 | Tổng số cell (FF / Tổ hợp) | 423 (67 + 356) | - | Dư thanh ghi và logic MUX |
-| Diện tích cell (Cell Area) | 6356,89 µm² | Die $\le 7000\ \mu\text{m}^2$ | Đạt 90,8% trần chip trước khi cộng Core/Ring/CTS |
+| Diện tích cell (Cell Area) | 6356,89 µm² | Die $\le 7000\ \mu\text{m}^2$ | Chiếm 90,8% giới hạn diện tích chip trước khi cộng Core/Ring/CTS |
 | Setup Slack (`view_ss`) | +5,9 ps | $> 0\text{ ns}$ | Setup Slack nhỏ (+5,9 ps) |
-| Công suất (SS Vectorless) | 1,5523 mW (43,54% Reg, 52,39% Logic) | $\le 1{,}50\text{ mW}$ | Vượt ngưỡng 1,50 mW ngay ở bước tổng hợp |
+| Công suất (SS Vectorless) | 1,5523 mW (43,54% Reg, 52,39% Logic) | $\le 1{,}50\text{ mW}$ | Vượt giới hạn 1,50 mW ngay ở bước tổng hợp |
 
-Số liệu Bảng 5.2 cho thấy kiến trúc Baseline chưa đạt yêu cầu công suất (1,5523 mW > 1,50 mW), sát giới hạn Setup (+5,9 ps) và gần chạm trần diện tích trước công đoạn Place & Route. *(Kết quả sau layout của Baseline được đối chiếu riêng trong Bảng 6.8, Mục 6.4.)* Ba nguyên nhân ở mức RTL:
+Số liệu Bảng 5.2 cho thấy kiến trúc Baseline chưa đạt yêu cầu công suất (1,5523 mW > 1,50 mW), Setup Slack rất nhỏ (+5,9 ps) và tiệm cận giới hạn diện tích 7000 µm² trước công đoạn Place & Route. Ba nguyên nhân ở mức RTL:
 
-* `acsu` dùng 5 bit cho mỗi PM (20 FF), kéo dài 8 bộ cộng/so sánh 5 bit trên đường găng `u_acsu_pm_s01_reg[0]/CK -> output_data[3]` (4344 ps).
+* `acsu` dùng 5 bit cho mỗi PM (20 FF) cùng 8 bộ cộng song song và 4 bộ so sánh 5 bit; trên critical path tổng hợp `u_acsu_pm_s01_reg[0]/CK -> output_data[3]` (4344 ps, 19 tầng tổ hợp), tín hiệu đi từ thanh ghi PM qua cây so sánh 2 tầng của `min_selector` tới cổng đầu ra.
 * `smu_re` lưu đủ 8 bit cho cả 4 thanh ghi (32 FF), dư 2 bit thấp luôn cố định theo chỉ số trạng thái.
 * `min_selector` ghép 2 tầng so sánh nối tiếp và không khóa `output_data[7:0]` trong 8 chu kỳ giải mã, làm tăng trễ đầu ra và công suất chuyển mạch lên tải 20 fF.
 
@@ -100,132 +106,180 @@ Số liệu Bảng 5.2 cho thấy kiến trúc Baseline chưa đạt yêu cầu 
 
 ### 5.3.1. Microarchitecture Optimization
 
-Hình 5.1 tóm tắt ba cải tiến vi kiến trúc giúp giảm số thanh ghi từ 73 bit RTL (67 FF tổng hợp) xuống 57 Flip-Flop mà vẫn giữ nguyên hàm giải mã.
+Hình 5.2 tóm tắt ba cải tiến vi kiến trúc giúp giảm số thanh ghi từ 73 bit RTL (67 FF tổng hợp) xuống 57 Flip-Flop mà vẫn giữ nguyên hàm giải mã.
 
-![Sơ đồ kiến trúc bản Tối ưu thể hiện 3 cải tiến PPA](../diagrams/fig_5_1_opt_arch.png)
+![Sơ đồ kiến trúc bản Tối ưu thể hiện 3 cải tiến PPA](../diagrams/fig_5_2_opt_arch.png)
 
-**Hình 5.1.** Sơ đồ kiến trúc khối viterbi_top bản Tối ưu
+**Hình 5.2.** Sơ đồ kiến trúc khối viterbi_top bản Tối ưu
 
 Ba thay đổi được mô tả qua các phương trình sau:
 
 1. **Thu gọn độ rộng Path Metric xuống 3 bit không dấu không tràn (20 -> 12 FF):** Khởi tạo `pm_s00 = 3'd0`, `pm_s01..s11 = 3'd4` và giữ nguyên phép cộng/so sánh nguyên không dấu thông thường (không dùng số học modulo):
 
 ```math
-\text{sum}_a = \text{pm}_a + \{1'\text{b}0, \text{bm}_a\}, \quad \text{sum}_b = \text{pm}_b + \{1'\text{b}0, \text{bm}_b\}, \quad \text{surv\_dec} = (\text{sum}_a > \text{sum}_b) \qquad \text{(5.1)}
+\text{sum}_a = \text{pm}_a + \{1'\text{b}0, \text{bm}_a\} \qquad \text{(5.1)}
 ```
-
-Do $K = 3$ trên khung cố định 8 bước, sau bước $t_2$ các đường đi từ $S_{00}$ đi tới đủ cả 4 trạng thái với $\text{PM} \le 4$; tổng nhánh lớn nhất đạt $7 \le 2^3 - 1$, không tràn 3 bit (Hình 5.2).
-
-![Kiến trúc nút ACS 3 bit bản Tối ưu](../diagrams/fig_5_2_opt_acsu_node.png)
-
-**Hình 5.2.** Kiến trúc nút ACS 3 bit của khối acsu bản Tối ưu
-
-2. **Rút gọn `smu_re` theo 2 bit trạng thái cố định (32 -> 24 FF):** Từ phương trình (2.3), sau 2 bước giải mã, 2 bit thấp của mỗi survivor path trùng với chỉ số trạng thái nên chỉ cần lưu `h00..h11[7:2]` (4 × 6 = 24 FF):
 
 ```math
-\text{hist\_s00} = \{\text{h00}, 2'\text{b}00\},\ \text{hist\_s01} = \{\text{h01}, 2'\text{b}10\},\ \text{hist\_s10} = \{\text{h10}, 2'\text{b}01\},\ \text{hist\_s11} = \{\text{h11}, 2'\text{b}11\} \qquad \text{(5.2)}
+\text{sum}_b = \text{pm}_b + \{1'\text{b}0, \text{bm}_b\} \qquad \text{(5.2)}
 ```
 
-Trong đó `next_h00 = {surv_dec[0] ? h01[6:2] : h00[6:2], surv_dec[0]}` (tương tự cho h01..h11, minh họa trong Hình 5.3).
+```math
+\text{surv\_dec} = (\text{sum}_a > \text{sum}_b) \qquad \text{(5.3)}
+```
 
-![Kiến trúc khối smu_re 24 Flip-Flop bản Tối ưu](../diagrams/fig_5_3_opt_smu_re.png)
+Kiểm chứng vét cạn trên toàn bộ 65536 khung đầu vào 16 bit (Bảng 5.3) xác nhận đối với cấu hình khung 8 bit và `INIT = 4`, giá trị PM lớn nhất bằng 5 và tổng ứng viên trước phép so sánh đạt tối đa $7 = 2^3 - 1$ (0 lần tràn 3 bit), đồng thời cho kết quả giải mã trùng khớp 100% với mô hình tham chiếu 5 bit (`INIT = 16`, Hình 5.3).
 
-**Hình 5.3.** Kiến trúc Register Exchange của khối smu_re bản Tối ưu
+**Bảng 5.3.** Giá trị PM và tổng ứng viên lớn nhất theo từng bước trên 65536 khung
+
+| Chỉ số (3 bit, `INIT = 4`) | `t0` | `t1` | `t2` | `t3` | `t4` | `t5` | `t6` | `t7` | `t8` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `max(PM)` | 4 | 5 | 4 | 3 | 3 | 4 | 4 | 5 | 5 |
+| `max(PM + BM)` | - | 6 | 7 | 6 | 5 | 5 | 6 | 6 | 7 |
+
+![Kiến trúc nút ACS 3 bit bản Tối ưu](../diagrams/fig_5_3_opt_acsu_node.png)
+
+**Hình 5.3.** Kiến trúc nút ACS 3 bit của khối acsu bản Tối ưu
+
+2. **Rút gọn `smu_re` theo 2 bit trạng thái cố định (32 -> 24 FF):** Từ phương trình (2.3)–(2.4), sau 2 bước giải mã, 2 bit thấp của mỗi survivor path bằng `{S1, S0}` (đảo thứ tự 2 bit chỉ số trạng thái `{S0, S1}`: `S01` kết thúc bằng `2'b10`, `S10` kết thúc bằng `2'b01`) nên chỉ cần lưu `h00..h11[7:2]` (4 × 6 = 24 FF):
+
+```math
+\text{hist\_s00} = \{\text{h00}, 2'\text{b}00\} \qquad \text{(5.4)}
+```
+
+```math
+\text{hist\_s01} = \{\text{h01}, 2'\text{b}10\} \qquad \text{(5.5)}
+```
+
+```math
+\text{hist\_s10} = \{\text{h10}, 2'\text{b}01\} \qquad \text{(5.6)}
+```
+
+```math
+\text{hist\_s11} = \{\text{h11}, 2'\text{b}11\} \qquad \text{(5.7)}
+```
+
+Trong đó `next_h00 = {surv_dec[0] ? h01[6:2] : h00[6:2], surv_dec[0]}` (tương tự cho h01..h11, minh họa trong Hình 5.4).
+
+![Kiến trúc khối smu_re 24 Flip-Flop bản Tối ưu](../diagrams/fig_5_4_opt_smu_re.png)
+
+**Hình 5.4.** Kiến trúc Register Exchange của khối smu_re bản Tối ưu
 
 3. **Làm phẳng `min_selector` 1 tầng và thêm Output Gating:** Thay cây 2 tầng bằng 6 bộ so sánh 3 bit song song $\text{le}_{ij}$ ($i < j$) giải mã sang 4 tín hiệu chọn one-hot:
 
 ```math
-\text{le}_{ij} = (\text{pm}_{s_i} \le \text{pm}_{s_j}), \quad \text{sel}_{00} = \text{le}_{01} \land \text{le}_{02} \land \text{le}_{03} \qquad \text{(5.3)}
+\text{le}_{ij} = (\text{pm}_{s_i} \le \text{pm}_{s_j}) \qquad \text{(5.8)}
 ```
-
-Tại `viterbi_top`, cổng đầu ra được khóa về `8'h00` khi giải mã để chặn chuyển mạch thừa ra tải 20 fF (Hình 5.4):
 
 ```math
-\text{min\_en} = \text{rstn} \land \neg(\text{en} \lor \text{init}), \quad \text{output\_data} = \text{raw\_output\_data} \land \{8\{\text{min\_en}\}\} \qquad \text{(5.4)}
+\text{sel}_{00} = \text{le}_{01} \land \text{le}_{02} \land \text{le}_{03} \qquad \text{(5.9)}
 ```
 
-![Kiến trúc khối min_selector 1 tầng và Output Gating bản Tối ưu](../diagrams/fig_5_4_opt_min_selector.png)
+Tại `viterbi_top`, cổng đầu ra được khóa về `8'h00` khi giải mã để chặn chuyển mạch thừa ra tải 20 fF (Hình 5.5):
 
-**Hình 5.4.** Kiến trúc min_selector 1 tầng và Output Gating bản Tối ưu
+```math
+\text{min\_en} = \text{rstn} \land \overline{\text{en} \lor \text{init}} \qquad \text{(5.10)}
+```
+
+```math
+\text{output\_data} = \text{raw\_output\_data} \land \{8\{\text{min\_en}\}\} \qquad \text{(5.11)}
+```
+
+![Kiến trúc khối min_selector 1 tầng và Output Gating bản Tối ưu](../diagrams/fig_5_5_opt_min_selector.png)
+
+**Hình 5.5.** Kiến trúc min_selector 1 tầng và Output Gating bản Tối ưu
 
 ### 5.3.2. Re-Verification of Optimized RTL
 
-Bản Tối ưu được kiểm chứng lại toàn bộ từ tĩnh đến độ phủ mã nguồn trên QuestaSim (Hình 5.5):
+Bản Tối ưu được kiểm chứng lại toàn bộ từ tĩnh đến độ phủ mã nguồn trên QuestaSim (Hình 5.6):
 
-![Báo cáo Code Coverage 100% của bản Tối ưu trên QuestaSim](../diagrams/fig_5_5_opt_cov.png)
+![Báo cáo Code Coverage 100% của bản Tối ưu trên QuestaSim](../diagrams/fig_5_6_opt_cov.png)
 
-**Hình 5.5.** Báo cáo Code Coverage của bản Tối ưu trên QuestaSim
+**Hình 5.6.** Báo cáo Code Coverage của bản Tối ưu trên QuestaSim
 
-* **Vét cạn không gian vào (65.536 / 65.536):** Mô phỏng toàn bộ $2^{16} = 65.536$ khung (`16'h0000..16'hFFFF`) đối chiếu mô hình tham chiếu 5 bit đạt 0 sai khác, tổng nhánh lớn nhất bằng 7, giá trị PM lớn nhất bằng 5, 0 lần tràn.
-* **Kiểm tra tĩnh và chạy lại toàn bộ testbench:** Verilator 0 error/warning; Yosys 0 latch (434 cell, 57 FF = 21 + 12 + 24); 5 unit-testbench đạt 371 / 371 PASS; system testbench đạt 35.091 / 35.091 PASS.
-* **Code Coverage (138 / 138 = 100,00%):** Statements = 79/79 (24 + 5 + 29 + 21), Branches = 39/39, Expressions = 10/10, FSM = 4/4 States & 6/6 Transitions (Conditions = 0 bin vì chỉ dùng điều kiện đơn và `min_selector` dùng toàn bộ phép gán `assign`).
+* **Vét cạn không gian vào (65536 / 65536):** Testbench vét cạn chạy bằng Verilator 5.032 trên toàn bộ $2^{16} = 65536$ khung (`16'h0000..16'hFFFF`) đối chiếu trực tiếp RTL bản Tối ưu (`INIT = 4`) với hàm tham chiếu 5 bit (`INIT = 16`), đạt 65536 / 65536 PASS, 0 sai khác, `max_pm = 5`, `max_cand = 7` và 0 lần tràn.
+* **Kiểm tra tĩnh và chạy lại toàn bộ testbench:** Verilator 0 error/warning; Yosys 0 latch (434 cell, 57 FF = 21 + 12 + 24); 5 unit-testbench đạt 371 / 371 PASS; system testbench đạt 35091 / 35091 PASS.
+* **Code Coverage (138 / 138 = 100,00%):** Statements = 79/79 (24 + 5 + 29 + 21), Branches = 39/39, Expressions = 10/10, FSM = 4/4 States & 6/6 Transitions (Conditions: N/A, 0 bin vì chỉ dùng điều kiện đơn và `min_selector` dùng toàn bộ phép gán `assign`).
 
-## 5.4. Optimized Logic Synthesis & Submodule PPA
+## 5.4. Optimized Hierarchical Logic Synthesis & Submodule PPA
 
 ### 5.4.1. Top-Level & Submodule Synthesis Metrics
 
-Chạy lại kịch bản Cadence Genus 21.19 cho bản Tối ưu thu được kết quả như trong Hình 5.6 và chi tiết trong Bảng 5.3.
+Để phục vụ trực tiếp quy trình thiết kế vật lý 5 khối macro tại Chương 6, kịch bản tổng hợp Cadence Genus 21.19 cho bản Tối ưu bật tùy chọn `set_db auto_ungroup none` nhằm giữ nguyên cây phân cấp 5 khối con (`u_fsm`, `u_bmu`, `u_acsu`, `u_smu`, `u_min_sel`) và xuất cặp tệp `viterbi_top_syn_hier.v` / `viterbi_top_syn_hier.sdc`. Kết quả tổng hợp mức top được thể hiện trong Hình 5.7 và chi tiết trong Bảng 5.4.
 
-![Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus 21.19](../diagrams/fig_5_6_genus_term.png)
+![Kết quả tổng hợp logic giữ phân cấp bản Tối ưu trên Cadence Genus 21.19](../diagrams/fig_5_7_genus_term.png)
 
-**Hình 5.6.** Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus
+**Hình 5.7.** Kết quả tổng hợp logic bản Tối ưu trên Cadence Genus
 
-**Bảng 5.3.** Thống kê PPA tổng hợp của viterbi_top bản Tối ưu
+**Bảng 5.4.** Thống kê PPA tổng hợp của viterbi_top bản Tối ưu
 
-| Nhóm mạch / Chỉ số | Số lượng / Diện tích | Leakage (W) | Internal (mW) | Switching (mW) | Total Power (mW) | Tỷ trọng |
+| Nhóm mạch / Chỉ số | Số lượng / Diện tích | Leakage (mW) | Internal (mW) | Switching (mW) | Total Power (mW) | Tỷ trọng |
 |---|---:|---:|---:|---:|---:|---:|
-| Register (57 × DFFRX1) | 2171,02 µm² | 4,237e-7 | 0,4814 | 0,0971 | 0,5789 | 48,51% |
-| Logic (272 cell tổ hợp) | 2970,86 µm² | 2,263e-7 | 0,2215 | 0,3388 | 0,5605 | 46,98% |
-| Clock (Clock Tree ước lượng) | - | 0 | 0,0000 | 0,0539 | 0,0539 | 4,51% |
-| **Tổng `viterbi_top`** | **329 cell / 5141,88 µm²** *(Net 7666,37 µm²)* | **6,500e-7** | **0,7028** | **0,4898** | **1,1932** | **100,00%** |
+| Register (57 × DFFRX1) | 2171,02 µm² | 0,00042 | 0,4826 | 0,0943 | 0,5773 | 47,40% |
+| Logic (283 cell tổ hợp) | 3140,36 µm² | 0,00022 | 0,2336 | 0,3530 | 0,5868 | 48,18% |
+| Clock (Clock Tree ước lượng) | - | 0,00000 | 0,0000 | 0,0539 | 0,0539 | 4,42% |
+| **Tổng `viterbi_top`** | **340 cell / 5311,37 µm²** | **0,00064** | **0,7162** | **0,5011** | **1,2180** | **100,00%** |
 
-So với Baseline (Bảng 5.2), bản Tối ưu giảm 22,2% số cell (423 -> 329), giảm 19,11% diện tích cell (6356,89 -> 5141,88 µm²), tăng Setup Slack từ +5,9 ps lên +674,7 ps và giảm 23,13% công suất ước lượng (1,5523 -> 1,1932 mW).
+So với Baseline (Bảng 5.2), bản Tối ưu giữ phân cấp giảm 19,62% số cell (423 -> 340), giảm 16,45% diện tích cell (6356,89 -> 5311,37 µm²), tăng Setup Slack thêm +381,7 ps (+5,9 -> +387,6 ps) và giảm 21,54% công suất ước lượng (1,5523 -> 1,2180 mW). Đối chiếu critical path tổng hợp tại góc SS được tóm tắt trong Bảng 5.5.
 
-Để khảo sát tỷ trọng từng khối con, nhóm chạy thêm một lượt tổng hợp giữ phân cấp (`set_db auto_ungroup none`), cho kết quả minh họa trong Hình 5.7 và chi tiết trong Bảng 5.4.
+**Bảng 5.5.** So sánh critical path tổng hợp giữa Baseline và bản Tối ưu
 
-![Phân bổ diện tích và công suất theo 5 khối con ở bước tổng hợp logic](../diagrams/fig_5_7_genus_submodules.png)
+| Thông số critical path (Genus, SS) | Kiến trúc Baseline | Bản Tối ưu (giữ phân cấp) |
+|---|---:|---:|
+| Startpoint | `u_acsu_pm_s01_reg[0]/CK` | `u_fsm/in_shift_reg_reg[15]/CK` |
+| Endpoint | `output_data[3]` | `u_smu/h00_reg[7]/D` |
+| Số tầng cổng tổ hợp (gồm launch FF) | 19 (20) | 15 (16) |
+| Data Path Delay (ps) | 4344 | 4307 |
+| Required Time (ps) | 4350 | 4694 |
+| Setup Slack theo QoR (ps) | +5,9 | +387,6 |
 
-**Hình 5.7.** Phân bổ diện tích và công suất theo khối con trên Genus
+Theo Bảng 5.5, phần lớn mức cải thiện Setup Slack (+381,7 ps) đến từ việc critical path chuyển từ đường thanh ghi ra cổng (`output_data[3]`, phải trừ `output_delay = 500 ps`) sang đường nội bộ giữa hai thanh ghi (`u_fsm/in_shift_reg_reg[15] -> u_smu/h00_reg[7]`), giúp Required Time tăng từ 4350 ps lên 4694 ps trong khi Data Path Delay giảm nhẹ 37 ps.
 
-**Bảng 5.4.** Thống kê PPA tổng hợp theo từng khối con của bản Tối ưu
+Phân bổ diện tích cell và công suất của 5 khối con từ chính netlist giữ phân cấp `viterbi_top_syn_hier.v` được minh họa trong Hình 5.8 và chi tiết trong Bảng 5.6.
 
-| Khối con | Module | Số cell | Diện tích cell ($\mu\text{m}^2$) | Diện tích dây ($\mu\text{m}^2$) | Leakage (W) | Internal (mW) | Switching (mW) | Total Power (mW) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| `u_acsu` | `acsu` | 103 | 1601,60 | 1820,19 | 1,817e-7 | 0,2086 | 0,1797 | **0,3885** |
-| `u_smu` | `smu_re` | 85 | 1573,03 | 1196,95 | 2,105e-7 | 0,2569 | 0,0971 | **0,3542** |
-| `u_fsm` | `fsm_controller` | 71 | 1352,12 | 1199,96 | 1,949e-7 | 0,1877 | 0,0600 | **0,2479** |
-| `u_min_sel` | `min_selector` | 64 | 618,93 | 1074,44 | 3,446e-8 | 0,0479 | 0,0755 | **0,1234** |
-| `u_bmu` | `bmu` | 7 | 57,13 | 38,83 | 7,468e-9 | 0,0043 | 0,0088 | **0,0131** |
+![Phân bổ diện tích và công suất theo 5 khối con ở bước tổng hợp logic](../diagrams/fig_5_8_genus_submodules.png)
+
+**Hình 5.8.** Phân bổ diện tích và công suất theo khối con trên Genus
+
+**Bảng 5.6.** Thống kê PPA tổng hợp theo từng khối con của bản Tối ưu
+
+| Khối con | Module | Số cell | Diện tích cell ($\mu\text{m}^2$) | Leakage (mW) | Internal (mW) | Switching (mW) | Total Power (mW) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `u_acsu` | `acsu` | 103 | 1601,60 | 0,00018 | 0,2086 | 0,1797 | **0,3885** |
+| `u_smu` | `smu_re` | 85 | 1573,03 | 0,00021 | 0,2569 | 0,0971 | **0,3542** |
+| `u_fsm` | `fsm_controller` | 71 | 1352,12 | 0,00019 | 0,1877 | 0,0600 | **0,2479** |
+| `u_min_sel` | `min_selector` | 64 | 618,93 | 0,00003 | 0,0479 | 0,0755 | **0,1234** |
+| `u_bmu` | `bmu` | 7 | 57,13 | 0,00001 | 0,0043 | 0,0088 | **0,0131** |
 
 * `u_acsu` và `u_smu` chiếm tỷ trọng lớn nhất (1601,60 µm² / 0,3885 mW và 1573,03 µm² / 0,3542 mW); `u_bmu` nhỏ nhất (57,13 µm², 0,0131 mW).
 * Tổng 5 khối con là 330 cell (5202,81 µm²), chênh 10 cell (108,56 µm²) so với tổng mức `viterbi_top` giữ phân cấp (340 cell, 5311,37 µm²); phần chênh lệch này là cụm cổng Output Gating đặt trực tiếp trong `viterbi_top`.
 
 ### 5.4.2. Post-Synthesis Gate-Level Schematics
 
-Sơ đồ cổng mức top của netlist giữ phân cấp sau bước `syn_opt` (340 cell, tương ứng Bảng 5.4) được trích xuất từ Cadence Genus 21.19 như trong Hình 5.8. Sơ đồ thể hiện đúng 5 khối con giữ nguyên phân cấp (`fsm_controller`, `bmu`, `acsu`, `smu_re`, `min_selector`) cùng cụm cổng Output Gating gồm `INVX2`, `NOR3X1` và 8 cổng `CLKAND2X2` đặt trước `output_data[7:0]`.
+Sơ đồ cổng mức top của netlist giữ phân cấp sau bước `syn_opt` (340 cell, tương ứng Bảng 5.6) được trích xuất từ Cadence Genus 21.19 như trong Hình 5.9. Sơ đồ thể hiện đúng 5 khối con giữ nguyên phân cấp (`fsm_controller`, `bmu`, `acsu`, `smu_re`, `min_selector`) cùng cụm cổng Output Gating gồm `INVX2`, `NOR3X1` và 8 cổng `CLKAND2X2` đặt trước `output_data[7:0]`.
 
-![Sơ đồ cổng mức top viterbi_top sau tổng hợp trên Cadence Genus 21.19](../diagrams/fig_5_8_genus_sch_top.png)
+![Sơ đồ cổng mức top viterbi_top sau tổng hợp trên Cadence Genus 21.19](../diagrams/fig_5_9_genus_sch_top.png)
 
-**Hình 5.8.** Sơ đồ cổng mức top viterbi_top sau tổng hợp trên Genus
+**Hình 5.9.** Sơ đồ cổng mức top viterbi_top sau tổng hợp trên Genus
 
-Sơ đồ cổng đã ánh xạ thư viện `sky130_scl_9T` của từng khối con tương ứng với Bảng 5.4 lần lượt được trình bày từ Hình 5.9 đến Hình 5.13: `u_fsm` (71 cell, Hình 5.9) gồm Moore FSM, bộ đếm và thanh ghi dịch 16 bit; `u_bmu` (7 cell, Hình 5.10) gồm `INVX2`, `CLKAND2X2` và `NOR2X1`; `u_acsu` (103 cell, Hình 5.11) triển khai 4 nút ACS 3 bit; `u_smu` (85 cell, Hình 5.12) thể hiện rõ 4 hàng × 6 tầng thanh ghi (24 Flip-Flop); và `u_min_sel` (64 cell, Hình 5.13) triển khai mạch so sánh 1 tầng song song bằng các cổng `OAI221X1`, `AOI22X1`, `NAND`, `NOR` và `OR`.
+Sơ đồ cổng đã ánh xạ thư viện `sky130_scl_9T` của từng khối con tương ứng với Bảng 5.6 lần lượt được trình bày ở Hình 5.10 (`fsm_controller`, 71 cell gồm Moore FSM, bộ đếm và thanh ghi dịch 16 bit), Hình 5.11 (`bmu`, 7 cell gồm `INVX2`, `CLKAND2X2` và `NOR2X1`), Hình 5.12 (`acsu`, 103 cell triển khai 4 nút ACS 3 bit), Hình 5.13 (`smu_re`, 85 cell thể hiện rõ 4 hàng × 6 tầng thanh ghi, tổng 24 Flip-Flop) và Hình 5.14 (`min_selector`, 64 cell triển khai mạch so sánh 1 tầng song song).
 
-![Sơ đồ cổng khối fsm_controller sau tổng hợp trên Genus](../diagrams/fig_5_9_genus_sch_fsm.png)
+![Sơ đồ cổng khối fsm_controller sau tổng hợp trên Genus](../diagrams/fig_5_10_genus_sch_fsm.png)
 
-**Hình 5.9.** Sơ đồ cổng khối fsm_controller sau tổng hợp trên Genus
+**Hình 5.10.** Sơ đồ cổng khối fsm_controller sau tổng hợp trên Genus
 
-![Sơ đồ cổng khối bmu sau tổng hợp trên Genus](../diagrams/fig_5_10_genus_sch_bmu.png)
+![Sơ đồ cổng khối bmu sau tổng hợp trên Genus](../diagrams/fig_5_11_genus_sch_bmu.png)
 
-**Hình 5.10.** Sơ đồ cổng khối bmu sau tổng hợp trên Genus
+**Hình 5.11.** Sơ đồ cổng khối bmu sau tổng hợp trên Genus
 
-![Sơ đồ cổng khối acsu sau tổng hợp trên Genus](../diagrams/fig_5_11_genus_sch_acsu.png)
+![Sơ đồ cổng khối acsu sau tổng hợp trên Genus](../diagrams/fig_5_12_genus_sch_acsu.png)
 
-**Hình 5.11.** Sơ đồ cổng khối acsu sau tổng hợp trên Genus
+**Hình 5.12.** Sơ đồ cổng khối acsu sau tổng hợp trên Genus
 
-![Sơ đồ cổng khối smu_re sau tổng hợp trên Genus](../diagrams/fig_5_12_genus_sch_smu.png)
+![Sơ đồ cổng khối smu_re sau tổng hợp trên Genus](../diagrams/fig_5_13_genus_sch_smu.png)
 
-**Hình 5.12.** Sơ đồ cổng khối smu_re sau tổng hợp trên Genus
+**Hình 5.13.** Sơ đồ cổng khối smu_re sau tổng hợp trên Genus
 
-![Sơ đồ cổng khối min_selector sau tổng hợp trên Genus](../diagrams/fig_5_13_genus_sch_min_sel.png)
+![Sơ đồ cổng khối min_selector sau tổng hợp trên Genus](../diagrams/fig_5_14_genus_sch_min_sel.png)
 
-**Hình 5.13.** Sơ đồ cổng khối min_selector sau tổng hợp trên Genus
+**Hình 5.14.** Sơ đồ cổng khối min_selector sau tổng hợp trên Genus

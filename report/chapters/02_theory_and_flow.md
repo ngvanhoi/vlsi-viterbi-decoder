@@ -10,7 +10,7 @@ Bộ mã hóa tích chập có $K = 3$, $R = 1/2$ [3] sử dụng hai thanh ghi 
 
 **Hình 2.1.** Sơ đồ bộ mã hóa tích chập (K = 3, R = 1/2)
 
-Tại bước thứ $k$, với bit đầu vào $u(k) \in \lbrace 0,1 \rbrace$ và trạng thái hiện tại $(S_0, S_1)$, cặp bit mã hóa đầu ra $(O_1, O_2)$ và trạng thái kế tiếp $(S_0^+, S_1^+)$ được xác định theo hệ phương trình (2.1)–(2.3):
+Tại bước thứ $k$, với bit đầu vào $u(k) \in \lbrace 0,1 \rbrace$ và trạng thái hiện tại $(S_0, S_1)$, cặp bit mã hóa đầu ra $(O_1, O_2)$ và trạng thái kế tiếp $(S_0^+, S_1^+)$ được xác định theo hệ phương trình (2.1)–(2.4):
 
 ```math
 O_1 = u(k) \oplus S_0 \oplus S_1 \qquad \text{(2.1)}
@@ -21,7 +21,11 @@ O_2 = u(k) \oplus S_1 \qquad \text{(2.2)}
 ```
 
 ```math
-S_0^+ = u(k), \quad S_1^+ = S_0 \qquad \text{(2.3)}
+S_0^+ = u(k) \qquad \text{(2.3)}
+```
+
+```math
+S_1^+ = S_0 \qquad \text{(2.4)}
 ```
 
 Bảng 2.1 liệt kê đầy đủ 8 phép chuyển trạng thái hợp lệ trên lưới trellis 4 trạng thái.
@@ -47,19 +51,19 @@ Quá trình chuyển trạng thái của bộ mã hóa qua các bước thời g
 
 ### 2.1.2. Viterbi Decoding Principle & Design Conventions
 
-Thay vì vét cạn toàn bộ $2^N$ chuỗi đầu vào có thể xảy ra (độ phức tạp tăng theo hàm mũ của chiều dài bản tin $N$), thuật toán Viterbi [1], [2], [11] áp dụng quy hoạch động trên lưới trellis để chỉ duy trì đúng $2^{K-1} = 4$ nhánh tối ưu (survivor path) tại mỗi bước thời gian, hạ độ phức tạp xuống $O(N \cdot 2^{K-1})$. Ở chế độ giải mã hard-decision (đầu vào là cặp bit nhị phân thu được $r_k$), Branch Metric (BM) của mỗi nhánh $\alpha \to s$ có nhãn nhánh kỳ vọng $c_{\alpha \to s}$ là khoảng cách Hamming $d_H$:
+Thay vì vét cạn toàn bộ $2^N$ chuỗi đầu vào có thể xảy ra (độ phức tạp tăng theo hàm mũ của chiều dài bản tin $N$), thuật toán Viterbi [1], [2], [11] áp dụng quy hoạch động trên lưới trellis để chỉ duy trì đúng $2^{K-1} = 4$ nhánh tối ưu (survivor path) tại mỗi bước thời gian, hạ độ phức tạp xuống $O(N \cdot 2^{K-1})$. Ở chế độ giải mã hard-decision trên kênh nhị phân đối xứng (BSC) với xác suất lỗi bit $p < 0{,}5$, tiêu chí giải mã hợp lý cực đại (ML) tương đương với cực tiểu hóa tổng khoảng cách Hamming $d_H$ [3], [11]; Branch Metric (BM) của mỗi nhánh $\alpha \to s$ có nhãn nhánh kỳ vọng $c_{\alpha \to s}$ là:
 
 ```math
-\text{BM}[\alpha \to s] = d_H(r_k,\, c_{\alpha \to s}) \qquad \text{(2.4)}
+\text{BM}[\alpha \to s] = d_H(r_k,\, c_{\alpha \to s}) \qquad \text{(2.5)}
 ```
 
 Với hai trạng thái trước đó (predecessor state) $\alpha$ và $\beta$ cùng hội tụ về trạng thái $s$, Path Metric (PM) tích lũy tại bước $k + 1$ được cập nhật theo phép toán Add-Compare-Select [11]:
 
 ```math
-\text{PM}[s, k+1] = \min\big(\text{PM}[\alpha, k] + \text{BM}[\alpha \to s],\; \text{PM}[\beta, k] + \text{BM}[\beta \to s]\big) \qquad \text{(2.5)}
+\text{PM}[s, k+1] = \min\big(\text{PM}[\alpha, k] + \text{BM}[\alpha \to s],\; \text{PM}[\beta, k] + \text{BM}[\beta \to s]\big) \qquad \text{(2.6)}
 ```
 
-Bốn bước xử lý này ánh xạ trực tiếp sang 4 khối phần cứng trên datapath: khối `bmu` tính BM theo (2.4); khối `acsu` thực thi Add-Compare-Select theo (2.5) và loại bỏ nhánh có PM lớn hơn; khối `smu_re` lưu và cập nhật 4 chuỗi survivor path theo kiến trúc Register Exchange (phù hợp với khung ngắn 8 bit, cho phép xuất ngay dữ liệu không cần bước Traceback [4]); và khối `min_selector` chọn chuỗi ứng với $\arg\min_s \text{PM}[s, 8]$ ở bước cuối. Khác với giải mã soft-decision sử dụng trực tiếp mức tín hiệu hoặc giá trị log-likelihood đã lượng tử hóa [11], đồ án thực hiện giải mã hard-decision theo đúng yêu cầu đề bài. Thiết kế áp dụng các quy ước sau:
+Bốn bước xử lý này ánh xạ trực tiếp sang 4 khối phần cứng trên datapath: khối `bmu` tính BM theo (2.5); khối `acsu` triển khai phép toán Add-Compare-Select theo (2.6) và loại bỏ nhánh có PM lớn hơn; khối `smu_re` lưu và cập nhật 4 chuỗi survivor path theo kiến trúc Register Exchange (phù hợp với khung ngắn 8 bit, cho phép xuất ngay dữ liệu không cần bước Traceback [4]); và khối `min_selector` chọn chuỗi ứng với $\arg\min_s \text{PM}[s, 8]$ ở bước cuối. Khác với giải mã soft-decision sử dụng trực tiếp mức tín hiệu hoặc giá trị log-likelihood đã lượng tử hóa [11], đồ án thực hiện giải mã hard-decision theo đúng yêu cầu đề bài. Thiết kế áp dụng các quy ước sau:
 
 * **Xung nhịp và Reset:** Mạch hoạt động đồng bộ theo cạnh lên của một xung nhịp duy nhất `clk` và dùng tín hiệu reset bất đồng bộ tích cực mức thấp (active-low) `rstn`.
 * **Trạng thái khởi tạo trellis:** Bộ mã hóa luôn xuất phát từ trạng thái $S_{00} = 2\text{'b00}$ ở mốc $t_0$. Giá trị PM khởi tạo bằng 0 tại $S_{00}$ và bằng 16 tại ba trạng thái còn lại trong kiến trúc Baseline (chứng minh cận tại Mục 3.4) để chỉ các đường đi xuất phát từ $S_{00}$ được chọn sau hai bước giải mã đầu tiên.

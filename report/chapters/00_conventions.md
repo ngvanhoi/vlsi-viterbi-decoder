@@ -25,14 +25,13 @@ Các thuật ngữ và từ viết tắt chuyên ngành được sử dụng th�
 | MMMC / PVT | Phân tích đa chế độ đa góc (*Multi-Mode Multi-Corner*) trên các góc công nghệ – điện áp – nhiệt độ (SS, TT, FF). |
 | STA (Static Timing Analysis) | Phân tích thời gian tĩnh kiểm tra điều kiện Setup và Hold trên toàn bộ đường dẫn dữ liệu. |
 | CTS (Clock Tree Synthesis) | Tổng hợp Clock Tree nhằm phân phối tín hiệu `clk` tới mọi Flip-Flop với Clock Skew và độ trễ được kiểm soát chặt. |
-| OCV (On-Chip Variation) | Chế độ mô hình hóa sai khác tham số trên cùng một chip trong quá trình phân tích thời gian sau đi dây. |
 | DRC (Design Rule Check) | Kiểm tra quy tắc thiết kế hình học của xưởng đúc đối với layout vật lý trước khi xuất GDSII. |
 | GLS / SDF | Mô phỏng mức cổng sau layout (*Gate-Level Simulation*) có gán tệp trễ chuẩn (Standard Delay Format). |
-| VCD (Value Change Dump) | Tệp ghi nhận lịch sử chuyển mức logic thực tế dùng để tính chính xác công suất tiêu thụ động sau layout. |
+| VCD (Value Change Dump) | Tệp ghi nhận lịch sử chuyển mức logic thực tế dùng để ước lượng công suất tiêu thụ động sau layout. |
 | FF (Flip-Flop) | Phần tử nhớ tuần tự 1 bit kích hoạt theo cạnh lên xung nhịp. |
 | DUT (Device Under Test) | Khối thiết kế đang được kiểm chứng (`viterbi_top`) trong testbench. |
 | PDK (Process Design Kit) | Bộ dữ liệu công nghệ chế tạo gồm thư viện cell, quy tắc hình học và tệp trích xuất ký sinh (SkyWater 130nm). |
-| GDSII | Định dạng tệp layout nhị phân cuối cùng bàn giao cho bước chế tạo chip. |
+| GDSII | Định dạng tệp layout nhị phân cuối cùng xuất cho bước chế tạo chip. |
 | LVS (Layout Versus Schematic) | Kiểm tra đối chiếu tương đương giữa netlist trích xuất từ layout GDSII và netlist gốc. |
 | ML (Maximum Likelihood) | Tiêu chí giải mã hợp lý cực đại, chọn đường đi có tổng khoảng cách Hamming nhỏ nhất. |
 | II (Initiation Interval) | Khoảng cách tối thiểu (tính bằng chu kỳ `clk`) giữa hai lần bắt đầu giải mã hai khung liên tiếp. |

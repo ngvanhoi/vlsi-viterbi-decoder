@@ -33,7 +33,7 @@ Register Exchange cập nhật cả bốn survivor history sau mỗi bước. C�
 
 Nhóm ưu tiên xử lý net vi phạm Max Transition tại SS và giảm công suất ở FF. Sau mỗi thay đổi, cần kiểm tra lại timing và công suất ở các góc PVT. Trước khi tăng tần số hoạt động, nhóm cần chạy lại GLS và đo công suất với nhiều tập dữ liệu đầu vào.
 
-Thiết kế mới dừng ở mức lõi standard cell, chưa tích hợp I/O Pad Ring và chưa kiểm tra LVS mức transistor độc lập. Do khung không có tail-bit, lỗi ở cặp bit cuối có thể tạo hòa điểm. Tỷ lệ khôi phục bản tin ở mẫu lỗi 1 bit đạt 93,75% dù đầu ra luôn khớp bộ giải mã tham chiếu. Nhóm đã kiểm tra PM 3 bit với `INIT = 4` cho toàn bộ khung 8 bit. Khi tăng độ dài khung, cần xác định lại cận của PM và tổng ứng viên trước khi chọn độ rộng bộ cộng.
+Thiết kế mới dừng ở mức lõi standard cell, chưa tích hợp I/O Pad Ring và chưa kiểm tra LVS mức transistor độc lập. Do khung không có tail-bit, lỗi ở cặp bit cuối có thể tạo hòa điểm. Tỷ lệ khôi phục bản tin ở mẫu lỗi 1 bit đạt 93,75% dù đầu ra luôn khớp bộ giải mã tham chiếu. Nhóm đã kiểm tra PM 3 bit với `INIT = 4` cho toàn bộ 65.536 khung nhận 16 bit, tương ứng với độ dài bản tin 8 bit. Khi tăng độ dài khung, cần xác định lại cận của PM và tổng ứng viên trước khi chọn độ rộng bộ cộng.
 
 Output Gating ở Chương 5 chỉ khóa đường dữ liệu `output_data`. Khi bộ giải mã ở trạng thái chờ, nhóm có thể dùng Clock Gating để giảm công suất chuyển mạch của các Flip-Flop. Với kênh nhiễu Gaussian, giải mã soft-decision với đầu vào lượng tử hóa 3–4 bit có thể tăng độ lợi mã hóa [3], [11]. Để tích hợp vào SoC, nhóm có thể bổ sung giao tiếp APB [7] hoặc AXI4-Stream.
 

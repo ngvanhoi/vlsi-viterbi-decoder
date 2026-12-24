@@ -62,7 +62,7 @@ def draw_fig_2_3_asic_flow() -> None:
     y_top = 3.12
     b1 = draw_box(
         ax, xs[0], y_top, bw, bh,
-        "1. Đặc tả & RTL\nVerilog-2001 (6 khối)\nMô tả vi kiến trúc",
+        "1. Đặc tả & RTL\nVerilog-2001 (6 khối)\nMô tả kiến trúc RTL",
         facecolor=pal["neutral"], fontsize=8.3,
     )
     b2 = draw_box(

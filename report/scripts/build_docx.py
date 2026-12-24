@@ -580,13 +580,25 @@ def _compute_col_widths_dxa(rows: List[List[str]], ncols: int, total_dxa: int = 
     """Compute proportional column widths summing to exact `total_dxa` (15.0 cm = 8504 dxa)."""
     # Reserve enough space for unbreakable port names, paths and technical headers.
     layouts = {
+        ("Thông số", "Giá trị"): (21, 16, 63),
+        ("Mốc", "Cặp nhận"): (8, 10, 9, 9, 9, 9, 16, 30),
+        ("Mục VPlan", "Yêu cầu"): (16, 22, 32, 30),
+        ("Khối RTL", "DFF"): (25, 10, 10, 11, 10, 13, 11, 10),
+        ("Macro", "Mật độ"): (26, 15, 31, 14, 14),
+        ("Phiên bản", "FF"): (23, 11, 11, 14, 15, 14, 12),
+        ("Phương án", "Diện tích<br>(µm²)"): (34, 16, 16, 19, 15),
+        ("Phương án ECO", "Cell Area<br>(µm²)"): (28, 17, 12, 13, 12, 18),
+        ("Khối", "Cell active"): (26, 15, 21, 19, 19),
+        ("Dữ liệu chuyển mạch", "SS"): (43, 19, 19, 19),
+        ("Hạng mục Sign-off", "Công cụ / Điều kiện"): (25, 30, 27, 18),
+        ("Tầng", "Cell"): (11, 20, 17, 14, 18, 20),
         ("Chu kỳ", "Cặp thu"): (11, 9, 11, 13, 12, 10, 19, 15),
         ("Trạng thái hiện tại<br>$S_0 S_1$", "Bit đầu vào<br>$u(k)$"): (24, 18, 24, 8, 8, 18),
         ("Giai đoạn", "Công cụ / Công nghệ"): (18, 18, 28, 36),
         ("Khối", "Loại mạch"): (22, 16, 62),
         ("Mã TC", "Kịch bản / Đầu vào"): (13, 25, 23, 39),
         ("Trạng thái", "Mã hóa"): (19, 11, 39, 18, 7, 6),
-        ("Cổng kiểm tra", "Công cụ"): (24, 15, 22, 39),
+        ("Phép kiểm tra", "Công cụ"): (24, 15, 22, 39),
         ("Thành phần cấu hình", "Tham số / Thư viện áp dụng"): (18, 37, 45),
         ("Nhóm mạch / Chỉ số", "Số lượng / Diện tích"): (20, 19, 11, 11, 14, 13, 12),
         ("Tên tín hiệu", "Hướng"): (24, 12, 11, 53),
@@ -595,7 +607,7 @@ def _compute_col_widths_dxa(rows: List[List[str]], ncols: int, total_dxa: int = 
         ("Module (Instance)", "Stmt."): (21, 10, 11, 11, 10, 10, 11, 16),
         ("Thông số critical path (Genus, SS)", "Kiến trúc Baseline"): (30, 35, 35),
         ("Module", "Số cell"): (21, 9, 13, 14, 13, 14, 16),
-        ("Khối (Module)", "Pin hợp lệ"): (21, 11, 12, 17, 12, 11, 16),
+        ("Khối (Module)", "Pin hợp lệ"): (22, 10, 13, 18, 13, 13, 11),
     }
     ratios = layouts.get(tuple(rows[0][:2]))
     if rows[0][:2] == ["Tín hiệu", "Độ rộng"] and any(
@@ -920,6 +932,11 @@ def _make_toc_hyperlink(title: str, bmk_name: str, *, bold: bool = False, page_p
     col.set(qn("w:val"), "000000")
     rpr.append(col)
     rpr.append(OxmlElement("w:noProof"))
+    # Leave room for the dot leader and page number on long chapter titles.
+    if title.startswith(("CHƯƠNG 2. ", "CHƯƠNG 6. ")):
+        spacing = OxmlElement("w:spacing")
+        spacing.set(qn("w:val"), "-11" if title.startswith("CHƯƠNG 2.") else "-6")
+        rpr.append(spacing)
     sz = OxmlElement("w:sz")
     sz.set(qn("w:val"), "26")
     rpr.append(sz)
@@ -1411,6 +1428,11 @@ def append_markdown_file(
                 p = doc.add_paragraph(clean_title.upper(), style="Heading 1")
                 ppr = p._p.get_or_add_pPr()
                 _insert_in_schema_order(ppr, parse_xml(f'<w:ind {nsdecls("w")} w:left="0" w:firstLine="0"/>'), PPR_ORDER)
+                if tracker.chap_num == 2:
+                    p.runs[0].text = "\u00a0" + p.runs[0].text
+                    spacing = OxmlElement("w:spacing")
+                    spacing.set(qn("w:val"), "-7")
+                    p.runs[0]._r.get_or_add_rPr().append(spacing)
                 if tracker.chap_num > 1:
                     p.paragraph_format.page_break_before = True
                 bid, bname = tracker.next_bmk("_Toc")
@@ -1428,6 +1450,8 @@ def append_markdown_file(
                 _insert_in_schema_order(ppr, numPr, PPR_ORDER)
                 ind = parse_xml(f'<w:ind {nsdecls("w")} w:left="0" w:firstLine="0"/>')
                 _insert_in_schema_order(ppr, ind, PPR_ORDER)
+                if title.startswith("A.4. ") and md_path.name.startswith("09_phu_luc"):
+                    p.paragraph_format.page_break_before = True
                 toc_label = _clean_plain_math(title)
             else:
                 tracker.h2_idx += 1
@@ -1483,7 +1507,12 @@ def append_markdown_file(
                 doc, tracker, "Bảng", chap_part, item_part, cap_desc,
                 use_seq=use_seq, keep_with_next=True,
             )
-            if cap_desc == "Tổng hợp kết quả PPA sau layout của viterbi_top":
+            if cap_desc in {
+                "Critical path của Baseline đến output_data[5] tại SS",
+                "Critical path từ fsm_controller đến smu_re tại SS",
+                "Tổng hợp kết quả Physical Verification và SDF GLS",
+                "Tổng hợp kết quả PPA sau layout của viterbi_top",
+            }:
                 doc.paragraphs[-1].paragraph_format.page_break_before = True
             tbl_count += 1
             i += 1
@@ -1575,6 +1604,8 @@ def append_markdown_file(
             ppr = p._p.get_or_add_pPr()
             numPr = parse_xml(f'<w:numPr {nsdecls("w")}><w:ilvl w:val="0"/><w:numId w:val="31"/></w:numPr>')
             _insert_in_schema_order(ppr, numPr, PPR_ORDER)
+            if item_text.startswith("**Reference Model:"):
+                p.paragraph_format.keep_together = True
             append_inline_runs(p, item_text)
             i += 1
             continue
@@ -1596,6 +1627,10 @@ def append_markdown_file(
         m_bib = re.match(r"^(\[\d+\])\s+(.*)$", stripped)
         if m_bib:
             p = doc.add_paragraph(style="Normal")
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(4)
+            p.paragraph_format.keep_together = True
             ppr = p._p.get_or_add_pPr()
             tabs = parse_xml(f'<w:tabs {nsdecls("w")}><w:tab w:val="left" w:pos="567"/></w:tabs>')
             _insert_in_schema_order(ppr, tabs, PPR_ORDER)
@@ -1603,7 +1638,9 @@ def append_markdown_file(
             _insert_in_schema_order(ppr, ind, PPR_ORDER)
             r_b = p.add_run(m_bib.group(1) + "\t")
             r_b.font.name = "Times New Roman"
-            append_inline_runs(p, m_bib.group(2))
+            r_b.font.size = Pt(12)
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            append_inline_runs(p, m_bib.group(2), font_size_pt=12)
             i += 1
             continue
 
@@ -1633,6 +1670,8 @@ def append_markdown_file(
         ind = parse_xml(f'<w:ind {nsdecls("w")} w:firstLine="567"/>')
         _insert_in_schema_order(ppr, ind, PPR_ORDER)
         para_text = " ".join(para_lines)
+        if md_path.name.startswith("09_phu_luc") and "physical_design/macro_flow/reports/" in para_text:
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         if len(para_text) <= 220 and para_text.endswith(":"):
             peek_idx = i
             while peek_idx < n and not lines[peek_idx].strip():

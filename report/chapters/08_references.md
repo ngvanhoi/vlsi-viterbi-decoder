@@ -23,3 +23,11 @@
 [11] H. Balakrishnan, C. Terman, and G. Verghese, "Lecture 9: Viterbi Decoding of Convolutional Codes," *MIT 6.02 Introduction to EECS II*, Fall 2010. Accessed: Dec. 2026. [Online]. Available: https://web.mit.edu/6.02/www/f2010/handouts/lectures/L9.pdf
 
 [12] *Thuật toán Viterbi*, đề bài tập lớn VLSI, tài liệu học phần.
+
+[13] *Computation Structures*, “Sequential Logic.” [Online]. Available: https://computationstructures.org/notes/sequential_logic/notes.html
+
+[14] *OpenLane Documentation*, “Newcomers,” mục More about IPVT corners. [Online]. Available: https://openlane2.readthedocs.io/en/latest/getting_started/newcomers/index.html
+
+[15] S. Kaxiras and M. Martonosi, *Computer Architecture Techniques for Power-Efficiency*. Morgan & Claypool, 2008, ch. 1–2.
+
+[16] S. Ranpara, “On a Viterbi decoder design for low power dissipation,” M.S. thesis, Virginia Polytechnic Institute and State University, Blacksburg, VA, 1999, sec. 4.3.2, Table 4.3, pp. 44–45.

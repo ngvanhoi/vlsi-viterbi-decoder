@@ -1,4 +1,4 @@
-# 7. CONCLUSION & FUTURE WORK
+# 7. CONCLUSION AND FUTURE WORK
 
 ## 7.1. Conclusion
 
@@ -13,28 +13,36 @@ Nhóm triển khai bộ giải mã Viterbi hard-decision (K = 3, R = 1/2) trên 
 | Code Coverage | Các bin phát sinh | 138/138 bin |
 | Layout | Ít nhất 5 khối | 5 macro |
 | Tần số | Tối thiểu 200 MHz | Đạt setup và hold ở 200 MHz |
-| Setup / Hold | Slack ≥ 0 | +0,148 ns (SS) / +0,176 ns (FF) |
+| Setup / Hold | Slack ≥ 0 ns | +0,148 ns (SS) / +0,176 ns (FF) |
 | Max Transition | Tối đa 0,500 ns | 0,505 ns tại SS, vượt 5 ps |
 | Diện tích die | Tối đa 7000 µm² | 6983,44 µm² |
-| Power TT / SS | VCD, tối đa 1,5 mW | 1,2908 / 1,0132 mW |
-| Power FF | Cùng VCD và giới hạn | 1,5587 mW, vượt 3,91% |
+| Power SS / TT | VCD có SDF, ≤ 1,5 mW | 1,18533 / 1,49755 mW |
+| Power FF | Cùng VCD, ≤ 1,5 mW | 1,79531 mW, vượt 19,69% |
 | DRC và kết nối | Kiểm tra trên Innovus | 0 vi phạm hình học, 0 lỗi kết nối |
-| GLS với SDF | MAXIMUM, mục 6.4.3 | 35075/35075 PASS |
+| Process Antenna | Kiểm tra tại met4 | 2 vi phạm |
+| Region/Fence | Kiểm tra vùng đặt cell | 9 vi phạm |
+| GLS với SDF | MAXIMUM, mục 6.4.3 | 35075/35075 PASS với các trễ đã nạp |
 | Độ trễ | Báo xong / chốt dữ liệu | 9 / 10 chu kỳ (45 / 50 ns) |
 | Khoảng cách khung | 11 chu kỳ | 55 ns, tương ứng 145,5 Mbps |
 
-Bản Tối ưu dùng PM 3 bit, lưu 24 bit trong `smu_re` và kết hợp so sánh song song với Output Gating. Số FF sau tổng hợp giảm từ 67 xuống 57. Ở góc SS trên Genus, diện tích cell giảm 16,45%, công suất vectorless giảm 21,54% và Setup Slack tăng từ +5,9 lên +387,6 ps.
+Khi cùng giữ phân cấp năm khối, số FF sau tổng hợp giảm từ 67 xuống 57. Diện tích cell giảm 20,79%, công suất SS vectorless giảm 24,51% và Setup Slack tăng 379,6 ps, từ 8,0 lên 387,6 ps.
 
-Register Exchange cập nhật cả bốn survivor history sau mỗi bước. Cách này cần chuyển dữ liệu giữa các thanh ghi nhưng cho phép đọc ngay bản tin sau bước thứ tám. Ở 200 MHz, tính từ cạnh clock nhận yêu cầu, C11 bắt đầu sau 45 ns. Trong C11, `output_done` lên 1 và dữ liệu đầu ra ổn định trước cạnh lấy mẫu ở mốc 50 ns. Mạch nhận khung tiếp theo sớm nhất sau 55 ns. Độ trễ chuyển mức ở Hình 6.16 chỉ áp dụng cho khung `0xEF52` trong điều kiện mô phỏng SDF tại mục 6.4.3. Vì mỗi khung mang 8 bit hữu ích, thông lượng phụ thuộc vào khoảng cách 11 chu kỳ giữa hai lần nhận. Khi tăng tần số, thời gian mỗi chu kỳ giảm nhưng biên setup và công suất cần được đánh giá lại.
+Giảm độ rộng PM từ 5 xuống 3 bit mang lại mức giảm diện tích và công suất SS lớn nhất vì cả thanh ghi, bộ cộng và bộ so sánh đều dùng ít bit hơn. Với `smu_re`, bỏ tám bit ở RTL chỉ giảm thêm hai FF do Genus đã rút gọn sáu bit khi tổng hợp. Vì vậy, số bit khai báo ở RTL chỉ cho biết một phần mức tiết kiệm phần cứng.
 
-Ở 200 MHz, thiết kế đạt các tiêu chí chức năng, diện tích die, Setup/Hold và công suất danh định tại TT. Hai giới hạn còn lại là công suất ở FF cao hơn mục tiêu 3,91% và Max Transition tại SS vượt giới hạn 5 ps.
+So sánh song song giúp đường từ thanh ghi PM đến đầu ra dư thêm 1437 ps khi cùng bật Output Gating. Ngược lại, thay thanh ghi dịch đầu vào bằng thanh ghi cố định và MUX làm Setup Slack toàn mạch giảm còn 2,9 ps. Output Gating giảm 61,37% số lần đổi bit ở đầu ra nhưng công suất TT trước layout gần như giữ nguyên. Nhóm chọn kiến trúc dựa trên cả đường chậm nhất và công suất toàn mạch.
 
-## 7.2. Limitations & Future Work
+Register Exchange cho phép đọc bản tin sau bước thứ tám. Với khung `0xEF52` trong mô phỏng SDF ở mục 6.4.3 (Hình 6.16), tính từ đầu C11, `output_done` lên 1 sau 0,923 ns và `output_data` ổn định sau 2,931 ns.
 
-Nhóm ưu tiên xử lý net vi phạm Max Transition tại SS và giảm công suất ở FF. Sau mỗi thay đổi, cần kiểm tra lại timing và công suất ở các góc PVT. Trước khi tăng tần số hoạt động, nhóm cần chạy lại GLS và đo công suất với nhiều tập dữ liệu đầu vào.
+Ở 200 MHz, layout 5 macro đạt yêu cầu diện tích die, setup và hold. Trong cùng 256 khung không lỗi, công suất TT tăng từ 1,29077 lên 1,49755 mW khi mô phỏng có SDF. Mức dư chỉ còn khoảng 2,45 µW. Ở FF, công suất vượt giới hạn 19,69%. Kết quả ở TT vì thế chưa đủ để kết luận thiết kế đạt mục tiêu công suất ở cả ba góc.
 
-Thiết kế mới dừng ở mức lõi standard cell, chưa tích hợp I/O Pad Ring và chưa kiểm tra LVS mức transistor độc lập. Do khung không có tail-bit, lỗi ở cặp bit cuối có thể tạo hòa điểm. Tỷ lệ khôi phục bản tin ở mẫu lỗi 1 bit đạt 93,75% dù đầu ra luôn khớp bộ giải mã tham chiếu. Nhóm đã kiểm tra PM 3 bit với `INIT = 4` cho toàn bộ 65.536 khung nhận 16 bit, tương ứng với độ dài bản tin 8 bit. Khi tăng độ dài khung, cần xác định lại cận của PM và tổng ứng viên trước khi chọn độ rộng bộ cộng.
+## 7.2. Limitations and Future Work
 
-Output Gating ở Chương 5 chỉ khóa đường dữ liệu `output_data`. Khi bộ giải mã ở trạng thái chờ, nhóm có thể dùng Clock Gating để giảm công suất chuyển mạch của các Flip-Flop. Với kênh nhiễu Gaussian, giải mã soft-decision với đầu vào lượng tử hóa 3–4 bit có thể tăng độ lợi mã hóa [3], [11]. Để tích hợp vào SoC, nhóm có thể bổ sung giao tiếp APB [7] hoặc AXI4-Stream.
+Nhóm ưu tiên khảo sát chuyển mạch trong các bộ cộng và so sánh của `acsu`, khối tiêu thụ nhiều công suất nhất ở TT và FF khi có SDF. Chèn BUFX2 đã khắc phục vi phạm Max Transition 5 ps nhưng làm công suất TT tăng lên 1,50312 mW. Trước khi thay layout, nhóm cần xử lý các vi phạm antenna và Region/Fence, kiểm tra lại slew, setup, hold và đo công suất với nhiều tập dữ liệu hơn.
 
-Trước khi tape-out, thiết kế cần bổ sung I/O Pad Ring, kiểm tra LVS mức transistor bằng Netgen hoặc Calibre và phân tích IR-Drop tĩnh và động.
+Do khung không có tail-bit, lỗi ở cặp bit cuối có thể khiến hai đường cùng đạt PM nhỏ nhất. Trong 4096 mẫu lỗi 1 bit, DUT cho kết quả trùng với mô hình tham chiếu ở cả 4096 mẫu. Trong đó, 3840 mẫu khôi phục đúng bản tin gốc, tương ứng 93,75%.
+
+Nhóm đã kiểm tra PM 3 bit với `INIT = 4` cho toàn bộ 65.536 khung nhận 16 bit, tương ứng với độ dài bản tin 8 bit. Khi tăng độ dài khung, cần xác định lại cận của PM và tổng ứng viên trước khi chọn độ rộng bộ cộng.
+
+Output Gating chỉ khóa đường dữ liệu. Clock Gating có thể giảm chuyển mạch khi một nhóm FF cùng ngừng cập nhật đủ lâu. Cần kiểm tra điều kiện enable, cell Clock Gating mà thư viện hỗ trợ và chi phí điều khiển trước khi áp dụng. Với kênh nhiễu Gaussian, giải mã soft-decision với đầu vào lượng tử hóa 3–4 bit có thể tăng độ lợi mã hóa [3], [11]. Để tích hợp vào SoC, nhóm có thể bổ sung giao tiếp APB [7] hoặc AXI4-Stream.
+
+Thiết kế hiện chỉ gồm lõi số ở mức standard cell. Trước khi tape-out, nhóm cần tích hợp I/O Pad Ring, kiểm tra LVS độc lập ở mức transistor bằng Netgen hoặc Calibre và phân tích IR-Drop tĩnh và động.

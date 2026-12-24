@@ -70,13 +70,16 @@
 - `5.2. Baseline Logic Synthesis & PPA Bottleneck`:
   - `Hình 5.1` (`fig_5_1_syn_flow.png`): lưu đồ quy trình tổng hợp logic tổng quát theo phong cách `fig_2_3_asic_flow.png`.
   - Liệt kê và giải thích từng nhóm lệnh kịch bản tổng hợp trên `Cadence Genus 21.19`.
-  - `Bảng 5.2`: Kết quả tổng hợp Baseline (`423` cell / `67` FF, `Cell Area 6356,89 µm²`, `Setup Slack +5,9 ps`, `Genus SS Power 1,5523 mW`) và nhận định giới hạn diện tích/công suất kích hoạt vòng tối ưu `5.3`.
-- `5.3. Microarchitecture PPA Optimization & Re-Verification`:
-  - `5.3.1. Microarchitecture Optimization`: `Hình 5.2` (`fig_5_2_opt_arch.png`), `Hình 5.3` (`fig_5_3_init_trellis.png`, trellis với `INIT = 4`), `Bảng 5.3` (`max_pm` và `max_cand` theo `t0..t8` trên `65536` khung), `Hình 5.4` (`fig_5_3_opt_acsu_node.png`), `Hình 5.5` (`fig_5_4_opt_smu_re.png`) kèm ví dụ phục hồi 2 bit thấp trên `16'hEF52`, `Hình 5.6` (`fig_5_5_opt_min_selector.png`), phương trình `(5.1)–(5.14)`, `Bảng 5.4` (đối chiếu kết nối nội bộ) và `Bảng 5.5` (so sánh thanh ghi 73 bit RTL / 67 FF xuống 57 bit RTL / 57 FF).
+  - `Bảng 5.2` trình bày Baseline V0 giữ phân cấp với 459 cell, 67 FF, 6705,39 µm², Setup Slack +8,0 ps và công suất SS vectorless 1,61332 mW.
+- `5.3. Architecture Optimization and RTL Verification`:
+  - `5.3.1. Architecture Optimization`: `Hình 5.2` (`fig_5_2_opt_arch.png`), `Hình 5.3` (`fig_5_3_init_trellis.png`, trellis với `INIT = 4`), `Bảng 5.3` (`max_pm` và `max_cand` theo `t0..t8` trên `65536` khung), `Hình 5.4` (`fig_5_3_opt_acsu_node.png`), `Hình 5.5` (`fig_5_4_opt_smu_re.png`) kèm ví dụ phục hồi 2 bit thấp trên `16'hEF52`, `Hình 5.6` (`fig_5_5_opt_min_selector.png`), phương trình `(5.1)–(5.14)`, `Bảng 5.4` (đối chiếu kết nối nội bộ) và `Bảng 5.5` (so sánh thanh ghi 73 bit RTL / 67 FF xuống 57 bit RTL / 57 FF).
   - `5.3.2. Re-Verification of Optimized RTL`: `Bảng 5.6` (diễn biến giải mã `16'hEF52` trên RTL bản Tối ưu), `Hình 5.7` (`fig_5_opt_wave_ef52.png`, waveform `16'hEF52` bản Tối ưu), trích đoạn `exhaustive_65536.log` (`65536/65536 PASS`, `0` tràn) và `Hình 5.8` (`fig_5_6_opt_cov.png`, `138/138 = 100,00%`).
-- `5.4. Optimized Hierarchical Logic Synthesis & Submodule PPA`:
-  - `5.4.1. Top-Level & Submodule Synthesis Metrics`: giữ phân cấp bằng `auto_ungroup none`, `Hình 5.9` và `Bảng 5.7` (`340` cell, `57` FF, `5311,37 µm²`, `+387,6 ps`, `1,2180 mW`), `Bảng 5.8` (so sánh công suất Internal/Switching), `Bảng 5.9` kèm trích đoạn timing report Baseline vs Optimized, `Hình 5.10` và `Bảng 5.10` (phân bổ PPA theo 5 khối).
-  - `5.4.2. Post-Synthesis Gate-Level Schematics`: `Hình 5.11–5.16` (đủ 6 ảnh schematic ánh xạ `sky130_scl_9T` cho `viterbi_top` và 5 khối).
+- `5.4. Hierarchical Synthesis and PPA Analysis`
+  - `5.4.1. PPA Comparison across Optimization Steps` dùng Bảng 5.7 cho V0–V4 và Bảng 5.8 đối chứng V3–V6.
+  - `5.4.2. Top-Level and Module-Level Synthesis Results` trình bày PPA của V4 theo nhóm cell và theo khối, so sánh V0 với V4 trong Bảng 5.9–5.12 và Hình 5.9–5.10.
+  - `5.4.3. Cell Delays along the Critical Paths` đối chiếu từng tầng của hai đường trong Bảng 5.13 và Bảng 5.14.
+  - `5.4.4. Cell Distribution by Module` tổng hợp số cell từng loại trong Bảng 5.15.
+  - `5.4.5. Post-Synthesis Gate-Level Schematics`: `Hình 5.11–5.16` (đủ 6 ảnh schematic ánh xạ `sky130_scl_9T` cho `viterbi_top` và 5 khối).
 
 ---
 
@@ -94,21 +97,23 @@
   - `6.3.2. Top-Level Optimization & Comparison`: `Bảng 6.2` (so sánh 2 lượt tầng top: `31 -> 23` active cell, `363,740 -> 278,042 µm²`, `-23,56%`, tách rõ `55` filler).
   - `6.3.3. Chip Assembly & Final Layout`: `assembleDesign`, `addFiller FILL1..FILL16`, `ecoRoute`, `Hình 6.12` (Clock Tree sau lắp ghép) và `Hình 6.13` (layout tổng + phân bố dây `met1..met5`).
 - `6.4. Physical Verification & Post-Layout Simulation`:
-  - `6.4.1. DRC & Connectivity Verification`: trích đoạn `verify_drc` / `verifyConnectivity` (`0` lỗi) và phạm vi đếm net (`484 / 485 / 526`).
+  - `6.4.1. DRC and Connectivity Verification` phân biệt kiểm tra hình học và kết nối với hai vi phạm Process Antenna và chín vi phạm Region/Fence.
   - `6.4.2. Static Timing Analysis`: `Hình 6.14` (`fig_6_macro_crit_path.png`, highlight critical path Setup SS), `Bảng 6.3` (nhóm 5 đoạn logic: 1 FF + 11 cell tổ hợp) và trích đoạn Setup/Hold STA.
   - `6.4.3. SDF Gate-Level Simulation`: `Hình 6.15` (full `16'hEF52`), `Hình 6.16` (zoom `C11`), `Hình 6.17` (terminal Xcelium) và `Bảng 6.4` (`35075` lượt kiểm tra, `Reset lúc khởi tạo`).
 - `6.5. Post-Layout PPA Evaluation`:
-  - `6.5.1. Area & Power Analysis`: `Hình 6.18` (`fig_6_14_sta_power.png`), `Bảng 6.5` (Top PPA), trích đoạn báo cáo công suất VCD TT (`VDD 1,8 V -> 1,291 mW`) và `Bảng 6.6` (5 khối + tầng top).
-  - `6.5.2. Pre-Layout vs. Post-Layout Comparison`: `Bảng 6.7` (thay đổi PPA), `Bảng 6.8` (khảo sát STA trên layout 5 macro).
-  - `6.5.3. Implementation Issues & Limitations`: tổng hợp các giới hạn còn tồn tại (mật độ, công suất FF, phạm vi lõi IP).
+  - `6.5.1. Area and Power Analysis` dùng Hình 6.18 và Bảng 6.5–6.7 cho toàn chip, năm macro, Cell/Core, Cell/Die và ba điều kiện đo công suất.
+  - `6.5.2. Pre-Layout vs. Post-Layout Comparison` dùng Bảng 6.8 cho PPA và Bảng 6.9 cho khảo sát STA.
+  - `6.5.3. Implementation Issues and Limitations` trình bày giới hạn diện tích, công suất và phạm vi lõi IP.
+  - `6.5.4. Macro Timing Budgets and Full-Chip Timing` đối chiếu timing của từng macro với toàn chip trong Bảng 6.10.
+  - `6.5.5. Transition Time and ECO Results` so sánh layout chính, đi dây lại, DFFRX4 và BUFX2 trong Bảng 6.11.
 
 ---
 
 ## 7. CONCLUSION & FUTURE WORK
-- `7.1. Conclusion`: `Bảng 7.1` tổng kết mức độ hoàn thành các mục tiêu chức năng, kiểm chứng (`371/371` unit, `35091/35091` system, `65536/65536` vét cạn RTL, `100%` coverage cả hai phiên bản, `35075 lượt kiểm tra` SDF GLS). Phần này đối chiếu kết quả tổng hợp (`6356,89 -> 5311,37 µm²`, `1,5523 -> 1,2180 mW`) và các chỉ tiêu PPA của bản chốt phân cấp 5 khối macro (`200 MHz`, `6983,44 µm²`, `VCD TT 1,2908 mW`, `Setup +0,148 ns`, `Hold +0,176 ns`, `0 DRC`; ghi rõ góc FF `1,5587 mW`).
-- `7.2. Limitations & Future Work`: Các giới hạn hiện tại (thông lượng `8/11` bit/chu kỳ, phạm vi khối lõi IP, không dùng tail-bit) và định hướng phát triển (`Clock Gating`, giải mã `soft-decision`, ghép `I/O Pad Ring` + `LVS` transistor cho Tape-out).
+- `7.1. Conclusion` tổng hợp kiểm chứng và PPA tại 200 MHz trong Bảng 7.1. V4 giảm 20,79% diện tích cell và 24,51% công suất SS vectorless so với V0. Với VCD có SDF sau layout, công suất TT là 1,49755 mW và FF là 1,79531 mW.
+- `7.2. Limitations and Future Work` xem xét chuyển mạch trong `acsu`, vi phạm điện và vật lý, điều kiện áp dụng Clock Gating và giới hạn khung.
 
 ---
 
 ## REFERENCES
-- Danh mục 11 tài liệu tham khảo chuẩn học thuật và tài liệu kỹ thuật chính hãng của công cụ EDA/PDK.
+- Danh mục 16 tài liệu tham khảo chuẩn học thuật và tài liệu kỹ thuật chính hãng của công cụ EDA/PDK.

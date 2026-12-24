@@ -1,6 +1,4 @@
-# CONVENTIONS & TERMINOLOGY
-
-Các thuật ngữ và từ viết tắt chuyên ngành được sử dụng thống nhất trong toàn bộ báo cáo từ giai đoạn đặc tả, kiểm chứng RTL đến tổng hợp logic và thiết kế vật lý được định nghĩa trong Bảng 0.1.
+# CONVENTIONS AND TERMINOLOGY
 
 **Bảng 0.1.** Thuật ngữ và ký hiệu viết tắt sử dụng trong báo cáo
 

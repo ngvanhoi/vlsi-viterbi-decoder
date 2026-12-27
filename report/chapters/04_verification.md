@@ -4,7 +4,7 @@ Chương này trình bày kết quả kiểm chứng kiến trúc Baseline và p
 
 ## 4.1. Verification Approach
 
-Quá trình kiểm chứng `viterbi_top` áp dụng **Directed Testbench** theo cơ chế tự kiểm (self-checking) bằng ngôn ngữ Verilog-2001 thuần, đối chiếu tự động đầu ra của DUT với dữ liệu chuẩn từ tệp `input.txt` và Reference Model. Kiến trúc testbench tổng thể được minh họa trong Hình 4.1.
+Quá trình kiểm chứng `viterbi_top` áp dụng Directed Testbench theo cơ chế tự kiểm (self-checking) bằng ngôn ngữ Verilog-2001 thuần, đối chiếu tự động đầu ra của DUT với dữ liệu chuẩn từ tệp `input.txt` và Reference Model. Kiến trúc testbench tổng thể được minh họa trong Hình 4.1.
 
 ![Kiến trúc Directed Testbench (self-checking)](../diagrams/fig_4_1_testbench.png)
 
@@ -12,12 +12,12 @@ Quá trình kiểm chứng `viterbi_top` áp dụng **Directed Testbench** theo 
 
 Chức năng các thành phần trong Hình 4.1:
 
-* **Test Vectors.** Tên tệp theo phía bộ mã hóa nên `output.txt` cung cấp 256 khung 16 bit cho DUT, còn `input.txt` chứa các bản tin kỳ vọng 8 bit. Mỗi khung có 16 cách đảo một bit và $C_{16}^{2} = 16 \times 15 / 2 = 120$ cách đảo hai bit khác nhau. Với 256 khung, nhóm tạo $256 \times 16 = 4096$ mẫu lỗi 1 bit và $256 \times 120 = 30720$ mẫu lỗi 2 bit, tổng cộng 34816 mẫu.
-* **Stimulus Driver:** Cấp xung nhịp, tín hiệu reset bất đồng bộ, xung `viterbi_enable` và khung `input_data[15:0]`, bảo đảm giữ ổn định đầu vào trong C1..C2 và tạo các trường hợp biên như kích hoạt lại khi đang bận, gửi hai yêu cầu giải mã cách nhau đúng 11 chu kỳ, thay đổi `input_data` sau C2 và reset giữa pha giải mã.
-* **Reference Model:** Mô hình tham chiếu dùng $K = 3$, $R = 1/2$ và các PM ban đầu `[0, 16, 16, 16]` để tính kết quả kỳ vọng cho các mẫu có lỗi và trường hợp biên. Khi hai tổng bằng nhau, `acsu` chọn nhánh từ trạng thái tiền nhiệm có chỉ số nhỏ hơn. Nếu nhiều trạng thái cuối có cùng PM nhỏ nhất, `min_selector` chọn trạng thái có chỉ số nhỏ nhất.
-* **Output Monitor.** Testbench RTL dùng chu kỳ `clk` 10 ns (100 MHz), còn ràng buộc SDC và mô phỏng GLS ở Chương 5–6 dùng 5,0 ns (200 MHz). Trong mô phỏng RTL không trễ, bộ giám sát kiểm tra `output_done` và `output_data` tại C11 sau `negedge clk` 4 ns (`#4`), tức 1 ns trước cạnh lên chốt dữ liệu.
-* **Scoreboard:** So sánh từng bit `output_data[7:0]` với kết quả kỳ vọng từ `input.txt` hoặc Reference Model, báo FAIL ngay khi phát hiện sai khác.
-* **Code Coverage Collector:** Thu thập trực tiếp 5 tiêu chí độ phủ RTL trên thực thể (instance) `dut` bằng Siemens QuestaSim 2021.2_1.
+* Test Vectors. Quy ước đặt tên trong hai thư mục vector ngược nhau: tại `tb/tests/`, `output.txt` cung cấp 256 khung 16 bit cho DUT và `input.txt` chứa 256 bản tin kỳ vọng 8 bit (theo phía encoder); còn tại `tb/tests/instructor/`, `input.txt` là khung nhận 16 bit và `output.txt` là kết quả kỳ vọng 8 bit. Mỗi khung có 16 cách đảo một bit và $C_{16}^{2} = 16 \times 15 / 2 = 120$ cách đảo hai bit khác nhau. Với 256 khung, nhóm tạo $256 \times 16 = 4096$ mẫu lỗi 1 bit và $256 \times 120 = 30720$ mẫu lỗi 2 bit, tổng cộng 34816 mẫu.
+* Stimulus Driver: Cấp xung nhịp, tín hiệu reset bất đồng bộ, xung `viterbi_enable` và khung `input_data[15:0]`, bảo đảm giữ ổn định đầu vào trong C1..C2 và tạo các trường hợp biên như kích hoạt lại khi đang bận, gửi hai yêu cầu giải mã cách nhau đúng 11 chu kỳ, thay đổi `input_data` sau C2 và reset giữa pha giải mã.
+* Reference Model: Với mẫu lỗi trong `error_vectors.txt`, testbench hệ thống đọc khung nhận và đầu ra kỳ vọng đã tính trước; trong phép thử vét cạn 65536 khung (`tb_viterbi_exhaustive.v`), mô hình tham chiếu tính lại đầu ra 5 bit (`INIT = 16`) cho từng khung. Khi hai tổng bằng nhau, `acsu` chọn nhánh từ trạng thái tiền nhiệm có chỉ số nhỏ hơn; nếu nhiều trạng thái cuối có cùng PM nhỏ nhất, `min_selector` chọn trạng thái có chỉ số nhỏ nhất.
+* Output Monitor. Testbench RTL dùng chu kỳ `clk` 10 ns (100 MHz), còn ràng buộc SDC và mô phỏng GLS ở Chương 5–6 dùng 5,0 ns (200 MHz). Trong mô phỏng RTL không trễ, bộ giám sát kiểm tra `output_done` và `output_data` tại C11 sau `negedge clk` 4 ns (`#4`), tức 1 ns trước cạnh lên chốt dữ liệu.
+* Scoreboard: So sánh từng bit `output_data[7:0]` với kết quả kỳ vọng từ `input.txt` hoặc Reference Model, báo FAIL ngay khi phát hiện sai khác.
+* Code Coverage Collector: Thu thập trực tiếp 5 tiêu chí độ phủ RTL trên thực thể (instance) `dut` bằng Siemens QuestaSim 2021.2_1.
 
 ## 4.2. Test Cases and Expected Results
 
@@ -27,19 +27,19 @@ Bảng 4.1 tổng hợp 11 kịch bản kiểm thử mức hệ thống (TC-01 �
 
 | Mã TC | Kịch bản / Đầu vào | Tính năng kiểm chứng | Kết quả kỳ vọng / Tiêu chí đạt |
 |---|---|---|---|
-| TC-01 | `rstn = 0` khi khởi động<br>`rstn = 1` trước cuối C0 | Async reset, `ST_IDLE` | `output_done = 0`, `output_data = 8'h00`, `state = ST_IDLE`, `pm_sXX = 5'd0`, `hist_sXX = 8'h00` |
+| TC-01 | `rstn = 0` qua C0<br>nhả `rstn = 1` ở cạnh xuống 10 ns | Async reset, `ST_IDLE` | `output_done = 0`, `output_data = 8'h00`, `state = ST_IDLE`, `pm_sXX = 5'd0`, `hist_sXX = 8'h00` |
 | TC-02 | Quét đủ 256 bản tin không lỗi (`8'h00..8'hFF`)<br>Mẫu tiêu biểu: `0x0000`, `0xEF52`, `0xDAAA` | Giải mã khung không lỗi (0 bit lỗi) | Khớp 256/256 (`0x00`, `0x9A`, `0xFF`), C11: `output_done = 1` (1 chu kỳ), cuối C11 chốt `output_data` |
 | TC-03 | Lỗi 1 bit (đảo bit 11 của `0xEF52`)<br>`input_data = 16'hE752` | Sửa lỗi 1 bit trên kênh truyền | `output_data = 8'h9A`, `best = 2'b01` ($S_{01}$), C11: `output_done = 1` |
 | TC-04 | Lỗi 2 bit không liền kề (đảo bit 11, 6)<br>`input_data = 16'hE712` | Sửa lỗi 2 bit trên lưới trellis | `output_data = 8'h9A`, `best = 2'b01` ($S_{01}$), C11: `output_done = 1` |
 | TC-05 | `input_data = 16'h0001`<br>`input_data = 16'hFFFF` | Luật tie-breaking <= (`acsu` nhánh A, `min_selector`) | `0x0001` -> `8'h00` (ưu tiên $S_{00}$)<br>`0xFFFF` -> `8'h92` (khớp luật <=) |
 | TC-06 | Kiểm tra biên 5 bit PM<br>`input_data = 16'hEF52`, `16'hFFFF`, `16'h0000` | Khởi tạo PM = 16, không tràn 5 bit | $t_1$: max(PM) = 17, $t_2$: tổng trước `CMP` = 19 <= 31, không tràn 5 bit không dấu |
 | TC-07 | Đang giải mã `0xEF52`<br>C6: `viterbi_enable = 1`, `input_data = 16'hAAAA` | Bỏ qua yêu cầu mới trong `ST_DECODE` | Bỏ qua xung kích hoạt tại C6, C11: `output_done = 1`, `output_data = 8'h9A` |
-| TC-08 | C11 (`ST_DONE`): giữ/bật `viterbi_enable = 1`<br>C12 (`ST_IDLE`): bật `viterbi_enable = 1` | Initiation Interval tối thiểu 11 chu kỳ | C11: bỏ qua kích hoạt, cuối C11 về `ST_IDLE`, khung mới nhận từ C12, hoàn tất ở C22 |
+| TC-08 | Giữ `viterbi_enable` ở mức 1 qua C11 và C12 | Initiation Interval tối thiểu 11 chu kỳ | C11: bỏ qua kích hoạt, cuối C11 về `ST_IDLE`, khung mới nhận từ C12, hoàn tất ở C22 |
 | TC-09 | Giữ `0xEF52` đến cuối C2. Từ C3 đến C10, `input_data` luân phiên nhận `0xAAAA` và `0x5555` | Thay đổi dữ liệu đầu vào sau khi chốt khung | Mạch vẫn giải mã `0xEF52`. Tại C11, `output_done = 1` và `output_data = 8'h9A` |
 | TC-10 | C6 (`ST_DECODE`) hoặc `ST_LOAD`: đặt `rstn = 0`<br>Sau đó `rstn = 1` và chạy khung mới | Async reset giữa khung và phục hồi | Khi `rstn = 0`: `output_done = 0`, `output_data = 8'h00`; sau khi kết thúc reset, khung mới giải mã đúng |
-| TC-11 | Chạy kiểm thử hồi quy (regression) tự động `output.txt` / `input.txt` và 34816 vector lỗi | Kiểm chứng trên toàn bộ tập vector kiểm thử | PASS 100% so với kết quả tham chiếu chuẩn, 0 sai khác |
+| TC-11 | Chạy kiểm thử hồi quy (regression) tự động `output.txt` / `input.txt`, 34816 vector lỗi và 1025 vector nhị phân của giảng viên | Kiểm chứng trên toàn bộ tập vector kiểm thử | PASS 100% so với kết quả tham chiếu chuẩn, 0 sai khác |
 
-Trong Bảng 4.4, nhóm 1 theo dõi TC-01, TC-06 và TC-07. Nhóm 2 kiểm tra TC-02, nhóm 3 kiểm tra TC-03 đến TC-05. Nhóm 4 gồm TC-05 và TC-07 đến TC-10. TC-11 chạy hồi quy theo tệp cho nhóm 2 và 3.
+Trong Bảng 4.4, nhóm 1 theo dõi TC-01, TC-06 và TC-07. Nhóm 2 kiểm tra TC-02, nhóm 3 kiểm tra TC-03 đến TC-05. Nhóm 4 gồm TC-05 và TC-07 đến TC-10. Nhóm 5 kiểm tra 1025 vector nhị phân do giảng viên cung cấp (TC-11).
 
 ## 4.3. RTL Linting and Latch Detection
 
@@ -49,11 +49,11 @@ Nhóm dùng Verilator 5.032 với tùy chọn `-Wall` để kiểm tra tĩnh sá
 
 | Phép kiểm tra | Công cụ | Kết quả đạt được | Thống kê tài nguyên RTL và mức cổng sau tổng hợp sớm |
 |---|---|---|---|
-| RTL Lint | Verilator 5.032 | **0 Error, 0 Warning** | 6 module phân cấp hợp lệ (`bmu`, `acsu`, `smu_re`, `min_selector`, `fsm_controller`, `viterbi_top`) |
-| Latch Detection (`proc; opt; check`) | Yosys 0.52 | **0 Latch** (`$dlatch*` = 0, `$adlatch*` = 0) | Khai báo RTL: 73 bit thanh ghi |
-| Early Synthesis (`synth -top viterbi_top`) | Yosys 0.52 | Đạt (0 lỗi) | **519 cell**, gồm **67 Flip-Flop** (65 DFFE + 2 DFF) và 452 cổng tổ hợp/MUX |
+| RTL Lint | Verilator 5.032 | 0 Error, 0 Warning | 6 module phân cấp hợp lệ (`bmu`, `acsu`, `smu_re`, `min_selector`, `fsm_controller`, `viterbi_top`) |
+| Latch Detection (`proc; opt; check`) | Yosys 0.52 | 0 Latch (`$dlatch*` = 0, `$adlatch*` = 0) | Khai báo RTL: 73 bit thanh ghi |
+| Early Synthesis (`synth -top viterbi_top`) | Yosys 0.52 | Đạt (0 lỗi) | 519 cell, gồm 67 Flip-Flop (65 DFFE + 2 DFF) và 452 cổng tổ hợp/MUX |
 
-**Giải thích chênh lệch 73 bit RTL so với 67 Flip-Flop tổng hợp sớm:** Trong khối `smu_re` của kiến trúc Baseline, Yosys loại bỏ 4 bit luôn bằng 0 (`hist_s00[0]`, `hist_s01[0]`, `hist_s00[1]`, `hist_s10[1]`) và gộp 2 cặp Flip-Flop có hành vi tương đương (`hist_s10[0] = hist_s11[0]` và `hist_s01[1] = hist_s11[1]`). Nhờ đó, số phần tử lưu trữ của SMU giảm từ 32 xuống 26 Flip-Flop và tổng số Flip-Flop toàn thiết kế từ 73 xuống 67.
+Giải thích chênh lệch 73 bit RTL so với 67 Flip-Flop tổng hợp sớm: Trong khối `smu_re` của kiến trúc Baseline, Yosys loại bỏ 4 bit luôn bằng 0 (`hist_s00[0]`, `hist_s01[0]`, `hist_s00[1]`, `hist_s10[1]`) và gộp 2 cặp Flip-Flop có hành vi tương đương (`hist_s10[0] = hist_s11[0]` và `hist_s01[1] = hist_s11[1]`). Nhờ đó, số phần tử lưu trữ của SMU giảm từ 32 xuống 26 Flip-Flop và tổng số Flip-Flop toàn thiết kế từ 73 xuống 67.
 
 Latch ngoài dự kiến có thể truyền dữ liệu trong cả khoảng mở, làm thay đổi hành vi cập nhật theo cạnh và gây khó khăn cho STA. Hai FF dùng chung ở bit `[0]` và `[1]` vẫn phải lưu giá trị 0 khi reset hoặc `init` trước khi nhận giá trị 1. Chương 5 suy ra trực tiếp hai bit thấp từ trạng thái, giảm `smu_re` từ 26 xuống 24 FF.
 
@@ -65,11 +65,11 @@ Nhóm viết testbench tự kiểm riêng cho từng khối trước khi tích h
 
 | Testbench / Khối kiểm tra | Phạm vi kịch bản kiểm chứng | Số lượt | Số PASS | Số FAIL |
 |---|---|---:|---:|---:|
-| `bmu` | `rx_pair[1:0]` $\in \lbrace 00, 01, 10, 11 \rbrace$; kiểm tra `bm_00..11`, `s` | 4 | **4** | **0** |
-| `acsu` | `rstn = 0`, ưu tiên `init > en`, giữ trạng thái, 8 bước `0xEF52`, phủ đủ 3 nhánh <, ==, > trên cả 4 nút ACS | 37 | **37** | **0** |
-| `smu_re` | `rstn = 0`, ưu tiên `init > en`, giữ trạng thái, 8 bước `0xEF52` (`[98,9A,99,9B]`), `surv_dec` $\in \lbrace \text{4'h0}, \ldots, \text{4'hF} \rbrace$ | 30 | **30** | **0** |
-| `min_selector` | 4 mẫu có một nhánh đạt PM nhỏ nhất, 10 mẫu hòa 2/3/4 nhánh, lưới $4^4 = 256$ mẫu trên $\lbrace 0, 1, 16, 31 \rbrace$ kiểm tra thứ tự ưu tiên phá hòa $S_{00}, S_{01}, S_{10}, S_{11}$ | 270 | **270** | **0** |
-| `fsm_controller` | `rstn = 0`, giữ `ST_IDLE`, C0..C12, bỏ qua `viterbi_enable` khi bận, II = 11, reset giữa `ST_DECODE` | 30 | **30** | **0** |
+| `bmu` | `rx_pair[1:0]` $\in \lbrace 00, 01, 10, 11 \rbrace$; kiểm tra `bm_00..11`, `s` | 4 | 4 | 0 |
+| `acsu` | `rstn = 0`, ưu tiên `init > en`, giữ trạng thái, 8 bước `0xEF52`, phủ đủ 3 nhánh <, ==, > trên cả 4 nút ACS | 37 | 37 | 0 |
+| `smu_re` | `rstn = 0`, ưu tiên `init > en`, giữ trạng thái, 8 bước `0xEF52` (`[98,9A,99,9B]`), `surv_dec` $\in \lbrace \text{4'h0}, \ldots, \text{4'hF} \rbrace$ | 30 | 30 | 0 |
+| `min_selector` | 4 mẫu có một nhánh đạt PM nhỏ nhất, 10 mẫu hòa 2/3/4 nhánh, lưới $4^4 = 256$ mẫu trên $\lbrace 0, 1, 16, 31 \rbrace$ kiểm tra thứ tự ưu tiên phá hòa $S_{00}, S_{01}, S_{10}, S_{11}$ | 270 | 270 | 0 |
+| `fsm_controller` | `rstn = 0`, giữ `ST_IDLE`, C0..C12, bỏ qua `viterbi_enable` khi bận, II = 11, reset giữa `ST_DECODE` | 30 | 30 | 0 |
 | **Tổng mức đơn vị** | **5 khối** | **371** | **371** | **0** |
 
 Nhóm mô phỏng 5 khối của bản Baseline trên Siemens QuestaSim 2021.2_1. Các waveform tương ứng với `fsm_controller` (Hình 4.2), `bmu` (Hình 4.3), `acsu` (Hình 4.4), `smu_re` (Hình 4.5) và `min_selector` (Hình 4.6).
@@ -110,35 +110,36 @@ Sau 14 mẫu trong hình, testbench kiểm tra thêm 256 mẫu trên lưới PM.
 
 ## 4.5. System-Level Verification and Waveform Comparison
 
-Bảng 4.4 tổng hợp kết quả kiểm thử `viterbi_top` theo 4 nhóm trên Verilator 5.032 và QuestaSim 2021.2_1.
+Bảng 4.4 tổng hợp kết quả kiểm thử `viterbi_top` theo 5 nhóm trên Verilator 5.032 và QuestaSim 2021.2_1.
 
 **Bảng 4.4.** Tổng hợp kết quả kiểm chứng mức hệ thống (Baseline)
 
 | Nhóm kiểm thử | Mô tả bộ vector & kịch bản | Kết quả (PASS / Tổng) | Tỷ lệ khôi phục bản tin gốc (nếu có) | Kết luận |
 |---|---|---:|---:|---|
-| Nhóm 1<br>(`16'hEF52`) | Theo dõi tín hiệu điều khiển, dữ liệu, PM và lịch sử đường đi từ C0 đến C12 | **13 / 13** | 100,00% (`8'h9A`) | Đạt |
-| Nhóm 2<br>(0 lỗi) | Toàn bộ 256 khung mã hóa từ `8'h00..8'hFF` | **256 / 256** | 100,00% | Đạt |
-| Nhóm 3<br>(Lỗi 1 bit) | Toàn bộ $256 \times 16 = 4096$ mẫu đảo 1 bit trên 16 vị trí | **4096 / 4096** | 3840 / 4096 (**93,75%**) | Đạt |
-| Nhóm 3<br>(Lỗi 2 bit) | Toàn bộ $256 \times C_{16}^{2} = 30720$ mẫu đảo 2 bit | **30720 / 30720** | 22784 / 30720 (**74,17%**) | Đạt |
-| Nhóm 4<br>(Biên & Tie) | Reset và kích hoạt lại khi bận, giữ enable, hai khung cách nhau 11 chu kỳ, phá hòa `16'hFFFF -> 8'h92` | **6 / 6** | - | Đạt |
-| **Tổng kết (4 nhóm)** | **Toàn bộ 13 + 256 + 34816 + 6 lượt kiểm tra** | **35091 / 35091** (0 FAIL) | - | **Đạt** |
+| Nhóm 1<br>(`16'hEF52`) | Theo dõi tín hiệu điều khiển, dữ liệu, PM và lịch sử đường đi từ C0 đến C12 | 13 / 13 | 100,00% (`8'h9A`) | Đạt |
+| Nhóm 2<br>(0 lỗi) | Toàn bộ 256 khung mã hóa từ `8'h00..8'hFF` | 256 / 256 | 100,00% | Đạt |
+| Nhóm 3<br>(Lỗi 1 bit) | Toàn bộ $256 \times 16 = 4096$ mẫu đảo 1 bit trên 16 vị trí | 4096 / 4096 | 3840 / 4096 (93,75%) | Đạt |
+| Nhóm 3<br>(Lỗi 2 bit) | Toàn bộ $256 \times C_{16}^{2} = 30720$ mẫu đảo 2 bit | 30720 / 30720 | 22784 / 30720 (74,17%) | Đạt |
+| Nhóm 4<br>(Biên & Tie) | Reset và kích hoạt lại khi bận, giữ enable, hai khung cách nhau 11 chu kỳ, phá hòa `16'hFFFF -> 8'h92` | 6 / 6 | - | Đạt |
+| Nhóm 5<br>(Vector giảng viên) | 1025 mẫu kiểm thử nhị phân đầu vào 16 bit và đầu ra kỳ vọng 8 bit | 1025 / 1025 | - | Đạt |
+| **Tổng kết (5 nhóm)** | **Toàn bộ 13 + 256 + 34816 + 6 + 1025 lượt kiểm tra** | **36116 / 36116** (0 FAIL) | - | **Đạt** |
 
-Mỗi mốc từ C0 đến C12 trên khung `0xEF52` được tính là một trong 35091 lượt kiểm tra. Testbench kiểm tra reset, `output_done` và dữ liệu ra tại C11, C12. Nhóm đối chiếu `step_cnt`, PM và lịch sử đường đi trên waveform với Chương 3. Trong Corner 2, testbench giữ `viterbi_enable = 1` cả ở `ST_LOAD` và `ST_DECODE`, đồng thời thay đổi `input_data` từ C3 theo TC-09.
+Mỗi mốc từ C0 đến C12 trên khung `0xEF52` được tính là một trong 36116 lượt kiểm tra. Testbench kiểm tra reset, `output_done` và dữ liệu ra tại C11, C12. Nhóm đối chiếu `step_cnt`, PM và lịch sử đường đi trên waveform với Chương 3. Trong Corner 2, testbench giữ `viterbi_enable = 1` cả ở `ST_LOAD` và `ST_DECODE`, đồng thời thay đổi `input_data` từ C3 theo TC-09. Nhóm 5 nạp trực tiếp 1025 cặp mẫu nhị phân do giảng viên cung cấp và đối chiếu từng đầu ra 8 bit tại C11.
 
 Mỗi vector lỗi gồm bản tin gốc, từ mã sau khi đảo bit và kết quả giải mã tham chiếu. Testbench so đầu ra với kết quả tham chiếu để xác định PASS, rồi so với bản tin gốc để tính tỷ lệ khôi phục. Trong 34816 lượt thử có 26880 giá trị đầu vào khác nhau. Chẳng hạn, cả `00` và `01` đều có thể cho chuỗi nhận `0001` (hệ hex) sau một lần đảo bit. Đầu ra `00` đạt PASS cho cả hai nhưng chỉ khôi phục đúng bản tin thứ nhất.
 
 DUT khớp kết quả giải mã ML theo khoảng cách Hamming trên cả 34816 mẫu lỗi.
 
-* **Lỗi 1 bit.** Khung không có tail-bit để ép trạng thái cuối về $S_{00}$. Nếu đảo một bit trong cặp mã cuối, khung nhận cách đều hai từ mã ứng với hai bản tin chỉ khác bit cuối. Luật phá hòa ưu tiên trạng thái nhỏ hơn nên chọn bit cuối bằng 0. Nếu bit cuối của bản tin gốc là 1, kết quả sẽ sai. Có $2 \times 128 = 256$ trường hợp như vậy trong 4096 mẫu, tương ứng tỷ lệ khôi phục 93,75%.
-* **Lỗi 2 bit.** Với mỗi chuỗi nhận, nhóm tính khoảng cách Hamming đến cả 256 từ mã hợp lệ. Từ mã gốc luôn cách chuỗi nhận đúng 2 bit. Trong 7936 mẫu giải mã khác bản tin gốc, 2304 mẫu nằm gần một từ mã khác hơn từ mã gốc. Ở 5632 mẫu còn lại, khoảng cách nhỏ nhất bằng 2 và luật phá hòa chọn bản tin khác. Như vậy, nhóm khôi phục đúng 22784 trong 30720 mẫu (74,17%).
+* Lỗi 1 bit. Khung không có tail-bit để ép trạng thái cuối về $S_{00}$. Nếu đảo một bit trong cặp mã cuối, khung nhận cách đều hai từ mã ứng với hai bản tin chỉ khác bit cuối. Luật phá hòa ưu tiên trạng thái nhỏ hơn nên chọn bit cuối bằng 0. Nếu bit cuối của bản tin gốc là 1, kết quả sẽ sai. Có $2 \times 128 = 256$ trường hợp như vậy trong 4096 mẫu, tương ứng tỷ lệ khôi phục 93,75%.
+* Lỗi 2 bit. Với mỗi chuỗi nhận, nhóm tính khoảng cách Hamming đến cả 256 từ mã hợp lệ. Từ mã gốc luôn cách chuỗi nhận đúng 2 bit. Trong 7936 mẫu giải mã khác bản tin gốc, 2304 mẫu nằm gần một từ mã khác hơn từ mã gốc. Ở 5632 mẫu còn lại, khoảng cách nhỏ nhất bằng 2 và luật phá hòa chọn bản tin khác. Như vậy, nhóm khôi phục đúng 22784 trong 30720 mẫu (74,17%).
 * Ví dụ, bản tin `8'h00` có từ mã `16'h0000`. Đảo hai bit cuối tạo ra `16'h0003`, đúng bằng từ mã của `8'h01`. Bộ giải mã chọn `8'h01` vì khoảng cách Hamming bằng 0.
-* **Hòa điểm.** Trong 34816 mẫu lỗi, 33536 mẫu có hòa điểm tại ACS hoặc `min_selector` (Any-tie). Trong số đó, 10752 mẫu hòa tại `min_selector` (Min-tie). Với Baseline, testbench chỉ ghi nhận ACS tie khi hai tổng ứng viên tại cùng một nút bằng nhau và nhỏ hơn 16. Trên tập mẫu này, ACS tie xuất hiện từ $t_4$ đến $t_8$. Min-tie xảy ra khi ít nhất hai trạng thái cùng đạt PM nhỏ nhất tại C11. Mỗi mẫu chỉ được tính một lần trong từng tập. DUT khớp mô hình tham chiếu ở cả hai tập. Tỷ lệ khôi phục tương ứng là 26368/33536 (78,63%) và 4608/10752 (42,86%).
+* Hòa điểm. Trong 34816 mẫu lỗi, 33536 mẫu có hòa điểm tại ACS hoặc `min_selector` (Any-tie). Trong số đó, 10752 mẫu hòa tại `min_selector` (Min-tie). Với Baseline, testbench chỉ ghi nhận ACS tie khi hai tổng ứng viên tại cùng một nút bằng nhau và nhỏ hơn 16. Trên tập mẫu này, ACS tie xuất hiện từ $t_4$ đến $t_8$. Min-tie xảy ra khi ít nhất hai trạng thái cùng đạt PM nhỏ nhất tại C11. Mỗi mẫu chỉ được tính một lần trong từng tập. DUT khớp mô hình tham chiếu ở cả hai tập. Tỷ lệ khôi phục tương ứng là 26368/33536 (78,63%) và 4608/10752 (42,86%).
 
-Hình 4.7 đặt song song **timing diagram theo specification** (WaveDrom) và **ảnh mô phỏng RTL trên Siemens QuestaSim 2021.2_1** cho khung mẫu `16'hEF52 -> 8'h9A`.
+Hình 4.7 đặt song song timing diagram theo specification (WaveDrom) và ảnh mô phỏng RTL trên Siemens QuestaSim 2021.2_1 cho khung mẫu `16'hEF52 -> 8'h9A`.
 
 ![Đối chiếu timing diagram theo specification và ảnh mô phỏng QuestaSim](../diagrams/fig_4_7_wave_compare.png)
 
-**Hình 4.7.** Đối chiếu timing diagram theo specification và mô phỏng QuestaSim
+**Hình 4.7.** Đối chiếu timing diagram với waveform trên QuestaSim
 
 Theo Hình 4.7, mọi điểm chuyển trạng thái `ST_IDLE -> ST_LOAD -> ST_DECODE (0..7) -> ST_DONE -> ST_IDLE`, việc bỏ qua yêu cầu kích hoạt thử nghiệm kèm `0xAAAA` tại C6, xung `output_done = 1` tại C11 và kết quả `0x9A` đều trùng khớp đến từng chu kỳ.
 
@@ -154,7 +155,7 @@ Theo Hình 4.8, cả hai mẫu lỗi `16'hE752` (lỗi 1 bit, PM cuối `[4, 1, 
 
 **Hình 4.9.** Waveform khi II = 11 và khi reset trên QuestaSim
 
-Theo Hình 4.9, khi giữ `viterbi_enable = 1` liên tục qua C11 và C12, khung `16'hEF52` kết thúc ở `600 ns` (`0x9A`) và khung `16'hDAAA` hoàn tất đúng 11 chu kỳ sau đó tại `710 ns` (`0xFF`). Khi hạ `rstn = 0` giữa pha `ST_DECODE` tại `778 ns`, `fsm_state` lập tức về `ST_IDLE`, `step_cnt = 0`, `output_data = 0x00`, `output_done = 0`, và khung khôi phục kế tiếp (`16'hEF52`) giải mã đúng `0x9A` tại `900 ns`.
+Theo Hình 4.9, khi giữ `viterbi_enable = 1` liên tục qua C11 và C12, tại mốc `600 ns` và `710 ns` tín hiệu `output_done` đang ở mức 1 (giữa chu kỳ C11 của từng khung), với `output_data` lần lượt là `0x9A` (`16'hEF52`) và `0xFF` (`16'hDAAA`). Hai cạnh lên liên tiếp của `output_done` cách nhau `110 ns`, đúng 11 chu kỳ RTL. Khi hạ `rstn = 0` giữa pha `ST_DECODE` tại `778 ns`, `fsm_state` lập tức về `ST_IDLE`, `step_cnt = 0`, `output_data = 0x00`, `output_done = 0`, và khung khôi phục kế tiếp (`16'hEF52`) xuất `output_done = 1` cùng `output_data = 0x9A` quanh mốc `900 ns`.
 
 Ảnh chụp terminal chạy kiểm tra mức hệ thống trên Verilator 5.032 được trình bày trong Hình 4.10.
 
@@ -162,28 +163,28 @@ Theo Hình 4.9, khi giữ `viterbi_enable = 1` liên tục qua C11 và C12, khun
 
 **Hình 4.10.** Kết quả mô phỏng mức hệ thống kiến trúc Baseline trên Verilator
 
-Các dòng tổng kết trên terminal Verilator trong Hình 4.10 khớp với Bảng 4.4, gồm 35091 lượt PASS và 0 FAIL.
+Các dòng tổng kết trên terminal Verilator trong Hình 4.10 minh họa bộ vector 4 nhóm ban đầu (35091 lượt PASS, 0 FAIL). Sau khi bổ sung Nhóm 5 gồm 1025 mẫu của giảng viên, hồi quy đầy đủ 5 nhóm trên QuestaSim 2021.2_1 đạt 36116 lượt PASS và 0 FAIL (Bảng 4.4).
 
 ## 4.6. Code Coverage Results
 
-Hình 4.11 và Bảng 4.5 trình bày kết quả QuestaSim 2021.2_1 trên DUT Baseline với 143/143 bin đạt yêu cầu (100,00%).
+Hình 4.11 minh họa báo cáo độ phủ của bộ 4 nhóm ban đầu. Bảng 4.5 trình bày kết quả đo lại trên QuestaSim 2021.2_1 với tùy chọn `-voptargs="+acc"` và đầy đủ 5 nhóm vector (36116 lượt kiểm tra), ghi nhận 163/163 bin đạt 100,00%.
 
 ![Báo cáo Code Coverage 100% của Baseline trên QuestaSim](../diagrams/fig_4_11_cov_baseline.png)
 
 **Hình 4.11.** Báo cáo Code Coverage của kiến trúc Baseline trên QuestaSim
 
-Statements và Branches ghi nhận câu lệnh đã chạy và nhánh đã đi qua, còn FSM theo dõi trạng thái và chuyển trạng thái. Expressions và Conditions lần lượt đánh giá các tổ hợp logic của biểu thức và điều kiện rẽ nhánh. Conditions có 0 bin vì RTL chỉ dùng điều kiện đơn, dù phép đo đã bật và không có miễn trừ.
+Statements và Branches ghi nhận câu lệnh đã chạy và nhánh đã đi qua, còn FSM theo dõi trạng thái và chuyển trạng thái. Expressions và Conditions lần lượt đánh giá các tổ hợp logic của biểu thức và điều kiện rẽ nhánh. Bật `-voptargs="+acc"` giúp QuestaSim giữ đầy đủ cả các bin trong `min_selector` (10 Statement, 16 Branch, 1 Condition và 2 Expression).
 
 **Bảng 4.5.** Tổng hợp Code Coverage theo từng module của Baseline
 
 | Module (Instance) | Stmt. | Branch | Cond. | Expr. | FSM State | FSM Trans. | Độ phủ |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `fsm_controller` (`u_fsm`) | 24 / 24 | 15 / 15 | - | 4 / 4 | 4 / 4 | 6 / 6 | **100,00%** |
-| `bmu` (`u_bmu`) | 5 / 5 | - | - | 2 / 2 | - | - | **100,00%** |
-| `acsu` (`u_acsu`) | 29 / 29 | 12 / 12 | - | 4 / 4 | - | - | **100,00%** |
-| `smu_re` (`u_smu`) | 17 / 17 | 12 / 12 | - | - | - | - | **100,00%** |
-| `min_selector` (`u_min_sel`) | 3 / 3 | 6 / 6 | - | - | - | - | **100,00%** |
-| **Tổng (`viterbi_top`)** | **78 / 78** | **45 / 45** | **- (0 bin)** | **10 / 10** | **4 / 4** | **6 / 6** | **100,00% (143/143)** |
+| `fsm_controller` (`u_fsm`) | 24 / 24 | 15 / 15 | - | 4 / 4 | 4 / 4 | 6 / 6 | 100,00% |
+| `bmu` (`u_bmu`) | 5 / 5 | - | - | 2 / 2 | - | - | 100,00% |
+| `acsu` (`u_acsu`) | 29 / 29 | 12 / 12 | - | 4 / 4 | - | - | 100,00% |
+| `smu_re` (`u_smu`) | 17 / 17 | 12 / 12 | - | - | - | - | 100,00% |
+| `min_selector` (`u_min_sel`) | 10 / 10 | 16 / 16 | 1 / 1 | 2 / 2 | - | - | 100,00% |
+| **Tổng (`viterbi_top`)** | **85 / 85** | **55 / 55** | **1 / 1** | **12 / 12** | **4 / 4** | **6 / 6** | **100,00% (163/163)** |
 
 ## 4.7. Error Position Analysis
 
@@ -235,7 +236,7 @@ Trong 7936 lượt khôi phục sai, 4672 lượt có lỗi ở cặp cuối và
 
 ## 4.8. Requirements Traceability
 
-Bảng 4.8 dùng mã mục của hai trang Vplan_Baseline và Vplan_Optimized. Một phép thử có thể kiểm tra nhiều yêu cầu nên không cộng số lượt giữa các dòng.
+Bảng 4.8 dùng mã mục trong VPlan. Riêng mục 2.3.3 và 4.2.2 chỉ áp dụng cho V5. Một phép thử có thể kiểm tra nhiều yêu cầu nên không cộng số lượt giữa các dòng.
 
 **Bảng 4.8.** Truy vết các yêu cầu chính từ VPlan đến kết quả kiểm chứng
 
@@ -243,12 +244,11 @@ Bảng 4.8 dùng mã mục của hai trang Vplan_Baseline và Vplan_Optimized. M
 |---|---|---|---|
 | 1.1.1–1.1.3 | Reset và nhận khung mới | Reset ban đầu, giữa ST_DECODE và ST_LOAD, sau đó chạy lại khung | TC-01, TC-10 và Corner 5, Bảng 4.4 |
 | 1.2.1–1.2.5 | Thời điểm nhận và trả dữ liệu | Theo dõi EF52, đổi đầu vào khi bận, giữ enable và gửi hai khung liên tiếp | 13 mốc trên EF52 và các phép thử biên ở mục 4.5 |
-| 2.1.1 | Khung không lỗi | Đối chiếu với bản tin gốc | 256/256 đúng |
+| 2.1.1 | Khung không lỗi | Đối chiếu với 256 bản tin gốc | 256/256 đúng |
 | 2.2.1–2.2.2 | Khung lỗi 1–2 bit | So với decoder tham chiếu, sau đó so riêng với bản tin gốc | 34816/34816 khớp tham chiếu, tỷ lệ khôi phục ở mục 4.7 |
 | 2.3.1 | Ưu tiên khi hòa | Kiểm tra ACS, chọn trạng thái cuối và kết quả của khung `0xFFFF` | TC-05 và unit test ở Bảng 4.3 |
-| 2.3.2–2.3.3 | Độ rộng PM bản Tối ưu | Tính lại tổng trên 4 bit và đối chiếu với mô hình 5 bit | 65536 khung, không tràn, mục 5.3 |
-| 3.1–3.2 | Chức năng từng khối | Chạy năm unit testbench | Bảng 4.3 và mục 5.3.2 |
-| 4.1–4.2.1 | Lint, latch và coverage | Verilator, Yosys và QuestaSim | Mục 4.3, 4.6 và 5.3.2 |
-| 4.2.2 | Kiểm chứng sau layout | GLS với SDF và đối chiếu PPA | Bảng 6.4 và 6.5, còn giới hạn ở SS và FF |
-
-Hai mục 2.3.3 và 4.2.2 chỉ có ở Vplan_Optimized. Với EF52, testbench kiểm tra giao thức và đầu ra. Nhóm đối chiếu tín hiệu nội bộ trên waveform.
+| 2.3.2–2.3.3 | Độ rộng PM bản Tối ưu | Tính lại tổng trên 4 bit và đối chiếu với mô hình 5 bit | 65536 khung, không tràn, mục 5.3.1 và 5.4 |
+| 3.1–3.2 | Chức năng từng khối | Chạy năm unit testbench | Bảng 4.3 và mục 5.4 |
+| 4.1–4.2.1 | Lint, latch và coverage | Verilator, Yosys và QuestaSim | Mục 4.3, 4.6 và 5.4 |
+| 4.2.2 | Kiểm chứng sau layout | GLS với SDF và đối chiếu PPA | Bảng 6.3 và 6.4 (còn giới hạn công suất tại TT và FF) |
+| 5.1.1 | Vector giảng viên | So sánh 1025 đầu ra với kết quả kỳ vọng | 1025/1025 đúng |

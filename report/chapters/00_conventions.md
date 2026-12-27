@@ -1,5 +1,7 @@
 # CONVENTIONS AND TERMINOLOGY
 
+Bảng 0.1 giải thích các thuật ngữ và ký hiệu viết tắt dùng trong báo cáo.
+
 **Bảng 0.1.** Thuật ngữ và ký hiệu viết tắt sử dụng trong báo cáo
 
 | Thuật ngữ | Ý nghĩa |
@@ -32,16 +34,16 @@
 | MMMC (Multi-Mode Multi-Corner) | Phân tích thiết kế ở nhiều chế độ và góc hoạt động. |
 | PVT (Process, Voltage, Temperature) | Điều kiện công nghệ, điện áp và nhiệt độ. |
 | SS / TT / FF (PVT Corners) | Slow-Slow, Typical-Typical và Fast-Fast tương ứng với góc chậm, danh định và nhanh của cặp transistor NMOS và PMOS. |
-| STA (Static Timing Analysis) | Phân tích thời gian tĩnh kiểm tra điều kiện Setup và Hold trên toàn bộ đường dẫn dữ liệu. |
+| STA (Static Timing Analysis) | Phân tích thời gian tĩnh kiểm tra điều kiện Setup và Hold trên các đường có ràng buộc theo từng chế độ hoạt động. |
 | CTS (Clock Tree Synthesis) | Tổng hợp Clock Tree nhằm phân phối tín hiệu `clk` tới mọi Flip-Flop với Clock Skew và độ trễ được kiểm soát chặt. |
 | DRC (Design Rule Check) | Kiểm tra quy tắc thiết kế hình học của xưởng đúc đối với layout vật lý trước khi xuất GDSII. |
-| GLS / SDF | Mô phỏng mức cổng sau layout (Gate-Level Simulation) có gán tệp trễ chuẩn (Standard Delay Format). |
-| VCD (Value Change Dump) | Tệp ghi nhận lịch sử chuyển mức logic thực tế dùng để ước lượng công suất động sau layout. |
-| FF (Flip-Flop) | Phần tử nhớ tuần tự 1 bit kích hoạt theo cạnh lên xung nhịp. |
+| GLS / SDF | GLS mô phỏng netlist mức cổng; SDF chứa thông tin trễ có thể nạp kèm khi mô phỏng. |
+| VCD (Value Change Dump) | Tệp ghi nhận lịch sử chuyển mức logic theo thời gian dùng để ước lượng công suất động (trước placement và sau layout). |
+| FF (Flip-Flop) | Phần tử nhớ tuần tự 1 bit kích hoạt theo cạnh lên xung nhịp (phân biệt với góc PVT nhanh bằng cách viết 57 FF và góc FF). |
 | DUT (Device Under Test) | Khối thiết kế đang được kiểm chứng (`viterbi_top`) trong testbench. |
 | PDK (Process Design Kit) | Bộ dữ liệu công nghệ chế tạo gồm thư viện cell, quy tắc hình học và tệp trích xuất ký sinh (SkyWater 130 nm). |
 | GDSII | Định dạng tệp layout nhị phân cuối cùng xuất cho bước chế tạo chip. |
 | LVS (Layout Versus Schematic) | Kiểm tra đối chiếu tương đương giữa netlist trích xuất từ layout GDSII và netlist gốc. |
-| ML (Maximum Likelihood) | Tiêu chí giải mã hợp lý cực đại, chọn đường đi có tổng khoảng cách Hamming nhỏ nhất. |
+| ML (Maximum Likelihood) | Tiêu chí giải mã hợp lý cực đại; trên kênh BSC có xác suất đảo bit p < 0,5, tiêu chí này tương đương chọn đường đi có tổng khoảng cách Hamming nhỏ nhất. |
 | II (Initiation Interval) | Khoảng cách tối thiểu (tính bằng chu kỳ `clk`) giữa hai lần bắt đầu giải mã hai khung liên tiếp. |
 | Processing Latency / Frame Latency | Từ lúc nhận yêu cầu đến khi `output_done` có hiệu lực (9 chu kỳ) hoặc đến cạnh chốt dữ liệu ở phía nhận (10 chu kỳ). |

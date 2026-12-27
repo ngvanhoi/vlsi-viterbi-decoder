@@ -272,6 +272,10 @@ def append_inline_runs(
 def _add_text_run(paragraph, s: str, font_size_pt: Optional[float], bold: bool, italic: bool) -> None:
     if not s:
         return
+    # Keep references and measured values together when the line wraps.
+    if paragraph.style.name == "Normal" and font_size_pt is None:
+        s = re.sub(r"\b(Hình|Bảng) (?=\d+\.\d+)", r"\1" + "\u00a0", s)
+        s = re.sub(r"(?<=\d) (?=(?:ps|ns|µs|mW|µW|MHz|FF|µm²?)\b)", "\u00a0", s)
     r = paragraph.add_run(s)
     r.font.name = "Times New Roman"
     if font_size_pt is not None:
@@ -565,7 +569,7 @@ def _add_seq_caption(
         is_heading_or_caption=True,
     )
 
-    if use_seq or _INCLUDE_ALL_TOT:
+    if use_seq or _INCLUDE_ALL_TOT or (kind == "Bảng" and chap_str == "0"):
         bid, bname = tracker.next_bmk("_Toc")
         _wrap_paragraph_bookmark(p, bid, bname)
         plain_cap = _clean_plain_math(caption_text)
@@ -608,6 +612,7 @@ def _compute_col_widths_dxa(rows: List[List[str]], ncols: int, total_dxa: int = 
         ("Thông số critical path (Genus, SS)", "Kiến trúc Baseline"): (30, 35, 35),
         ("Module", "Số cell"): (21, 9, 13, 14, 13, 14, 16),
         ("Khối (Module)", "Pin hợp lệ"): (22, 10, 13, 18, 13, 13, 11),
+        ("Nhóm độ phủ", "Số bin đạt / Tổng"): (18, 17, 13, 52),
     }
     ratios = layouts.get(tuple(rows[0][:2]))
     if rows[0][:2] == ["Tín hiệu", "Độ rộng"] and any(
@@ -679,6 +684,7 @@ def _add_markdown_table(
         tblGrid.append(gc)
 
     cell_font = 10.0 if ncols >= 7 else (11.0 if ncols >= 5 else 12.0)
+    padding = 20 if rows[0][:3] == ["Phiên bản", "FF", "Cell"] else 80
     short_table = len(rows) <= 8
     ppa_summary = rows[0][:2] == ["Nhóm chỉ tiêu", "Thông số chi tiết"]
     spacing = Pt(0) if ppa_summary or rows[0][:2] == ["Khối", "Thanh ghi nội"] else Pt(1.5)
@@ -699,7 +705,7 @@ def _add_markdown_table(
             cell = row.cells[c_idx]
             tcPr = cell._tc.get_or_add_tcPr()
             _insert_in_schema_order(tcPr, parse_xml(f'<w:tcW {nsdecls("w")} w:w="{col_widths[c_idx]}" w:type="dxa"/>'), TCPR_ORDER)
-            _set_cell_margins(cell, top=55, bottom=55, left=80, right=80)
+            _set_cell_margins(cell, top=55, bottom=55, left=padding, right=padding)
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
 
             p = cell.paragraphs[0]
@@ -960,9 +966,10 @@ def _make_toc_hyperlink(title: str, bmk_name: str, *, bold: bool = False, page_p
     r_tab.append(OxmlElement("w:tab"))
     hl.append(r_tab)
 
+    page_format = r" \* roman" if title.startswith(("CONVENTIONS AND TERMINOLOGY", "Bảng 0.")) else ""
     for fc_type, instr, val in [
         ("begin", None, None),
-        (None, f" PAGEREF {bmk_name} \\h ", None),
+        (None, f" PAGEREF {bmk_name} \\h{page_format} ", None),
         ("separate", None, None),
         (None, None, page_placeholder),
         ("end", None, None),
@@ -1450,8 +1457,6 @@ def append_markdown_file(
                 _insert_in_schema_order(ppr, numPr, PPR_ORDER)
                 ind = parse_xml(f'<w:ind {nsdecls("w")} w:left="0" w:firstLine="0"/>')
                 _insert_in_schema_order(ppr, ind, PPR_ORDER)
-                if title.startswith("A.4. ") and md_path.name.startswith("09_phu_luc"):
-                    p.paragraph_format.page_break_before = True
                 toc_label = _clean_plain_math(title)
             else:
                 tracker.h2_idx += 1
@@ -1508,10 +1513,10 @@ def append_markdown_file(
                 use_seq=use_seq, keep_with_next=True,
             )
             if cap_desc in {
-                "Critical path của Baseline đến output_data[5] tại SS",
-                "Critical path từ fsm_controller đến smu_re tại SS",
+                "Critical path của Baseline (V1) đến output_data[2] tại SS",
+                "Critical path của V5 từ fsm_controller đến smu_re tại SS",
                 "Tổng hợp kết quả Physical Verification và SDF GLS",
-                "Tổng hợp kết quả PPA sau layout của viterbi_top",
+                "Tổng hợp kết quả PPA sau layout của viterbi_top (V5)",
             }:
                 doc.paragraphs[-1].paragraph_format.page_break_before = True
             tbl_count += 1
@@ -1672,6 +1677,11 @@ def append_markdown_file(
         para_text = " ".join(para_lines)
         if md_path.name.startswith("09_phu_luc") and "physical_design/macro_flow/reports/" in para_text:
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        if para_text.startswith(("Bảng 2.4 liệt kê", "Tổng số bit thanh ghi mức RTL",
+                                 "Bảng 4.4 tổng hợp", "Hình 5.6 tổng hợp", "Để xem từng giai đoạn")):
+            p.paragraph_format.keep_with_next = True
+        if para_text.startswith(("So với V2, V3 giảm", "Với mỗi trạng thái đích, `surv_dec[i]`")):
+            p.paragraph_format.keep_together = True
         if len(para_text) <= 220 and para_text.endswith(":"):
             peek_idx = i
             while peek_idx < n and not lines[peek_idx].strip():
@@ -1875,6 +1885,9 @@ def build_report(
         total_tbls += tc
 
     populate_dynamic_lists(doc, tracker)
+    # Section 1 already specifies lowerRoman and has a separate cover footer.
+    front_footer = doc.sections[0].footer.paragraphs[0]
+    _append_field_run(front_footer, r"PAGE \* roman", "ii")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path))
     print(

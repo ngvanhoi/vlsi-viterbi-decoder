@@ -1,6 +1,6 @@
 # 3. RTL ARCHITECTURE AND DETAILED DESIGN
 
-Chương 3 trình bày thiết kế RTL của bản Baseline theo cấu trúc đặc tả phần cứng chuẩn [6], từ 6 cổng tín hiệu cố định và sơ đồ khối tổng thể của `viterbi_top` đến thiết kế chi tiết 5 khối (`fsm_controller`, `bmu`, `acsu`, `smu_re`, `min_selector`) cùng thống kê tài nguyên thanh ghi. Phân tích điểm nghẽn PPA sau tổng hợp và các bước tối ưu sang bản Tối ưu được trình bày tại Chương 5.
+Chương 3 mô tả kiến trúc Baseline (V1) làm mốc so sánh, trình bày giao diện, chức năng và giản đồ thời gian của `viterbi_top` cùng 5 khối con (`fsm_controller`, `bmu`, `acsu`, `smu_re`, `min_selector`) theo bố cục đặc tả IP, kèm thống kê tài nguyên thanh ghi. Code RTL chính thức trong gói nộp là bản V5, gồm bốn thay đổi trình bày ở Chương 5.
 
 ## 3.1. Top-Level Architecture and Interfaces
 
@@ -30,9 +30,9 @@ Chức năng của từng khối được tóm tắt trong Bảng 3.1.
 
 Quá trình giải mã một khung 16 bit diễn ra qua ba pha liên tiếp như sau:
 
-* **Khởi tạo khung (C2):** Ở cạnh lên cuối C1, FSM nhận yêu cầu nếu `viterbi_enable = 1`. Trong C2, FSM đặt `init = 1`. Tại cạnh lên cuối C2, `fsm_controller` chốt `input_data[15:0]`, `acsu` khởi tạo PM và `smu_re` xóa lịch sử đường đi tại $t_0$.
-* **Giải mã 8 chu kỳ (C3 tới C10):** Trong 8 chu kỳ tiếp theo (`en = 1`), `fsm_controller` lần lượt trích từng cặp 2 bit `rx_pair[1:0]` theo thứ tự MSB-first đưa tới `bmu` để tính `bm_00..bm_11`. Ở mỗi chu kỳ, `acsu` cộng các giá trị BM vào PM hiện tại, chọn survivor path cho từng trạng thái để cập nhật PM và xuất 4 bit quyết định `surv_dec[3:0]`, đồng thời `smu_re` cập nhật 4 thanh ghi survivor path 8 bit theo `surv_dec[3:0]`.
-* **Xuất kết quả (C11):** Kết thúc bước thứ 8, `min_selector` so sánh 4 PM cuối cùng để xuất bản tin giải mã 8 bit ứng với trạng thái có PM nhỏ nhất ra `output_data[7:0]` và `fsm_controller` đưa `output_done` lên mức 1 báo hoàn tất.
+* Khởi tạo khung (C2): Ở cạnh lên cuối C1, FSM nhận yêu cầu nếu `viterbi_enable = 1`. Trong C2, FSM đặt `init = 1`. Tại cạnh lên cuối C2, `fsm_controller` chốt `input_data[15:0]`, `acsu` khởi tạo PM và `smu_re` xóa lịch sử đường đi tại $t_0$.
+* Giải mã 8 chu kỳ (C3 tới C10): Trong 8 chu kỳ tiếp theo (`en = 1`), `fsm_controller` lần lượt trích từng cặp 2 bit `rx_pair[1:0]` theo thứ tự MSB-first đưa tới `bmu` để tính `bm_00..bm_11`. Ở mỗi chu kỳ, `acsu` cộng các giá trị BM vào PM hiện tại, chọn survivor path cho từng trạng thái để cập nhật PM và xuất 4 bit quyết định `surv_dec[3:0]`, đồng thời `smu_re` cập nhật 4 thanh ghi survivor path 8 bit theo `surv_dec[3:0]`.
+* Xuất kết quả (C11): Kết thúc bước thứ 8, `min_selector` so sánh 4 PM cuối cùng để xuất bản tin giải mã 8 bit ứng với trạng thái có PM nhỏ nhất ra `output_data[7:0]` và `fsm_controller` đưa `output_done` lên mức 1 báo hoàn tất.
 
 Toàn bộ các dây nối giữa 5 khối và 6 cổng vào/ra của `viterbi_top` được tổng hợp trong Bảng 3.2.
 
@@ -77,10 +77,10 @@ Hoạt động theo từng chu kỳ `clk` của `viterbi_top` được minh họ
 
 Trình tự hoạt động chuẩn từ C0 tới C12 gồm các giai đoạn sau:
 
-* **Reset (C0):** Khi `rstn = 0`, mạch đưa ngay `output_done = 0` và `output_data = 8'h00`. Sau khi đưa `rstn` lên mức 1 (deassert reset) ổn định trước cạnh lên cuối C0, mạch sẵn sàng nhận lệnh kích hoạt ở C1.
-* **Kích hoạt và chốt khung (C1 tới C2):** Ở C1, mạch ngoài đặt `viterbi_enable = 1` cùng khung mã hóa `input_data[15:0]` (`0xEF52`). Cạnh lên cuối C1 lấy mẫu `viterbi_enable = 1` để chuyển sang trạng thái nạp khung `ST_LOAD` (C2), sau đó cạnh lên cuối C2 mới chốt `input_data[15:0]` vào thanh ghi nội. Vì vậy `input_data[15:0]` phải giữ ổn định trong cả C1 và C2; từ C3 trở đi bus đầu vào có thể thay đổi tự do (Don't Care).
-* **Giải mã tuần tự 8 bước (C3 tới C10):** Đầu C3, các thanh ghi PM chứa giá trị khởi tạo tại $t_0$. Trong C3, bộ giải mã xử lý cặp bit đầu tiên và chốt kết quả $t_1$ ở cạnh lên đầu C4. C4 xử lý cặp thứ hai để chuyển từ $t_1$ sang $t_2$. Tương tự, C10 xử lý cặp thứ tám và kết quả $t_8$ có ở đầu C11. Trong quá trình nạp và giải mã (C2 tới C10), `output_done = 0`, còn giá trị trên `output_data[7:0]` (01, 02, ..., 4D) ở kiến trúc Baseline là đầu ra tổ hợp trung gian và chưa hợp lệ.
-* **Xuất kết quả và Latency (C11 tới C12):** Tại cạnh lên `clk` bắt đầu chu kỳ C11 (sau **9 chu kỳ** kể từ cạnh cuối C1), mạch đưa `output_done` lên mức 1 trong đúng 1 chu kỳ (C11) và xuất bản tin hợp lệ `0x9A` trên `output_data[7:0]`. Mạch ngoài lấy mẫu `output_data[7:0]` tại cạnh lên cuối C11, tương ứng Frame Latency bằng **10 chu kỳ** `clk` kể từ cạnh lên cuối C1. Sang C12, `output_done` trở về 0, còn `output_data[7:0]` tiếp tục giữ giá trị `0x9A` cho đến khi bắt đầu giải mã khung mới hoặc reset.
+* Reset (C0): Khi `rstn = 0`, mạch đưa ngay `output_done = 0` và `output_data = 8'h00`. Trong phép thử mẫu EF52 (`tb/tb_top/tb_viterbi_top.v`), `rstn` giữ mức 0 qua cạnh lên cuối C0 (5 ns) rồi lên mức 1 ở cạnh xuống 10 ns; mạch nhận `viterbi_enable = 1` ở cạnh lên 15 ns (cuối C1) và chốt `input_data` ở cạnh lên 25 ns (cuối C2).
+* Kích hoạt và chốt khung (C1 tới C2): Bên gửi đặt `input_data[15:0]` (`0xEF52`) cùng `viterbi_enable = 1` và giữ ổn định đến sau cạnh chốt cuối C2. Mạch lấy mẫu `viterbi_enable` ở cạnh lên cuối C1 để chuyển sang `ST_LOAD` (C2), sau đó chốt `input_data[15:0]` vào thanh ghi nội ở cạnh lên cuối C2; từ C3 trở đi bus đầu vào có thể thay đổi tự do (Don't Care).
+* Giải mã tuần tự 8 bước (C3 tới C10): Đầu C3, các thanh ghi PM chứa giá trị khởi tạo tại $t_0$. Trong C3, bộ giải mã xử lý cặp bit đầu tiên và chốt kết quả $t_1$ ở cạnh lên đầu C4. C4 xử lý cặp thứ hai để chuyển từ $t_1$ sang $t_2$. Tương tự, C10 xử lý cặp thứ tám và kết quả $t_8$ có ở đầu C11. Trong quá trình nạp và giải mã (C2 tới C10), `output_done = 0`, còn giá trị trên `output_data[7:0]` (01, 02, ..., 4D) ở kiến trúc Baseline là đầu ra tổ hợp trung gian và chưa hợp lệ.
+* Xuất kết quả và Latency (C11 tới C12): Tại cạnh lên `clk` bắt đầu chu kỳ C11 (sau 9 chu kỳ kể từ cạnh cuối C1), mạch đưa `output_done` lên mức 1 trong đúng 1 chu kỳ (C11) và xuất bản tin hợp lệ `0x9A` trên `output_data[7:0]`. Mạch ngoài lấy mẫu `output_data[7:0]` tại cạnh lên cuối C11, tương ứng Frame Latency bằng 10 chu kỳ `clk` kể từ cạnh lên cuối C1. Sang C12, `output_done` trở về 0, còn `output_data[7:0]` tiếp tục giữ giá trị `0x9A` cho đến khi bắt đầu giải mã khung mới hoặc reset.
 
 Các trường hợp biên của `viterbi_top` được xử lý theo quy ước trong Bảng 3.4.
 
@@ -141,9 +141,9 @@ Các tín hiệu nội bộ (internal signals) của khối `fsm_controller` đ�
 
 Khối `fsm_controller` dùng Moore FSM 3 khối tách biệt để tránh truyền trực tiếp glitch từ `viterbi_enable` tới các đầu ra điều khiển. Trong Bảng 3.6, `next_state` khai báo kiểu `reg` để gán trong `always @(*)` nhưng được gán trên mọi nhánh nên tổng hợp thành mạch tổ hợp.
 
-* **Thanh ghi trạng thái (State Reg [1:0]):** Đặt về `ST_IDLE` bất đồng bộ khi `rstn = 0` và chuyển trạng thái đồng bộ tại cạnh lên `clk` khi `rstn = 1`.
-* **Đầu ra Moore:** Ba tín hiệu điều khiển `output_done`, `init`, `en` được tạo trực tiếp bằng mạch tổ hợp chỉ phụ thuộc vào trạng thái hiện tại (Bảng 3.7).
-* **Hàm chuyển trạng thái:** Quy tắc mã hóa `localparam [1:0]` được quy định trong Bảng 3.7 và hàm chuyển trạng thái theo đúng sơ đồ Hình 3.3 được đặc tả trong Bảng 3.8.
+* Thanh ghi trạng thái (State Reg [1:0]): Đặt về `ST_IDLE` bất đồng bộ khi `rstn = 0` và chuyển trạng thái đồng bộ tại cạnh lên `clk` khi `rstn = 1`.
+* Đầu ra Moore: Ba tín hiệu điều khiển `output_done`, `init`, `en` được tạo trực tiếp bằng mạch tổ hợp chỉ phụ thuộc vào trạng thái hiện tại (Bảng 3.7).
+* Hàm chuyển trạng thái: Quy tắc mã hóa `localparam [1:0]` được quy định trong Bảng 3.7 và hàm chuyển trạng thái theo đúng sơ đồ Hình 3.3 được đặc tả trong Bảng 3.8.
 
 **Bảng 3.7.** Mã hóa trạng thái và đầu ra Moore của fsm_controller
 
@@ -189,8 +189,8 @@ Hoạt động theo chu kỳ `clk` của `fsm_controller` với khung ví dụ `
 
 Hình 3.5 cho thấy hai đặc tính của `fsm_controller`:
 
-* **Hiệu lực đầu ra Moore:** Các tín hiệu `init`, `en` và `output_done` chuyển mức ngay sau cạnh lên `clk` cập nhật State Reg và giữ ổn định trọn chu kỳ tương ứng (`init = 1` tại C2, `en = 1` từ C3 tới C10, `output_done = 1` tại C11).
-* **Bỏ qua kích hoạt khi đang bận:** Khi đang ở `ST_DECODE` (như xung `viterbi_enable = 1` kèm `0xAAAA` tại C6), `fsm_controller` bỏ qua kích hoạt mới để `step_cnt` tiếp tục đếm từ 0 tới 7 và `in_shift_reg` dịch trái hết 8 cặp `rx_pair[1:0]`.
+* Hiệu lực đầu ra Moore: Các tín hiệu `init`, `en` và `output_done` chuyển mức ngay sau cạnh lên `clk` cập nhật State Reg và giữ ổn định trọn chu kỳ tương ứng (`init = 1` tại C2, `en = 1` từ C3 tới C10, `output_done = 1` tại C11).
+* Bỏ qua kích hoạt khi đang bận: Khi đang ở `ST_DECODE` (như xung `viterbi_enable = 1` kèm `0xAAAA` tại C6), `fsm_controller` bỏ qua kích hoạt mới để `step_cnt` tiếp tục đếm từ 0 tới 7 và `in_shift_reg` dịch trái hết 8 cặp `rx_pair[1:0]`.
 
 ## 3.3. bmu
 
@@ -325,8 +325,8 @@ Chẳng hạn, đích `01` có $a=0$ và $b=1$. Hai tiền nhiệm là `10` và 
 
 Trong ví dụ ở mục 2.1.2, tại $t_3$, nút ACS của $S_{00}$ chọn nhánh từ $S_{01}$ nên `surv_dec[0] = 1`. Bảng 3.15 và Bảng 3.16 mô tả kết nối và quy tắc chọn nhánh cho cả bốn nút ACS:
 
-* **Cấu trúc nút ACS:** Gồm hai bộ cộng không dấu 5 bit tính `SumA` và `SumB`, một bộ so sánh `SumA > SumB` và một MUX 2:1.
-* **Quy tắc chọn nhánh và phá hòa:** Khi `SumA <= SumB`, bộ so sánh xuất `surv_dec[i] = 0` để chọn nhánh A (predecessor state nhỏ hơn) qua đầu vào 0 của MUX 2:1; khi `SumA > SumB`, đầu ra `surv_dec[i] = 1` chọn nhánh B qua đầu vào 1.
+* Cấu trúc nút ACS: Gồm hai bộ cộng không dấu 5 bit tính `SumA` và `SumB`, một bộ so sánh `SumA > SumB` và một MUX 2:1.
+* Quy tắc chọn nhánh và phá hòa: Khi `SumA <= SumB`, bộ so sánh xuất `surv_dec[i] = 0` để chọn nhánh A (predecessor state nhỏ hơn) qua đầu vào 0 của MUX 2:1; khi `SumA > SumB`, đầu ra `surv_dec[i] = 1` chọn nhánh B qua đầu vào 1.
 
 **Bảng 3.15.** Kết nối hai nhánh hội tụ trên 4 nút của khối acsu
 
@@ -358,13 +358,13 @@ Quy tắc cập nhật 4 thanh ghi `pm_s00[4:0]..pm_s11[4:0]` theo cạnh lên `
 
 Ở kiến trúc Baseline, việc chọn giá trị khởi tạo PM = 16 và độ rộng 5 bit dựa trên ba phân tích sau:
 
-* **Khởi tạo PM = 16 để cố định trạng thái xuất phát $S_{00}$:** Bộ mã hóa luôn bắt đầu tại $S_{00}$ ở mốc $t_0$. Trong 8 bước giải mã, mỗi bước BM lớn nhất bằng 2 nên mọi đường đi xuất phát từ $S_{00}$ có tổng PM sau 8 bước không vượt quá $8 \times 2 = 16$. Khi khởi tạo `pm_s00 = 0` và 3 trạng thái còn lại bằng 16, mọi đường đi không hợp lệ (invalid paths, không xuất phát từ $S_{00}$) luôn có $\mathrm{PM} \ge 16$.
-* **Các đường đi không hợp lệ bị loại hoàn toàn sau bước $t_2$:** Ở bước $t_1$, từ $S_{00}$ chỉ đi tới được $S_{00}$ và $S_{10}$, còn $S_{01}, S_{11}$ chỉ nhận đường đi từ các trạng thái có PM khởi tạo bằng 16 nên tại bước này có PM tối đa bằng 17. Với mọi cặp 2 bit thu `rx_pair[1:0]`, khoảng cách Hamming nhỏ nhất tới hai nhãn nhánh `2'b10` và `2'b01` không vượt quá 1. Tới bước $t_2$, các đường đi xuất phát từ $S_{00}$ đã đi tới đủ cả 4 trạng thái với $\mathrm{PM} \le 2 + 2 = 4 < 16$, nên toàn bộ đường đi không hợp lệ bị loại sau $t_2$.
-* **Vì sao 5 bit không bị tràn:** Trước khi so sánh tại bước $t_2$, phép cộng trung gian lớn nhất có thể xảy ra là $17 + 2 = 19$ (`SumA` hoặc `SumB`). Tại bước $t_2$, giá trị PM của cả 4 trạng thái đều không vượt quá 4. Đến cuối khung, PM không vượt quá 16. Vì $2^4 - 1 = 15 < 19 \le 2^5 - 1 = 31$, cần ít nhất 5 bit không dấu để biểu diễn đầy đủ các tổng ứng viên của Baseline mà không cần mạch bão hòa (saturation).
+* Khởi tạo PM = 16 để cố định trạng thái xuất phát $S_{00}$: Bộ mã hóa luôn bắt đầu tại $S_{00}$ ở mốc $t_0$. Trong 8 bước giải mã, mỗi bước BM lớn nhất bằng 2 nên mọi đường đi xuất phát từ $S_{00}$ có tổng PM sau 8 bước không vượt quá $8 \times 2 = 16$. Khi khởi tạo `pm_s00 = 0` và 3 trạng thái còn lại bằng 16, mọi đường đi không hợp lệ (invalid paths, không xuất phát từ $S_{00}$) luôn có $\mathrm{PM} \ge 16$.
+* Các đường đi không hợp lệ bị loại hoàn toàn sau bước $t_2$: Ở bước $t_1$, từ $S_{00}$ chỉ đi tới được $S_{00}$ và $S_{10}$, còn $S_{01}, S_{11}$ chỉ nhận đường đi từ các trạng thái có PM khởi tạo bằng 16 nên tại bước này có PM tối đa bằng 17. Với mọi cặp 2 bit thu `rx_pair[1:0]`, khoảng cách Hamming nhỏ nhất tới hai nhãn nhánh `2'b10` và `2'b01` không vượt quá 1. Tới bước $t_2$, các đường đi xuất phát từ $S_{00}$ đã đi tới đủ cả 4 trạng thái với $\mathrm{PM} \le 2 + 2 = 4 < 16$, nên toàn bộ đường đi không hợp lệ bị loại sau $t_2$.
+* Vì sao 5 bit không bị tràn: Trước khi so sánh tại bước $t_2$, phép cộng trung gian lớn nhất có thể xảy ra là $17 + 2 = 19$ (`SumA` hoặc `SumB`). Tại bước $t_2$, giá trị PM của cả 4 trạng thái đều không vượt quá 4. Đến cuối khung, PM không vượt quá 16. Vì $2^4 - 1 = 15 < 19 \le 2^5 - 1 = 31$, cần ít nhất 5 bit không dấu để biểu diễn đầy đủ các tổng ứng viên của Baseline mà không cần mạch bão hòa (saturation).
 
 ### 3.4.4. Timing
 
-Hình 3.9 minh họa 4 giá trị thanh ghi `pm_s00..pm_s11[4:0]` và vector quyết định tổ hợp `surv_dec[3:0]` theo từng chu kỳ `clk` với khung `0xEF52` (trong đó `bm[00..11]` ghi gọn 4 chữ số theo thứ tự `bm_00, bm_01, bm_10, bm_11`).
+Trong C3, `acsu` dùng PM đã chốt tại $t_0$ để tính tổ hợp `surv_dec`; tại cạnh lên cuối C3, `acsu` chốt PM tại $t_1$ và `smu_re` cập nhật chuỗi bit theo nhánh vừa chọn. Hình 3.9 minh họa 4 giá trị thanh ghi `pm_s00..pm_s11[4:0]` và vector quyết định tổ hợp `surv_dec[3:0]` theo từng chu kỳ `clk` với khung `0xEF52` (trong đó `bm[00..11]` ghi gọn 4 chữ số theo thứ tự `bm_00, bm_01, bm_10, bm_11`).
 
 ![Timing diagram cập nhật Path Metric của khối acsu](../diagrams/fig_3_9_acsu_timing.png)
 
@@ -372,10 +372,10 @@ Hình 3.9 minh họa 4 giá trị thanh ghi `pm_s00..pm_s11[4:0]` và vector quy
 
 Diễn biến cập nhật Path Metric trên Hình 3.9 qua từng pha:
 
-* **Tín hiệu quyết định tổ hợp (C3 tới C10):** Vector `surv_dec[3:0]` được tính tổ hợp từ `pm_s00..pm_s11` và `bm_00..11` trong mỗi chu kỳ `en = 1`, sẵn sàng trước cạnh lên `clk` để `acsu` và `smu_re` cập nhật đồng thời.
-* **Cập nhật PM từ C3 đến C5.** Đầu C3, `acsu` nạp PM theo thứ tự $S_{00}, S_{01}, S_{10}, S_{11}$ với giá trị `[0, 16, 16, 16]`. Bước $t_1$ xử lý cặp `11`, nên BM của các nhãn `00, 01, 10, 11` lần lượt là `[2, 1, 1, 0]`. Với đích $S_{10}$, nút ACS chọn $\min(0+0,16+2)=0$. Đầu C4, bốn PM là `[2, 17, 0, 17]`.
+* Tín hiệu quyết định tổ hợp (C3 tới C10): Vector `surv_dec[3:0]` được tính tổ hợp từ `pm_s00..pm_s11` và `bm_00..11` trong mỗi chu kỳ `en = 1`, sẵn sàng trước cạnh lên `clk` để `acsu` và `smu_re` cập nhật đồng thời.
+* Cập nhật PM từ C3 đến C5. Đầu C3, `acsu` nạp PM theo thứ tự $S_{00}, S_{01}, S_{10}, S_{11}$ với giá trị `[0, 16, 16, 16]`. Bước $t_1$ xử lý cặp `11`, nên BM của các nhãn `00, 01, 10, 11` lần lượt là `[2, 1, 1, 0]`. Với đích $S_{10}$, nút ACS chọn $\min(0+0,16+2)=0$. Đầu C4, bốn PM là `[2, 17, 0, 17]`.
 * Ở $t_2$, cặp nhận là `10`. Hai nhánh đến $S_{01}$ từ $S_{10}$ và $S_{11}$ có nhãn `10` và `01`, nên PM mới là $\min(0+0,17+2)=0$. Tại C5, bốn PM là `[3, 0, 3, 2]` và mọi đường xuất phát sai đã bị loại. Tại C6, PM đổi thành `[0, 3, 2, 3]`. Trên waveform, kết quả bước $t_k$ xuất hiện ở đầu chu kỳ $C_{k+3}$ với $1 \le k \le 8$.
-* **Kết thúc khung (C11):** Tại C11, khung kết thúc với trạng thái $S_{01}$ có PM nhỏ nhất (`pm_s01 = 0`).
+* Kết thúc khung (C11): Tại C11, khung kết thúc với trạng thái $S_{01}$ có PM nhỏ nhất (`pm_s01 = 0`).
 
 ## 3.5. smu_re
 
@@ -418,7 +418,7 @@ Các tín hiệu nội bộ (internal signals) tổ hợp của khối `smu_re` 
 
 ### 3.5.3. Operation and Logic
 
-Với mỗi trạng thái đích, `surv_dec[i]` điều khiển MUX 2:1 để chọn lịch sử đường đi của một trong hai trạng thái tiền nhiệm. Khối `smu_re` lấy 7 bit thấp `[6:0]` của lịch sử đã chọn và ghép bit mới ($u = 0$ cho $S_{00}, S_{01}$ và $u = 1$ cho $S_{10}, S_{11}$) vào vị trí `[0]` theo Bảng 3.20. Ở bước $t_3$ trong ví dụ tại mục 2.1.2, `surv_dec[0]` chọn lịch sử `10` của $S_{01}$, còn trạng thái đích $S_{00}$ xác định bit 0 ghép vào cuối chuỗi.
+Với mỗi trạng thái đích, `surv_dec[i]` điều khiển MUX 2:1 để chọn lịch sử đường đi của một trong hai trạng thái tiền nhiệm. Khối `smu_re` lấy các bit `[6:0]` của lịch sử đã chọn và ghép bit mới ($u = 0$ cho $S_{00}, S_{01}$ và $u = 1$ cho $S_{10}, S_{11}$) vào vị trí `[0]` theo Bảng 3.20. Ở bước $t_3$ trong ví dụ tại mục 2.1.2, `surv_dec[0]` chọn lịch sử `10` của $S_{01}$, còn trạng thái đích $S_{00}$ xác định bit 0 ghép vào cuối chuỗi.
 
 **Bảng 3.20.** Quy tắc chọn và dịch bit trong smu_re
 
@@ -450,8 +450,8 @@ Quá trình cập nhật song song 4 thanh ghi `hist_s00..hist_s11[7:0]` theo `s
 
 Diễn biến cập nhật thanh ghi trên Hình 3.11 gồm hai giai đoạn:
 
-* **Xóa đồng bộ (C2 tới đầu C3):** Khi `init = 1` trong C2, cạnh lên `clk` cuối C2 (đầu C3) xóa đồng bộ cả 4 thanh ghi về `8'h00`.
-* **Dịch và ghép bit (C3 tới C11):** Trong C3–C10, `en = 1`. Cuối mỗi chu kỳ, `smu_re` ghép bit mới vào bên phải lịch sử do `surv_dec[3:0]` chọn (Hình 3.11). Đến đầu C11, bit đầu tiên (`k = 0`) nằm ở vị trí `[7]` và bit cuối (`k = 7`) nằm ở vị trí `[0]`. Bốn thanh ghi có giá trị `[98, 9A, 99, 9B]`.
+* Xóa đồng bộ (C2 tới đầu C3): Khi `init = 1` trong C2, cạnh lên `clk` cuối C2 (đầu C3) xóa đồng bộ cả 4 thanh ghi về `8'h00`.
+* Dịch và ghép bit (C3 tới C11): Trong C3–C10, `en = 1`. Cuối mỗi chu kỳ, `smu_re` ghép bit mới vào bên phải lịch sử do `surv_dec[3:0]` chọn (Hình 3.11). Đến đầu C11, bit đầu tiên (`k = 0`) nằm ở vị trí `[7]` và bit cuối (`k = 7`) nằm ở vị trí `[0]`. Bốn thanh ghi có giá trị `[98, 9A, 99, 9B]`.
 
 Với khung `0xEF52`, bốn history tại C11 có chung tiền tố `100110`. Sáu bit cao này có thể khác nhau ở các khung khác.
 
@@ -503,8 +503,8 @@ Các tín hiệu nội bộ (internal signals) tổ hợp của khối `min_sele
 
 Tầng thứ nhất so sánh song song hai cặp PM của các trạng thái $(S_{00}, S_{01})$ và $(S_{10}, S_{11})$. Tầng thứ hai so sánh hai giá trị nhỏ nhất của từng cặp. Khi hai PM bằng nhau, phép so sánh `<=` giúp `min_selector` chọn trạng thái có chỉ số nhỏ hơn (Bảng 3.24).
 
-* **Tầng 1 (CMP L1-A và CMP L1-B):** CMP L1-A kiểm tra `pm_s00 <= pm_s01` để xuất (m01, id01) với `id01 = 2'b00` nếu đúng và `2'b01` nếu sai. Tương tự, CMP L1-B kiểm tra `pm_s10 <= pm_s11` để xuất (m23, id23) với `id23 = 2'b10` hoặc `2'b11`.
-* **Tầng 2 (CMP L2):** So sánh `m01 <= m23` để chọn mã trạng thái cuối cùng `best[1:0] = (m01 <= m23) ? id01 : id23`. Do dùng phép <= ở cả hai tầng, khi xảy ra trường hợp bằng PM (tie), $S_{00}$ luôn được ưu tiên hơn $S_{01}$, $S_{10}$ ưu tiên hơn $S_{11}$, và cặp $\lbrace S_{00}, S_{01} \rbrace$ ưu tiên hơn $\lbrace S_{10}, S_{11} \rbrace$.
+* Tầng 1 (CMP L1-A và CMP L1-B): CMP L1-A kiểm tra `pm_s00 <= pm_s01` để xuất (m01, id01) với `id01 = 2'b00` nếu đúng và `2'b01` nếu sai. Tương tự, CMP L1-B kiểm tra `pm_s10 <= pm_s11` để xuất (m23, id23) với `id23 = 2'b10` hoặc `2'b11`.
+* Tầng 2 (CMP L2): So sánh `m01 <= m23` để chọn mã trạng thái cuối cùng `best[1:0] = (m01 <= m23) ? id01 : id23`. Do dùng phép <= ở cả hai tầng, khi xảy ra trường hợp bằng PM (tie), $S_{00}$ luôn được ưu tiên hơn $S_{01}$, $S_{10}$ ưu tiên hơn $S_{11}$, và cặp $\lbrace S_{00}, S_{01} \rbrace$ ưu tiên hơn $\lbrace S_{10}, S_{11} \rbrace$.
 
 **Bảng 3.24.** Quy tắc so sánh của bộ CMP trong khối min_selector
 
@@ -546,7 +546,7 @@ Các thông số Latency và Throughput của `viterbi_top` được tổng hợ
 
 Với 8 bit hữu ích mỗi 11 chu kỳ, thông lượng tối đa là (8 / 11) × 200 MHz ≈ 145,5 Mbps.
 
-### 3.7.2. RTL Register Resources
+### 3.7.2. RTL Register Summary
 
 Tổng số bit thanh ghi mức RTL của kiến trúc Baseline trong `viterbi_top` được tổng hợp trong Bảng 3.27.
 

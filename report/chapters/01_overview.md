@@ -2,7 +2,7 @@
 
 ## 1.1. Problem Statement and Design Objectives
 
-Trong truyền thông không dây và liên lạc vệ tinh, nhiễu có thể làm đảo một số bit trên kênh truyền. Với phương pháp hard-decision, bộ giải mã Viterbi chọn bản tin có từ mã khác khung nhận ở ít vị trí bit nhất [3].
+Trong truyền thông không dây và liên lạc vệ tinh, nhiễu có thể làm đảo một số bit trên kênh truyền. Với phương pháp hard-decision, bộ giải mã Viterbi chọn bản tin có từ mã khác khung nhận ở ít vị trí bit nhất.
 
 `viterbi_top` giải mã một khung 16 bit để khôi phục bản tin 8 bit. Bộ giải mã sử dụng mã tích chập có độ dài ràng buộc $K = 3$, tỷ lệ mã $R = 1/2$ và hai đa thức sinh $G_1(x) = x^2 + x + 1$, $G_2(x) = x^2 + 1$.
 
@@ -14,7 +14,7 @@ Sơ đồ khối của `viterbi_top` cùng 6 cổng tín hiệu cố định đ�
 
 **Hình 1.1.** Sơ đồ khối của viterbi_top
 
-Ở trạng thái `ST_IDLE`, `viterbi_top` nhận yêu cầu khi `viterbi_enable = 1`. Tại cạnh lên của `clk` kết thúc `ST_LOAD`, `fsm_controller` chốt cả 16 bit của `input_data`. Trong tám chu kỳ `ST_DECODE`, khối này lần lượt đưa từng cặp bit tới `bmu` theo thứ tự MSB-first, từ `input_data[15:14]` đến `input_data[1:0]`.
+Ở trạng thái `ST_IDLE`, `viterbi_top` nhận yêu cầu khi `viterbi_enable = 1`. Tại cạnh lên của `clk` kết thúc `ST_LOAD`, `fsm_controller` chốt cả 16 bit của `input_data`. Trong tám chu kỳ `ST_DECODE`, khối này lần lượt đưa từng cặp bit tới `bmu` theo thứ tự MSB-first, từ `input_data[15:14]` đến `input_data[1:0]`. Nhóm đặt cặp bit phát đầu tiên ở `input_data[15:14]`, giữ nguyên thứ tự $O_1 O_2$ trong mỗi cặp (ví dụ chuỗi `01 01 11 11 10 11` trong đề bài được xử lý theo thứ tự `11 10 11 11 01 01`).
 
 Sau tám bước giải mã, `output_done` lên mức 1 trong một chu kỳ (C11 trên Hình 3.2). Phía nhận chốt `output_data` tại cạnh lên của `clk` kết thúc chu kỳ này.
 
@@ -30,7 +30,7 @@ Các yêu cầu chức năng của bộ giải mã được liệt kê trong B�
 | Kết quả giải mã | Giải mã mọi khung mã hóa 16 bit, xuất bản tin 8 bit ứng với đường đi có tổng khoảng cách Hamming nhỏ nhất |
 | Điều khiển giải mã | Nhận yêu cầu bắt đầu qua `viterbi_enable` và báo hoàn tất bằng xung `output_done` (độ rộng 1 chu kỳ) |
 
-Đề bài [12] quy định các chỉ tiêu PPA và yêu cầu kiểm tra đầu ra theo cặp tệp vector chuẩn. Nhóm bổ sung các mẫu lỗi 1–2 bit, các tình huống biên và mục tiêu Code Coverage trong Bảng 1.2. Với hạng mục không phát sinh bin, nhóm ghi N/A.
+Đề bài quy định các chỉ tiêu PPA và yêu cầu kiểm tra đầu ra theo cặp tệp vector chuẩn. Nhóm bổ sung các mẫu lỗi 1–2 bit, các tình huống biên và mục tiêu Code Coverage trong Bảng 1.2. Với hạng mục không phát sinh bin, nhóm ghi N/A.
 
 **Bảng 1.2.** Yêu cầu phi chức năng (PPA) và tiêu chí kiểm chứng
 
@@ -40,10 +40,10 @@ Các yêu cầu chức năng của bộ giải mã được liệt kê trong B�
 | Diện tích chip (Die Area) | $\le 7000\text{ µm}^{2}$ |
 | Công suất tiêu thụ (Power) | $\le 1{,}5\text{ mW}$ |
 | Layout | Bố trí tối thiểu 5 khối chức năng trong `viterbi_top` |
-| Kiểm chứng chức năng (Directed Test) | PASS 100% với cặp tệp vector chuẩn (`output.txt` / `input.txt`), tập mẫu lỗi 1–2 bit và các trường hợp biên |
-| Độ phủ mã nguồn (Code Coverage) | Đạt 100% các tiêu chí trên DUT (Statement, Branch, FSM, Conditions, Expressions) |
+| Kiểm chứng chức năng (Directed Test) | PASS 100% với cặp tệp vector chuẩn (`output.txt` / `input.txt`), 1025 vector giảng viên, tập mẫu lỗi 1–2 bit và các trường hợp biên |
+| Độ phủ mã nguồn (Code Coverage) | Phủ tối đa các tiêu chí trên DUT (Statement, Branch, FSM, Conditions, Expressions); phân tích rõ mọi bin không thể đạt |
 
-Theo yêu cầu của bài tập 8, nhóm giữ phân cấp của năm khối khi tổng hợp để triển khai mỗi khối thành một macro ở Chương 6. Nhóm dùng 200 MHz làm mốc đánh giá PPA và khảo sát thêm các chu kỳ ngắn hơn ở mục 6.5.2. Đề bài không quy định góc PVT hay dữ liệu đầu vào khi đo công suất. Nhóm chọn TT làm góc danh định và đối chiếu với SS và FF ở mục 6.5.1. Công suất ở FF vượt giới hạn 1,5 mW.
+Theo yêu cầu của bài tập 8, nhóm giữ phân cấp của năm khối khi tổng hợp để triển khai mỗi khối thành một macro ở Chương 6. Nhóm dùng 200 MHz làm mốc đánh giá PPA; tại 200 MHz, cứ 11 chu kỳ mạch có thể nhận một khung (thông lượng bản tin tối đa khoảng $8 \times 200 / 11 \approx 145{,}5$ Mbit/s), và phép kiểm tra tại 200 MHz chưa xác định tần số cực đại $F_{\max}$. Đề bài không quy định góc PVT hay dữ liệu đầu vào khi đo công suất; nhóm chọn ba góc SS, TT và FF để đánh giá trên cùng cửa sổ 256 khung không lỗi ở mục 6.5.1. Với điều kiện này, công suất V5 sau layout tính từ VCD có SDF vượt giới hạn 1,50 mW tại góc TT và góc FF.
 
 PASS 100% nghĩa là mọi kết quả đều khớp với giá trị kỳ vọng. Với khung nhận có lỗi, testbench so sánh đầu ra của DUT với mô hình tham chiếu (Reference Model). Do bản tin 8 bit không có tail-bit, kết quả giải mã có thể khác bản tin gốc. Nhóm thống kê riêng tỷ lệ khôi phục đúng bản tin.
 
@@ -57,10 +57,10 @@ Thiết kế dùng một miền xung nhịp duy nhất `clk` trong suốt quá t
 
 Các chương tiếp theo trình bày lần lượt các bước thiết kế ASIC.
 
-* **Chương 2 (THEORETICAL BACKGROUND AND ASIC DESIGN FLOW):** Trình bày cơ sở toán học mã tích chập ($K = 3, R = 1/2$), thuật toán giải mã Viterbi, quy ước thiết kế và bộ công cụ EDA trên SkyWater 130 nm.
-* **Chương 3 (RTL ARCHITECTURE AND DETAILED DESIGN):** Đặc tả kiến trúc tổng thể, các cổng tín hiệu, giản đồ thời gian và thiết kế chi tiết 5 khối của kiến trúc Baseline (73 bit thanh ghi RTL).
-* **Chương 4 (FUNCTIONAL VERIFICATION):** Trình bày testbench tự kiểm, kết quả kiểm tra tĩnh, kiểm chứng từng khối và toàn hệ thống, waveform và độ phủ mã nguồn của Baseline.
-* **Chương 5 (LOGIC SYNTHESIS AND PPA OPTIMIZATION):** Trình bày các ràng buộc SDC/MMMC và phân tích kết quả PPA của bản Baseline. Từ đó, nhóm tối ưu kiến trúc, kiểm chứng lại RTL và tổng hợp logic giữ phân cấp cho bản Tối ưu.
-* **Chương 6 (PHYSICAL DESIGN, SIGN-OFF AND PPA EVALUATION):** Triển khai quy trình P&R phân cấp 5 khối macro (Top-Down Partitioning) trên Cadence Innovus, kiểm tra DRC/Connectivity, mô phỏng sau layout kèm SDF, đánh giá PPA và phân tích các lỗi thiết kế đã khắc phục.
-* **Chương 7 (CONCLUSION AND FUTURE WORK):** Đánh giá các chỉ tiêu thiết kế, nêu hạn chế và hướng phát triển.
-* **REFERENCES** liệt kê các tài liệu về thuật toán, kiến trúc và công cụ thiết kế.
+* Chương 2 nêu cơ sở mã tích chập ($K = 3, R = 1/2$), thuật toán Viterbi và quy trình thiết kế ASIC trên SkyWater 130 nm.
+* Chương 3 đặc tả kiến trúc Baseline (V1) gồm cổng tín hiệu, giản đồ thời gian và thiết kế chi tiết 5 khối con (73 bit thanh ghi RTL).
+* Chương 4 trình bày testbench tự kiểm, kiểm tra tĩnh, kiểm chứng từng khối và toàn hệ thống (gồm 1025 vector giảng viên) cùng độ phủ mã nguồn của V1.
+* Chương 5 đối chiếu PPA từ V1 đến V5 trên thư viện 9T và giải thích lý do chọn V5 cho bước thiết kế vật lý.
+* Chương 6 triển khai P&R phân cấp 5 khối cho V5 trên Cadence Innovus, kiểm tra DRC/Connectivity/Antenna/Placement/DRV, mô phỏng GLS có SDF và đánh giá PPA.
+* Chương 7 tổng kết các chỉ tiêu đạt và chưa đạt, nêu hạn chế và hướng phát triển.
+* Mục References liệt kê tài liệu tham khảo về thuật toán, kiến trúc và công cụ EDA.

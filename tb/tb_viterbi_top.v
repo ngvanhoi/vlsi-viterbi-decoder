@@ -41,6 +41,9 @@ module tb_viterbi_top;
     reg [7:0]  clean_exp_mem [0:255];
 
     integer total_fail;
+    localparam INSTRUCTOR_COUNT = 1025;
+    integer instructor_pass;
+    integer instructor_fail;
 
     integer ef52_pass;
     integer ef52_fail;
@@ -267,6 +270,8 @@ module tb_viterbi_top;
         tie_min_2bit_recov = 0;
         corner_pass        = 0;
         corner_fail        = 0;
+        instructor_pass    = 0;
+        instructor_fail    = 0;
 
         // Setup isolated VCD dump for 16'hEF52 -> 8'h9A only
         $dumpfile("sim/viterbi_ef52.vcd");
@@ -620,9 +625,43 @@ module tb_viterbi_top;
         if (c_ok) corner_pass = corner_pass + 1; else corner_fail = corner_fail + 1;
 
         // -----------------------------------------------------------------
+        // Group 5: Instructor vectors (binary, decoder input -> expected output)
+        // -----------------------------------------------------------------
+        $display("=== GROUP 5: Instructor Test Vectors ===");
+        fd_in  = $fopen("tb/instructor/input.txt", "r");
+        fd_out = $fopen("tb/instructor/output.txt", "r");
+        if (fd_in == 0 || fd_out == 0) begin
+            $display("FAIL: Cannot open instructor vectors in tb/instructor/");
+            $finish;
+        end
+        for (i = 1; i <= INSTRUCTOR_COUNT; i = i + 1) begin
+            scan_rc1 = $fscanf(fd_in, "%b\n", tmp_cw);
+            scan_rc2 = $fscanf(fd_out, "%b\n", tmp_msg);
+            if (scan_rc1 != 1 || scan_rc2 != 1) begin
+                $display("FAIL: Missing or invalid instructor vector %0d", i);
+                $finish;
+            end
+            run_single_frame(tmp_cw, tmp_msg, f_pass, f_acsu_tie, f_min_tie);
+            if (f_pass) begin
+                instructor_pass = instructor_pass + 1;
+            end else begin
+                instructor_fail = instructor_fail + 1;
+                if (instructor_fail <= 10)
+                    $display("FAIL: Instructor vector %0d cw=0x%04X exp=0x%02X got=0x%02X",
+                             i, tmp_cw, tmp_msg, output_data);
+            end
+        end
+        if (!$feof(fd_in) || !$feof(fd_out)) begin
+            $display("FAIL: Extra instructor data after vector %0d", INSTRUCTOR_COUNT);
+            $finish;
+        end
+        $fclose(fd_in);
+        $fclose(fd_out);
+
+        // -----------------------------------------------------------------
         // Final Summary
         // -----------------------------------------------------------------
-        total_fail = ef52_fail + clean_fail + err_fail + corner_fail;
+        total_fail = ef52_fail + clean_fail + err_fail + corner_fail + instructor_fail;
 
         $display("");
         $display("=================== TEST SUMMARY ===================");
@@ -640,6 +679,7 @@ module tb_viterbi_top;
                  tie_min_recov, tie_min_total, (100.0 * tie_min_recov) / tie_min_total,
                  tie_min_1bit_recov, tie_min_1bit_total, tie_min_2bit_recov, tie_min_2bit_total);
         $display("Group 4 (Corners + FFFF):    PASS=%0d  FAIL=%0d", corner_pass, corner_fail);
+        $display("Group 5 (Instructor):        PASS=%0d  FAIL=%0d", instructor_pass, instructor_fail);
         $display("TOTAL FAIL: %0d", total_fail);
         $display("====================================================");
         if (total_fail == 0) begin

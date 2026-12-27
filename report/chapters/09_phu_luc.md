@@ -1,18 +1,32 @@
-# PHỤ LỤC A. SIMULATION AND RESULT VERIFICATION
+# APPENDIX A. SIMULATION AND RESULT VERIFICATION
 
-## A.1. RTL Simulation and Verification on Linux
+## A.1. Environment and Tool Versions
 
-Sau khi giải nén, mở terminal tại `viterbi_project/`. Dùng một bản sao để chạy thử vì các công cụ ghi lại log và waveform. Lệnh dưới đây gọi Verilator và Yosys, sau đó chạy các testbench bằng Make và trình biên dịch C++.
+Thực nghiệm chuẩn hóa V1 đến V5 và layout năm khối macro cho V5 được thực hiện trên máy chủ lab (thư viện `sky130_scl_9T`) và máy cục bộ:
+
+* Kiểm tra tĩnh và tổng hợp sớm: Verilator 5.032, Yosys 0.52.
+* Mô phỏng RTL và Code Coverage: Siemens QuestaSim 2021.2_1 (`-voptargs="+acc" -coverage`).
+* Tổng hợp logic giữ phân cấp: Cadence Genus 21.19-s055_1 (`auto_ungroup none`, mức `high`).
+* Thiết kế vật lý phân cấp năm khối và tính công suất VCD: Cadence Innovus 21.19-s058_1.
+* Mô phỏng mức cổng (GLS) có SDF: Cadence Xcelium 24.09-s013.
+
+## A.2. RTL Verification and Code Coverage
+
+Mỗi phiên bản V1 đến V5 đều được kiểm tra bằng Verilator lint (0 lỗi, 0 cảnh báo), Yosys (0 latch), bộ unit testbench (371 lượt PASS ở V5), testbench hệ thống 5 nhóm (36116 lượt PASS, gồm 13 mốc EF52, 256 khung không lỗi, 34816 khung lỗi 1 đến 2 bit, 6 phép thử biên và 1025 mẫu nhị phân do giảng viên cung cấp) và kiểm chứng vét cạn 65536 khung đầu vào 16 bit (0 FAIL, 0 OVERFLOW). Trong GLS, testbench bỏ qua 13 mốc theo dõi nội bộ EF52 và chạy 3 phép thử biên chính nên tổng số lượt là 36100 (`256 + 34816 + 3 + 1025`).
+
+Để đo độ phủ mã nguồn của V5, chạy lệnh sau từ thư mục `viterbi_project/` trên QuestaSim 2021.2_1.
 
 ```bash
-bash sim/run_rtl.sh
+vsim -c -do sim/run_coverage.do
 ```
 
-Đối chiếu kết quả theo từng phạm vi. Năm unit testbench của bản Tối ưu có tổng cộng 371 lượt kiểm tra. Testbench hệ thống có 35091 lượt, gồm 13 mốc trên khung EF52, 256 khung không lỗi, 34816 khung có lỗi và 6 phép thử biên. Phép vét cạn kiểm tra riêng 65536 giá trị đầu vào và báo cả số lần tràn. Kết quả mong đợi là 0 FAIL và 0 OVERFLOW.
+Script bật `+cover=sbcef` khi biên dịch các tệp RTL trong `sim/filelist.f`, sau đó biên dịch riêng `tb/tb_top/tb_viterbi_top.v`. Khi mô phỏng, QuestaSim dùng `-voptargs="+acc" -coverage`. Báo cáo chỉ tính độ phủ của DUT và các khối con tại `/tb_viterbi_top/dut`.
 
-## A.2. Path Metric Width and ACS Decision Verification
+Với V1 (Baseline), báo cáo đạt 163/163 bin (100,00%). Với V5 (Output Gating), báo cáo đạt 169/172 bin (98,26% theo tổng bin; 98,06% theo trung bình 5 nhóm QuestaSim); 3 bin biểu thức chưa phủ chỉ nằm trong `min_selector` do ràng buộc trellis $K = 3$, và testbench đơn vị `tb_min_selector` độc lập đạt 100,00% (18/18 biểu thức, 11/11 câu lệnh).
 
-Đoạn RTL sau trích từ `rtl/acsu.v` cho nút có trạng thái đích `00`. Khi hai tổng bằng nhau, phép so sánh trả về 0 nên bộ chọn giữ ứng viên A.
+## A.3. Path Metric Width and Error Position Analysis
+
+Đoạn RTL sau trích từ `rtl/acsu.v` cho nút có trạng thái đích `00`. Khi hai tổng bằng nhau, phép so sánh trả về 0 nên bộ chọn giữ ứng viên A (trạng thái tiền nhiệm nhỏ hơn).
 
 ```verilog
 assign sum_a0 = pm_s00 + {1'b0, bm_00};
@@ -21,29 +35,28 @@ assign surv_dec[0] = (sum_a0 > sum_b0);
 assign pm_next_s00 = surv_dec[0] ? sum_b0 : sum_a0;
 ```
 
-Mở waveform `sim/waves/viterbi_ef52.vcd` và tìm khung có `input_data = 16'hEF52`. Tại C5, hai tổng ở nút `00` là 5 và 0. Tín hiệu `surv_dec[0]` lên 1 trong C5, còn `pm_s00` nhận giá trị 0 ở cạnh đầu C6. Đối chiếu dữ liệu ra ở C11 với `8'h9A`. Thứ tự này giúp phân biệt phép tính tổ hợp với kết quả đã chốt trong Bảng 5.6.
+Để tái lập phân tích vị trí lỗi trên Hình 4.12, tìm bản tin gốc 8 bit `orig_msg` (cột đầu `tb/tests/error_vectors.txt`) trong `tb/tests/input.txt`, lấy từ mã 16 bit cùng dòng ở `tb/tests/output.txt`, rồi XOR từ mã này với `corrupt_cw` để xác định hai vị trí bit lỗi. Với mặt nạ 2 bit 1, dùng chỉ số bit lớn làm hàng và chỉ số nhỏ làm cột trong 120 ô; mỗi ô có đúng 256 mẫu và tổng số lượt khôi phục đúng trên cả bảng là 22784/30720.
 
-## A.3. Error Position Analysis
+## A.4. Synthesis, Layout and Verification Files
 
-Các tệp trong `tb/tests/` dùng hệ hex. Trong `input.txt`, mỗi dòng là bản tin 8 bit. Dòng tương ứng trong `output.txt` là từ mã 16 bit. Mỗi dòng của `error_vectors.txt` gồm bản tin gốc, khung nhận và kết quả tham chiếu. Với mỗi dòng, lấy từ mã của bản tin gốc XOR với khung nhận. Nếu mặt nạ có hai bit 1, dùng hai chỉ số đó làm hàng và cột của Hình 4.12, chỉ số lớn hơn đặt ở hàng. Tăng bộ đếm của ô nếu kết quả tham chiếu trùng bản tin gốc.
+Các tệp có sẵn trong gói nộp `viterbi_project/` (chạy từ thư mục gốc `viterbi_project/`):
 
-Ví dụ, `EF52` XOR `E712` cho `0840`, ứng với hai vị trí 11 và 6. Kiểm tra đủ 256 lượt cho mỗi ô trước khi tính tỷ lệ. Tổng số ô là 120 và tổng số lượt đúng trên toàn bộ các ô phải bằng 22784.
+* Kiểm tra RTL và vét cạn 65536 khung: `bash sim/run_rtl.sh` (dùng vector trong `tb/tests/`).
+* Độ phủ mã nguồn V5. Gói nộp lưu kết quả gốc tại `cov_store/v5_dut.ucdb`. Khi chạy lại theo mục A.2, script ghi kết quả mới vào `sim/build/dut.ucdb` và cập nhật báo cáo trong `coverage_html/`.
+* Tổng hợp logic V5 giữ phân cấp: `genus -no_gui -files synthesis/synthesis.tcl` (kết quả V1 đến V5 lưu trong `synthesis/reports/steps/`).
+* Thiết kế vật lý 5 khối của V5: bộ script cấu hình tại `physical_design/macro_flow/` (`01_fp_ptn.tcl` đến `06_post.tcl`, `partitions.csv`, `clean.tcl`, `gates.tcl`, `power.tcl`, `extra_power.tcl`, `abstracts.tcl`, `audit.py`), abstract LEF/GDS tại `physical_design/abstracts/`, GDSII toàn chip tại `physical_design/viterbi.gds`, báo cáo sign-off và PPA tại `physical_design/reports/`.
+* Checkpoint cuối cùng của V5: `physical_design/11_extracted.enc` và `11_extracted.enc.dat` (đã xác nhận mở lại bằng `restoreDesign` trên Innovus 21.19 tại máy chủ lab).
+* Mô phỏng sau layout (GLS SDF cả ba góc `ss`, `tt`, `ff`): `bash sim/run_gls.sh` (dùng `tb/tb_top/tb_viterbi_gls.v`, `physical_design/viterbi_top_macro.v` và `physical_design/sdf/{ss,tt,ff}.sdf`).
 
-## A.4. Post-Synthesis and Post-Layout Verification
+Dữ liệu thực nghiệm trung gian (không đưa vào gói nén để giữ gọn dung lượng) được lưu trên máy chủ lab, gồm các script chạy hàng loạt V1 đến V5 (`run_syn9.sh`, `gls9.sh`, `pre9.sh`) và các checkpoint trung gian (`03_power.enc.dat`, `top_pre_ptn.enc.dat`, `07_route.enc.dat`, `08_top.enc.dat`).
 
-Có thể đối chiếu các số liệu đã lưu mà không cần chạy lại công cụ Cadence. Trong `synthesis/baseline/` và `synthesis/reports/`, mở báo cáo timing của V0 và V4. Đối chiếu startpoint và endpoint ở Bảng 5.11, sau đó kiểm tra cột Arrival trong Bảng 5.13 và Bảng 5.14.
+## A.5. GUI Workflow Summary
 
-Trong `synthesis/reports/steps/`, tệp `synthesis.csv` tổng hợp kết quả V0–V6. Đối chiếu Bảng 5.7 với QoR và công suất SS của Genus. Với Bảng 5.8, đọc hai báo cáo `reg2reg.rpt`, `reg2out.rpt` và công suất TT trong `controlled_tt.rpt` của từng phiên bản. Hai tệp `ex.log` và `system.log` ghi kết quả kiểm chứng RTL. Tệp `gate.out` ghi kết quả GLS sau tổng hợp không nạp SDF.
+Nhóm lưu cấu hình Genus và Innovus bằng Tcl để dễ tái lập và bảo đảm nhất quán giữa các phiên bản, đồng thời dùng GUI để xem schematic, waveform, floorplan, Clock Tree và các đường timing trên bốn công cụ:
 
-Để xem lại STA với propagated clock từ checkpoint đã lắp ghép, giữ nguyên cấu trúc thư mục và chạy từ thư mục gốc dự án trên máy lab.
+* QuestaSim GUI. Tạo project và thêm các tệp RTL trong `sim/filelist.f`. Để kiểm tra toàn hệ thống, thêm `tb/tb_top/tb_viterbi_top.v` và chọn `tb_viterbi_top` làm top mô phỏng. Để kiểm tra riêng từng khối, chọn testbench tương ứng trong `tb/tests/`. Khi đo độ phủ, dùng cấu hình ở mục A.2.
+* Genus GUI: mở cửa sổ chính (`gui_show`), nạp thư viện `.lib`/`.lef`, RTL và `constraints.sdc`, giữ `auto_ungroup none`, chạy lần lượt `syn_generic`, `syn_map`, `syn_opt`, sau đó dùng `Tools -> Report` và tab Schematic để kiểm tra 5 khối và critical path.
+* Innovus GUI: thực hiện kiểm tra trực quan theo từng giai đoạn gồm nhập thiết kế, cấu hình floorplan và chân I/O, dựng lưới nguồn `VDD`/`VSS`, phân hoạch 5 khối, đặt cell và tổng hợp Clock Tree, định tuyến liên khối, kiểm tra hình học/kết nối/antenna, đọc báo cáo STA/Power và xuất tệp GDSII.
+* SimVision GUI (Xcelium): sau khi chạy `bash sim/run_gls.sh`, mở `gls_ss.vcd`, `gls_tt.vcd` hoặc `gls_ff.vcd` trong `sim/waves/` để kiểm tra cạnh `clk`, `viterbi_enable`, `output_done` và `output_data[7:0]` ở từng góc PVT.
 
-```bash
-m=physical_design/macro_flow
-innovus -no_gui -files "$m/05b_prop_sta_check.tcl"
-```
-
-So sánh hai tệp `*_prop.rpt` vừa tạo trong `physical_design/macro_flow/reports/` với các tệp cùng tên đã lưu trong `physical_design/reports/`. Bảng 6.9 dùng dữ liệu `physical_design/sta_sweep/sweep.csv`. Tại chu kỳ 4,735 ns, kiểm tra cả trạng thái MET và giá trị slack hiển thị 0 ps. Tại 4,734 ns, kiểm tra đường kết thúc ở chân D của thanh ghi PM.
-
-Để chạy GLS có SDF, dùng `bash sim/run_gls.sh` trên máy có Xcelium. Kiểm tra cờ `USE_SDF` trong lệnh chạy, số lượt PASS và số path delay, timing check được nạp. Tệp VCD mới nằm trong `sim/waves/`. VCD gốc ở `physical_design/macro_flow/results/` là dữ liệu đối chứng không SDF.
-
-Trong `physical_design/reports/ppa/base/`, đối chiếu `post.out` với `zero/zero.log`. Hai lần phải cùng có 485/485 net và cửa sổ 14,08 µs. Các tệp `vcd_*.rpt` tại đây dùng SDF, còn các tệp cùng tên trong `zero/` dùng VCD không SDF. Kiểm tra Bảng 6.6 theo `hier_tt.rpt` và `hier_ff.rpt`. Tệp `physical.csv` tổng hợp bốn phương án ở Bảng 6.11, lần lượt là `base`, `route`, `up_site` và `buf_site`.
+Các thiết lập ngắn như `set_propagated_clock [all_clocks]`, `set_ccopt_property`, `read_activity_file` và ECO một cell `ecoChangeCell -inst u_acsu/g1577__4319 -cell OAI21X2` có thể gõ trực tiếp trong khung lệnh phía dưới cửa sổ GUI của Innovus.

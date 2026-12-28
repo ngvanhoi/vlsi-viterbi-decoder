@@ -1,58 +1,66 @@
 # 6. PHYSICAL DESIGN, SIGN-OFF AND PPA EVALUATION
 
-Để đáp ứng yêu cầu layout tối thiểu 5 khối trong Bảng 1.2, nhóm dùng Top-Down Hierarchical Partitioning trên Cadence Innovus 21.19 (thư viện SkyWater 130 nm 9T). Netlist `viterbi_top_syn_hier.v` của bản V5 (Chương 5) gồm 344 cell, 57 Flip-Flop `DFFRX1`, không sử dụng cell clock gating hay scan FF, và giữ nguyên ranh giới của năm khối để triển khai từng macro. Sau khi lắp ghép và thực hiện một bước ECO cục bộ xử lý chuyển mức tín hiệu, nhóm kiểm tra DRC, Antenna, Placement, Connectivity, STA đa góc, mô phỏng có SDF trên Cadence Xcelium 24.09 và đánh giá công suất theo VCD.
+Để đáp ứng yêu cầu layout tối thiểu 5 khối trong Bảng 1.2, nhóm dùng Top-Down Hierarchical Partitioning trên Cadence Innovus 21.19 (thư viện SkyWater 130 nm 9T). Netlist `viterbi_top_syn_hier.v` của bản V5 (Chương 5) gồm 344 cell, 57 Flip-Flop `DFFRX1`, không sử dụng cell clock gating hay scan FF, và giữ nguyên ranh giới của năm khối để triển khai từng macro. Sau khi tích hợp 5 khối và thực hiện ECO để khắc phục vi phạm Max Transition, nhóm kiểm tra DRC, Antenna, Placement, Connectivity, STA đa góc, mô phỏng có SDF trên Cadence Xcelium 24.09 và đánh giá công suất theo VCD.
 
-## 6.1. Floorplanning, Partitioning and Power Planning
+## 6.1. Floorplanning, Power Planning and Partitioning
 
-### 6.1.1. Hierarchical Layout Flow and Die Planning
+### 6.1.1. Hierarchical Physical Design Flow
 
-Quy trình 6 bước thiết kế vật lý 5 khối macro từ netlist giữ phân cấp đến xuất tệp layout GDSII được trình bày trong Hình 6.1.
+Hình 6.1 trình bày 6 bước thiết kế vật lý cho bộ giải mã Viterbi, từ netlist sau tổng hợp đến đánh giá công suất sau layout.
 
 ![Quy trình thiết kế vật lý 5 khối macro](../diagrams/fig_6_1_pd_macro_flow.png)
 
 **Hình 6.1.** Quy trình thiết kế vật lý 5 khối macro
 
-Theo Hình 6.1, nhóm lập floorplan, bố trí mạng nguồn và gán pin biên. Sau khi đặt và đi dây từng khối, nhóm lắp ghép ở tầng top, tách bước kiểm tra vật lý/timing khỏi đánh giá PPA và xuất GDSII, LEF, netlist cùng SDF cho từng góc PVT (phạm vi đồ án không gồm LVS mức transistor). Mỗi khối có một cặp tệp `.gds` và `.lef` riêng; sau lắp ghép, cơ sở dữ liệu toàn chip chứa trực tiếp standard cell của cả năm khối (`0` hard macro trong `summary.rpt`).
+Nhóm xác định kích thước chip, bố trí chân I/O và xây dựng mạng nguồn chung trước khi chia thiết kế thành 5 khối. Sau khi đặt cell và đi dây riêng cho từng khối, nhóm tích hợp 5 khối vào tầng top, kiểm tra kết nối, quy tắc thiết kế và timing, sau đó mô phỏng và đánh giá công suất.
 
-Quá trình thiết kế vật lý áp dụng 5 nguyên tắc cơ bản trên Cadence Innovus:
+Mỗi khối có một cặp tệp `.gds` và `.lef` riêng. Sau khi tích hợp, cơ sở dữ liệu toàn chip chứa trực tiếp các standard cell của cả 5 khối nên `summary.rpt` ghi nhận `0` hard macro. Nhóm xuất GDSII, LEF, netlist và SDF cho từng góc PVT. Phạm vi bài tập lớn không bao gồm LVS mức transistor.
 
-1. Giới hạn diện tích Die: Chọn kích thước lõi và lề theo lưới `CoreSite` sao cho diện tích Die không vượt 7000 µm².
-2. Bố trí chân I/O theo chiều dữ liệu: Đặt 19 chân vào ở cạnh trái và 9 chân ra ở cạnh phải trên lớp `met3` để rút ngắn đường nối từ `fsm_controller` đến `min_selector`.
-3. Mạng nguồn dùng chung: Bốn cặp thanh nguồn dọc Power Stripes trên `met4` nối với các đường nguồn ngang trên `met1` qua `sroute` xuyên suốt cả 5 khối macro.
-4. Phân chia 5 khối có hành lang đi dây: Tạo 5 vùng ranh giới (`u_fsm`, `u_bmu`, `u_acsu`, `u_smu`, `u_min_sel`) căn đúng bội số site `0,46 µm` và row `4,14 µm`, chừa khoảng trống để đặt pin biên và đi dây liên khối.
-5. Tổng hợp Clock Tree một miền xung nhịp: Cân bằng xung nhịp `clk` bằng cell `CLKBUFX*`/`CLKINVX*` tại tầng top và 3 khối tuần tự (`u_fsm`, `u_acsu`, `u_smu`) tới toàn bộ 57 `DFFRX1`.
+Nhóm áp dụng 5 nguyên tắc thiết kế trên Cadence Innovus.
+
+1. Chọn kích thước lõi và lề theo lưới `CoreSite` để diện tích die không vượt quá 7000 µm².
+2. Bố trí chân vào và chân ra theo hướng truyền dữ liệu từ `fsm_controller` đến `min_selector`.
+3. Dùng chung mạng nguồn `VDD`/`VSS` cho cả 5 khối.
+4. Đặt ranh giới từng khối theo lưới đặt cell, chừa khoảng trống giữa các khối để bố trí chân tín hiệu và đi dây.
+5. Cân bằng độ trễ của `clk` đến 57 Flip-Flop `DFFRX1` bằng các cell `CLKBUFX*` và `CLKINVX*` ở tầng top và 3 khối tuần tự (`u_fsm`, `u_acsu`, `u_smu`).
+
+### 6.1.2. Die Floorplanning and I/O Pin Assignment
 
 Kích thước Die được chọn trên lưới `CoreSite` là 89,24 × 78,20 µm (6978,57 µm²) với lề 1,84 µm đều cả bốn phía, cho vùng Core 85,56 × 74,52 µm (186 site × 18 row, 6375,93 µm²).
 
-### 6.1.2. Macro Floorplanning and Pin Assignment
-
-Nhóm bố trí các khối theo hướng truyền dữ liệu từ trái sang phải trên Cadence Innovus để hạn chế giao cắt và rút ngắn đường dây. Cụ thể, 19 chân vào (`clk`, `rstn`, `viterbi_enable`, `input_data[15:0]`) được đặt ở cạnh trái và 9 chân ra (`output_done`, `output_data[7:0]`) đặt ở cạnh phải trên lớp `met3`. Năm vùng ranh giới khối (`u_fsm`, `u_bmu`, `u_acsu`, `u_smu`, `u_min_sel`) được thiết lập với khoảng đệm nội bộ bằng 0, dùng lớp `met2` và `met4` cho chân biên cạnh trên/dưới, còn lớp `met3` cho chân biên cạnh trái/phải nhằm tránh xung đột với lưới nguồn dọc trên `met4`.
-
-Sau bước đặt cell sơ bộ và định tuyến sớm để gán pin tự động, toàn bộ 182/182 pin đều hợp lệ (gồm 154 pin biên nội khối và 28 pin I/O, 0 pin lỗi). Từ đó, Innovus suy dẫn phân bổ thời gian biên khối cho từng khối và phân hoạch thiết kế thành 6 cơ sở dữ liệu độc lập (5 macro và tầng `viterbi_top`). Kết quả floorplan sau phân hoạch và gán pin được thể hiện trong Hình 6.2.
-
-![Floorplan 5 khối sau lệnh partition cùng 182 pin trên Innovus](../diagrams/fig_6_3_macro_fp_committed.png)
-
-**Hình 6.2.** Floorplan 5 khối sau lệnh partition cùng 182 pin
-
-Trên Hình 6.2, `u_fsm` (23,92 × 66,24 µm) nằm bên trái, gần các chân nhận khung 16 bit. Khối `u_bmu` (11,04 × 8,28 µm) nằm ở góc dưới trái, nhận `rx_pair` từ `u_fsm` và chuyển bốn BM sang `u_acsu` (47,84 × 37,26 µm). Khối `u_smu` (47,84 × 37,26 µm) nằm ngay trên `u_acsu` để hai khối dùng chung đường biên truyền `surv_dec`. Dải bên phải dành cho `u_min_sel` (11,96 × 66,24 µm), sát chín chân ra.
+Nhóm đặt 19 chân vào (`clk`, `rstn`, `viterbi_enable`, `input_data[15:0]`) ở cạnh trái và 9 chân ra (`output_done`, `output_data[7:0]`) ở cạnh phải. Cả 28 chân I/O đều nằm trên lớp `met3`.
 
 ### 6.1.3. Power Planning
 
-Mạng lưới nguồn `VDD`/`VSS` dùng chung được xây dựng trước bước phân hoạch để cấp nguồn đồng nhất xuyên suốt cả 5 macro. Bốn cặp thanh nguồn dọc trên `met4` được đặt với bề rộng 0,50 µm, khoảng cách trong cặp 0,35 µm, bước lặp 21,0 µm, lệch biên trái 15,0 µm và kéo dài tới biên die. Sau đó, bước đi dây nguồn đặc biệt kết nối các đường nguồn ngang trên `met1` của mọi hàng standard cell vào các thanh dọc `met4` trong phạm vi lớp `met1..met5` (cho phép bẻ góc và chuyển lớp via). Kiểm tra lưới nguồn ghi nhận 0 vi phạm DRC. Hình 6.3 minh họa mạng nguồn dùng chung cho cả 5 khối macro.
+Sau khi bố trí chân I/O, nhóm kết nối các chân nguồn với `VDD` và `VSS`. Trên lớp `met4`, nhóm đặt 4 cặp thanh nguồn dọc kéo dài đến biên die. Mỗi thanh rộng 0,50 µm, khoảng cách giữa hai thanh trong một cặp là 0,35 µm. Cặp đầu tiên cách biên trái 15,0 µm, các cặp kế tiếp có bước lặp 21,0 µm.
+
+Lệnh `sroute` nối các đường nguồn ngang trên `met1` của từng hàng standard cell với các thanh dọc trên `met4`. Innovus có thể đổi hướng đi dây và dùng via để chuyển lớp trong phạm vi `met1..met5`. Kết quả kiểm tra mạng nguồn cho thấy 0 vi phạm DRC. Mạng nguồn trong Hình 6.2 cấp điện cho toàn bộ vùng lõi nên từng khối không cần vòng nguồn riêng.
 
 ![Mạng lưới nguồn VDD/VSS dùng chung trên 5 khối macro](../diagrams/fig_6_2_macro_power_grid.png)
 
-**Hình 6.3.** Power Grid dùng chung cho 5 macro
+**Hình 6.2.** Mạng nguồn VDD/VSS dùng chung cho 5 khối
 
-Trên Hình 6.3, các thanh dọc trên `met4` và đường ngang trên `met1` tạo mạng `VDD`/`VSS` thống nhất xuyên suốt 5 khối, cấp nguồn trực tiếp cho mọi hàng standard cell mà không cần power ring riêng quanh từng macro.
+### 6.1.4. Block Partitioning and Timing Budgeting
+
+Nhóm xác định 5 vùng đặt cell (fence) cho `u_fsm`, `u_bmu`, `u_acsu`, `u_smu` và `u_min_sel`. Ranh giới mỗi vùng bám theo lưới có chiều rộng site 0,46 µm và chiều cao hàng 4,14 µm. Khoảng đệm bên trong mỗi khối bằng 0. Các chân biên ở cạnh trên và dưới dùng lớp `met2` và `met4`, còn các chân ở cạnh trái và phải dùng lớp `met3`.
+
+Dựa trên kết quả đặt cell và đi dây sơ bộ, Innovus tự động gán chân tín hiệu trên biên từng khối. Kết quả kiểm tra cho thấy 182/182 chân hợp lệ, gồm 154 chân biên của 5 khối và 28 chân I/O toàn chip (0 chân lỗi).
+
+Từ các ràng buộc thời gian của toàn chip, Innovus xác định độ trễ cho phép của các đường tín hiệu trong từng khối (Timing Budgeting). Sau đó, Innovus lưu thiết kế thành 6 cơ sở dữ liệu riêng, gồm 5 khối và tầng top `viterbi_top`. Hình 6.3 cho thấy vị trí các khối và các chân tín hiệu sau bước này.
+
+![Bố trí 5 khối và 182 chân tín hiệu trên Innovus](../diagrams/fig_6_3_macro_fp_committed.png)
+
+**Hình 6.3.** Bố trí 5 khối và 182 chân tín hiệu trên Innovus
+
+Khối `u_fsm` (23,92 × 66,24 µm) nằm bên trái, gần các chân nhận khung 16 bit. Khối `u_bmu` (11,04 × 8,28 µm) nằm ở góc dưới trái, nhận `rx_pair` từ `u_fsm` và chuyển bốn BM sang `u_acsu` (47,84 × 37,26 µm). Khối `u_smu` (47,84 × 37,26 µm) nằm ngay trên `u_acsu` để hai khối dùng chung đường biên truyền `surv_dec`. Dải bên phải dành cho `u_min_sel` (11,96 × 66,24 µm), sát chín chân ra.
 
 ## 6.2. Macro Physical Implementation
 
 ### 6.2.1. Standard Cell Placement and Clock Tree Synthesis
 
-Nhóm triển khai Place & Route riêng cho từng khối từ 5 cơ sở dữ liệu đã phân hoạch và kiểm tra kết quả trực tiếp trên giao diện đồ họa của Cadence Innovus. Cấu hình đặt cell bật chế độ tối ưu công suất (`powerEffort = high`, tắt `usefulSkew` để giữ độ lệch xung nhịp ổn định) và không cho phép chọn `DFFRX4` nhằm tránh phình diện tích ở 3 khối tuần tự (`fsm_controller`, `acsu`, `smu_re`).
+Nhóm triển khai Place and Route độc lập cho từng khối và kiểm tra kết quả trực tiếp trên giao diện đồ họa của Cadence Innovus. Cấu hình đặt cell bật chế độ tối ưu công suất (`powerEffort = high`, tắt `usefulSkew` để giữ độ lệch xung nhịp ổn định) và không cho phép chọn `DFFRX4` nhằm hạn chế tăng diện tích cell ở 3 khối tuần tự (`fsm_controller`, `acsu`, `smu_re`).
 
-Với 3 khối tuần tự, bước Clock Tree Synthesis (CTS) sử dụng các bộ đệm `CLKBUFX2/4/8` và cổng đảo `CLKINVX1/2/4/8` với mục tiêu `target_max_trans = 0,16 ns` và `target_skew = 0,15 ns`, sau đó chạy tối ưu setup và hold ngay sau CTS để ổn định thời gian giữ dữ liệu nội khối. Khối `acsu` có số cell active cao nhất (119 cell sau lắp ghép). Hình 6.4 và Hình 6.5 lần lượt minh họa phân bố standard cell và Clock Tree của khối này.
+Với 3 khối tuần tự, bước Clock Tree Synthesis (CTS) sử dụng các bộ đệm `CLKBUFX2/4/8` và cổng đảo `CLKINVX1/2/4/8` với mục tiêu `target_max_trans = 0,16 ns` và `target_skew = 0,15 ns`. Sau CTS, nhóm tối ưu setup và hold để đáp ứng các ràng buộc timing trong từng khối. Khối `acsu` có số cell active cao nhất (119 cell sau tích hợp). Hình 6.4 và Hình 6.5 lần lượt minh họa phân bố standard cell và Clock Tree của khối này.
 
 ![Phân bố standard cell của khối acsu sau Place & Route](../diagrams/fig_6_acsu_cells_postpnr.png)
 
@@ -64,19 +72,19 @@ Trong `acsu`, 12 `DFFRX1` lưu bốn giá trị PM 3 bit, phối hợp cùng 8 c
 
 **Hình 6.5.** Clock Tree nội khối của acsu trên Innovus
 
-Trên Hình 6.5, cây clock phân phối `clk` qua các bộ đệm CTS tới 12 FF lưu PM trong `acsu`.
+Trên Hình 6.5, Clock Tree phân phối `clk` qua các bộ đệm CTS tới 12 FF lưu PM trong `acsu`.
 
 ### 6.2.2. Routing and Post-Route Optimization
 
-Mỗi khối bật định tuyến dẫn hướng theo thời gian và toàn vẹn tín hiệu (`timing-driven` và `SI-driven`), giới hạn đi dây nội khối tối đa trên lớp `met4` để dành lớp `met5` cho các kết nối liên khối và mạng clock ở tầng top. Sau bước đi dây chi tiết, nhóm bật chế độ phân tích biến thiên trên chip (OCV) và thu gọn diện tích có xét đồng thời setup/hold trước khi tối ưu sau đi dây và xử lý DRC cục bộ. Cả 5 khối đều đạt 0 lỗi đặt cell, 0 lỗi kết nối và 0 lỗi DRC nội khối trước khi lắp ghép.
+Nhóm đi dây trong từng khối có xét đến timing và tính toàn vẹn tín hiệu (`timing-driven` và `SI-driven`), giới hạn đi dây nội khối tối đa trên lớp `met4` để dành lớp `met5` cho các kết nối liên khối và mạng clock ở tầng top. Sau bước đi dây chi tiết, nhóm bật chế độ phân tích biến thiên trên chip (OCV) và thu gọn diện tích có xét đồng thời setup/hold trước khi tối ưu sau đi dây và xử lý DRC cục bộ. Cả 5 khối đều đạt 0 lỗi đặt cell, 0 lỗi kết nối và 0 lỗi DRC nội khối trước khi tích hợp.
 
 ### 6.2.3. Macro Layout and Abstract Generation
 
-Bảng 6.1 tổng hợp thông số của 5 macro sau khi đi dây khối và xuất abstract LEF/GDS.
+Bảng 6.1 tổng hợp thông số của 5 macro sau khi đi dây và xuất LEF abstract cùng GDSII.
 
 **Bảng 6.1.** Thông số layout của 5 macro
 
-| Khối (Module) | Kích thước<br>(µm × µm) | Diện tích<br>khối (µm²) | Sau route khối<br>(cell / µm²) | Sau lắp ghép<br>(cell / µm²) | Số net<br>nội khối | Lỗi kết nối / DRC |
+| Khối (Module) | Kích thước<br>(µm × µm) | Diện tích<br>khối (µm²) | Sau khi đi dây<br>Số cell / diện tích (µm²) | Sau tích hợp<br>Số cell / diện tích (µm²) | Số net<br>nội khối | Lỗi kết nối / DRC |
 |---|---:|---:|---:|---:|---:|:---:|
 | `u_fsm` (`fsm_controller`) | 23,92 × 66,24 | 1584,46 | 77 / 1426,40 | 77 / 1422,59 | 123 | 0 / 0 |
 | `u_bmu` (`bmu`) | 11,04 × 8,28 | 91,41 | 9 / 66,65 | 9 / 66,65 | 16 | 0 / 0 |
@@ -85,7 +93,7 @@ Bảng 6.1 tổng hợp thông số của 5 macro sau khi đi dây khối và xu
 | `u_min_sel` (`min_selector`) | 11,96 × 66,24 | 792,23 | 69 / 683,68 | 66 / 643,69 | 115 | 0 / 0 |
 | **Tổng 5 macro** | - | **6033,14** | **375 / 5627,50** | **369 / 5558,95** | **554** | **0 / 0** |
 
-Sau bước xuất abstract (`write_lef_abstract` và `streamOut`), mỗi khối có đủ một tệp `.lef` và một tệp `.gds` độc lập. Cộng thêm 18 cell tầng top (196,15 µm², gồm cụm Output Gating và các bộ đệm clock/liên khối), toàn chip sau ECO có 387 cell active với tổng diện tích 5755,10 µm². Hình 6.6, Hình 6.7, Hình 6.8, Hình 6.9 và Hình 6.10 chụp từng khối ngay sau bước đi dây riêng (cột Sau route khối ở Bảng 6.1), trong khi số cell ghi bên dưới mỗi hình là số liệu sau ECO toàn chip (cột Sau lắp ghép).
+Với mỗi khối, nhóm dùng `write_lef_abstract` để xuất LEF abstract và `streamOut` để xuất GDSII. Cộng thêm 18 cell tầng top (196,15 µm², gồm cụm Output Gating và các bộ đệm clock/liên khối), toàn chip sau ECO có 387 cell active với tổng diện tích 5755,10 µm². Hình 6.6, Hình 6.7, Hình 6.8, Hình 6.9 và Hình 6.10 chụp từng khối ngay sau bước đi dây riêng (cột Sau khi đi dây ở Bảng 6.1), trong khi số cell ghi bên dưới mỗi hình là số liệu sau ECO toàn chip (cột Sau tích hợp).
 
 ![Layout khối fsm_controller trên Cadence Innovus](../diagrams/fig_6_4_macro_fsm.png)
 
@@ -121,33 +129,33 @@ Khối tổ hợp `min_selector` nằm trong dải 11,96 × 66,24 µm, chứa 66
 
 ### 6.3.1. Inter-Macro Routing
 
-Tầng top `viterbi_top` đặt các cell còn lại (gồm cụm Output Gating và bộ đệm clock/tín hiệu) trên hành lang trống giữa các macro, cân bằng độ trễ clock tới 3 khối tuần tự (`u_fsm`: 0,195 ns, `u_acsu`: 0,173 ns, `u_smu`: 0,210 ns) trước khi đi dây liên khối. Hình 6.11 thể hiện tầng top trước khi lắp ghép.
+Tầng top `viterbi_top` đặt các cell còn lại (gồm cụm Output Gating và bộ đệm clock/tín hiệu) trong khoảng trống giữa các macro, cân bằng độ trễ clock tới 3 khối tuần tự (`u_fsm`: 0,195 ns, `u_acsu`: 0,173 ns, `u_smu`: 0,210 ns) trước khi đi dây liên khối. Hình 6.11 thể hiện tầng top trước khi tích hợp.
 
-![Đi dây liên khối tầng top trước lắp ghép trên Innovus](../diagrams/fig_6_top_intermacro_route.png)
+![Đi dây liên khối ở tầng top trước khi tích hợp](../diagrams/fig_6_top_intermacro_route.png)
 
-**Hình 6.11.** Đi dây liên khối tầng top trước lắp ghép trên Innovus
+**Hình 6.11.** Đi dây liên khối ở tầng top trước khi tích hợp
 
-Trên Hình 6.11, các bus liên khối chạy gọn trong hành lang dọc và ngang giữa 5 macro, kết nối ra 19 chân vào cạnh trái và 9 chân ra cạnh phải.
+Trên Hình 6.11, các bus tín hiệu đi qua khoảng trống giữa 5 macro, kết nối ra 19 chân vào cạnh trái và 9 chân ra cạnh phải.
 
 ### 6.3.2. Top-Level Assembly and Final Layout
 
-Sau khi hoàn tất cả 5 macro và tầng top, nhóm lắp ghép toàn chip trên Innovus, nối lại đường nguồn `VDD`/`VSS` xuyên biên macro và chạy tối ưu setup/hold sau đi dây với biên mục tiêu `setupTargetSlack = 0,025 ns`. Tiếp đó, nhóm thực hiện một bước ECO cục bộ đổi cell `u_acsu/g1577__4319` từ `OAI21X1` sang `OAI21X2` để xóa vi phạm chuyển mức duy nhất (mục 6.5.4), đặt lại vị trí và đi dây sửa DRC cục bộ, chèn filler (`FILL64` đến `FILL1` theo chế độ điền kín khe trống), trích xuất ký sinh RC và xuất netlist cùng tệp GDSII (`physical_design/viterbi.gds` trong gói nộp, trùng từng byte với `viterbi_top_v5.gds`, độ phân giải `1000` dbu/µm). Các thiết lập đều được lưu lại bằng cấu hình Tcl để dễ tái lập và được kiểm tra trực quan trên GUI Innovus.
+Sau khi hoàn tất cả 5 macro và tầng top, nhóm dùng lệnh `assembleDesign` trên Innovus để tích hợp 5 khối vào tầng top, nối lại đường nguồn `VDD`/`VSS` xuyên biên macro và chạy tối ưu setup/hold sau đi dây với biên mục tiêu `setupTargetSlack = 0,025 ns`. Tiếp đó, nhóm thực hiện một bước ECO cục bộ đổi cell `u_acsu/g1577__4319` từ `OAI21X1` sang `OAI21X2` để xóa vi phạm chuyển mức duy nhất (mục 6.5.4), đặt lại vị trí và đi dây sửa DRC cục bộ, chèn filler (`FILL64` đến `FILL1` theo chế độ điền kín khe trống), trích xuất ký sinh RC và xuất netlist cùng tệp GDSII (`physical_design/viterbi.gds` trong gói nộp, trùng từng byte với `viterbi_top_v5.gds`, độ phân giải `1000` dbu/µm). Các thiết lập đều được lưu lại bằng cấu hình Tcl để dễ tái lập và được kiểm tra trực quan trên GUI Innovus.
 
 Toàn chip gồm 537 cell (387 active và 150 filler). Hình 6.12 thể hiện Clock Tree và Hình 6.13 thể hiện layout sau ECO.
 
-![Đường đi Clock Tree sau lắp ghép trên Cadence Innovus](../diagrams/fig_6_9_macro_cts.png)
+![Đường đi Clock Tree sau tích hợp trên Cadence Innovus](../diagrams/fig_6_9_macro_cts.png)
 
-**Hình 6.12.** Đường phân bố Clock Tree sau lắp ghép trên Innovus
+**Hình 6.12.** Clock Tree toàn chip sau khi tích hợp trên Innovus
 
 Do V5 không dùng clock gating, cả 57 FF `DFFRX1` đều thuộc một miền xung nhịp duy nhất. Theo `clocks_ss.rpt` ở góc SS, `max_launch_latency` toàn mạch là `0,362 ns` (`u_smu/h11_reg[7]/CK`) và `min_capture_latency` là `0,308 ns` (`u_acsu/pm_s10_reg[2]/CK`); cặp Flip-Flop giao tiếp có `max_skew` lớn nhất là `u_fsm/in_shift_reg_reg[15]/CK` (`0,316 ns`) và `u_acsu/pm_s11_reg[2]/CK` (`0,308 ns`), chênh đúng `0,008 ns` (`8 ps`).
 
-![Layout tổng viterbi_top sau lắp ghép 5 khối macro trên Innovus](../diagrams/fig_6_10_macro_top_assembled.png)
+![Layout của viterbi_top sau khi tích hợp 5 khối trên Innovus](../diagrams/fig_6_10_macro_top_assembled.png)
 
-**Hình 6.13.** Layout tổng viterbi_top sau lắp ghép 5 khối macro
+**Hình 6.13.** Layout của viterbi_top sau khi tích hợp 5 khối
 
 Tổng chiều dài dây kim loại của layout ở Hình 6.13 là 10848,465 µm: `met1` chiếm 670,605 µm (6,18%), `met2` chiếm 4339,375 µm (40,00%), `met3` chiếm 3415,650 µm (31,49%), `met4` chiếm 1875,635 µm (17,29%) và `met5` chiếm 547,200 µm (5,04%).
 
-## 6.4. Physical Verification and Post-Layout Simulation
+## 6.4. Physical Verification, STA and Post-Layout Simulation
 
 ### 6.4.1. Physical Verification Checks
 
@@ -155,7 +163,7 @@ Toàn bộ các phép kiểm tra vật lý trên Innovus sau bước ECO và ch�
 
 ### 6.4.2. Static Timing Analysis
 
-Phân tích thời gian tĩnh đa góc sau lắp ghép với xung nhịp lan truyền (`propagated clock`, OCV) đạt 0 đường `VIOLATED` ở cả ba góc PVT tại 200 MHz:
+Phân tích thời gian tĩnh đa góc sau tích hợp với xung nhịp lan truyền (`propagated clock`, OCV) đạt 0 đường `VIOLATED` ở cả ba góc PVT tại 200 MHz:
 
 * SS (1,62 V, 125 °C): Setup Slack = +0,118 ns (`u_fsm/in_shift_reg_reg[15]/Q` đến `u_smu/h11_reg[7]/D`).
 * TT (1,80 V, 25 °C): Setup Slack = +2,048 ns.
@@ -206,7 +214,7 @@ Bảng 6.3 tổng hợp kết quả kiểm tra vật lý và mô phỏng SDF sau
 
 ## 6.5. Post-Layout PPA Evaluation
 
-### 6.5.1. Area and Power Analysis
+### 6.5.1. Post-Layout PPA Summary and Power Analysis
 
 Bảng 6.4 tổng hợp đầy đủ các chỉ tiêu PPA sau layout của V5 ở tần số danh định 200 MHz (cửa sổ VCD 256 khung dài 14,08 µs, gán hoạt động 477/477 net; lưu ý `verified.csv` nội bộ đặt ngưỡng tham khảo `Cell/Die < 75%`, còn đề bài chỉ yêu cầu Die ≤ 7000 µm²). Hình 6.15 đối chiếu Setup/Hold Slack qua các giai đoạn và công suất VCD khi không nạp hoặc có nạp SDF trên cả ba góc PVT.
 
@@ -304,17 +312,17 @@ Bảng 6.9 đối chiếu kết quả trước layout (Genus giữ phân cấp) 
 | Power SS Vectorless (mW) | 1,21392 | 1,10140 | −9,27% |
 | Power TT VCD không SDF (mW) | 0,94830 | 1,41937 | +49,67% |
 
-Tại TT, khi dùng VCD không SDF, công suất tăng từ `0,94830 mW` trước layout lên `1,41937 mW` sau layout, chênh lệch `471,07 µW` (`49,67%`). Số cell active tăng từ 344 lên 387. Thiết kế sau layout có 39 bộ đệm và đã tính đến điện dung trích xuất từ `10848,47 µm` dây trên các lớp met1 đến met5. Cây clock tiêu thụ `294,2 µW` tại TT. Đây là công suất của cả cây clock sau layout. Phép so sánh này chưa tách riêng đóng góp của từng yếu tố vào mức tăng trên.
+Tại TT, khi dùng VCD không SDF, công suất tăng từ `0,94830 mW` trước layout lên `1,41937 mW` sau layout, chênh lệch `471,07 µW` (`49,67%`). Số cell active tăng từ 344 lên 387. Thiết kế sau layout có 39 bộ đệm và đã tính đến điện dung trích xuất từ `10848,47 µm` dây trên các lớp met1 đến met5. Tại TT, toàn bộ Clock Tree sau layout tiêu thụ `294,2 µW`. Phép so sánh này chưa tách riêng đóng góp của từng yếu tố vào mức tăng trên.
 
 Khi chưa tính độ trễ theo SDF, công suất tại TT vẫn dưới `1,50 mW`, còn tại FF đã lên tới `1,74293 mW`. Khi dùng VCD từ mô phỏng có SDF, công suất tại TT tăng thêm `158,74 µW` lên `1,57811 mW`. Logic tổ hợp chiếm `91,41%` phần tăng thêm này (Bảng 6.8).
 
 ### 6.5.3. Block-Level Timing before Assembly
 
-Khi triển khai riêng từng macro, công cụ phân bổ một phần chu kỳ cho logic ngoài biên khối. Bảng 6.10 liệt kê diện tích và slack biên của từng khối trước khi lắp ghép toàn chip.
+Khi triển khai riêng từng macro, Innovus tính đến độ trễ của phần đường truyền bên ngoài khối. Bảng 6.10 liệt kê diện tích cell và slack của từng khối trước khi tích hợp.
 
-**Bảng 6.10.** Slack biên phân tích của từng macro trước lắp ghép
+**Bảng 6.10.** Kết quả STA của từng khối trước khi tích hợp
 
-| Macro | Diện tích (µm²) | Đích đường Late (SS) | Late (ps) | Early (ps) |
+| Macro | Diện tích (µm²) | Endpoint (Late, SS) | Late (ps) | Early (ps) |
 |---|---:|---|---:|---:|
 | `fsm_controller` | 1426,40 | `rx_pair[0]` | −298 | +92 |
 | `bmu` | 66,65 | `bm_01[1]` | +46 | +367 |
@@ -322,11 +330,11 @@ Khi triển khai riêng từng macro, công cụ phân bổ một phần chu k�
 | `smu_re` | 1734,91 | `h11_reg[3]/D` | −71 | +52 |
 | `min_selector` | 683,68 | `output_data[5]` | +925 | +806 |
 
-Các slack âm ở `fsm_controller`, `acsu` và `smu_re` chỉ phản ánh phân bổ thời gian nội bộ do `deriveTimingBudget` gán giả định ở biên khối; khi lắp ghép và tối ưu toàn chip, toàn mạch đạt Setup Slack nhỏ nhất +118,0 ps (SS) và Hold Slack nhỏ nhất +177,0 ps (FF, trên đường nội khối u_fsm).
+Các slack âm ở `fsm_controller`, `acsu` và `smu_re` được tính theo các ràng buộc tại biên khối do `deriveTimingBudget` xác định. Sau khi tích hợp và tối ưu toàn chip, thiết kế đạt Setup Slack nhỏ nhất +118,0 ps (SS) và Hold Slack nhỏ nhất +177,0 ps (FF, trên đường nội khối u_fsm).
 
-### 6.5.4. Max Transition ECO Fix
+### 6.5.4. ECO for Max Transition Violation
 
-Ở lượt lắp ghép đầu tiên của V5, toàn bộ các phép kiểm tra hình học, kết nối, placement, antenna, setup, hold và 3/3 GLS đa góc đều đạt, nhưng `max_transition_ss` báo đúng một net do cell `u_acsu/g1577__4319` (`OAI21X1`) lái bị vượt 12 ps (`0,512 / 0,500 ns`). Nhóm thực hiện một ECO cục bộ nâng cell này lên `OAI21X2` và chạy lại toàn bộ sign-off. Bảng 6.11 so sánh trước và sau ECO.
+Sau lần tích hợp đầu tiên của V5, toàn bộ các phép kiểm tra hình học, kết nối, placement, antenna, setup, hold và 3/3 GLS đa góc đều đạt, nhưng `max_transition_ss` báo đúng một net do cell `u_acsu/g1577__4319` (`OAI21X1`) lái bị vượt 12 ps (`0,512 / 0,500 ns`). Nhóm thực hiện một ECO cục bộ nâng cell này lên `OAI21X2` và chạy lại toàn bộ sign-off. Bảng 6.11 so sánh trước và sau ECO.
 
 **Bảng 6.11.** So sánh trước và sau ECO sửa vi phạm Max Transition
 

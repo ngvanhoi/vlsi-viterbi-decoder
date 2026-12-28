@@ -218,7 +218,7 @@ Nhóm bổ sung tín hiệu cho phép `min_en` tại `viterbi_top` theo (5.13)�
 
 Nhờ cơ chế mở cổng ở `ST_IDLE`, kết quả giải mã `0x9A` trên khung mẫu vẫn được giữ sau C11 cho tới khi nạp khung mới hoặc kích hoạt reset. Bảng 5.5 so sánh V4 và V5 tại 200 MHz.
 
-**Bảng 5.5.** Đối chiếu đánh đổi giữa V4 và V5 tại 200 MHz
+**Bảng 5.5.** So sánh PPA giữa V4 và V5 tại 200 MHz
 
 | Phiên bản | Diện tích (µm²) | SS Vectorless (mW) | Pre TT VCD (mW) | Reg-to-Output (ps) | Setup Slack (ps) |
 |---|---:|---:|---:|---:|---:|
@@ -311,9 +311,9 @@ Bảng 5.9 tổng hợp kết quả Code Coverage của bản V5 đo trên Quest
 | FSM Transitions | 6 / 6 | 100,00% | Đủ 6 cung chuyển trạng thái hợp lệ |
 | Conditions | 0 / 0 | N/A | Không phát sinh bin điều kiện riêng |
 | Expressions | 28 / 31 | 90,32% | 3 bin chưa phủ đều nằm trong `min_selector` |
-| **Tổng thể** | **169 / 172** | **98,26%** | Trung bình 5 nhóm do QuestaSim hiển thị là 98,06% |
+| **Tổng thể** | **169 / 172** | **98,26%** | QuestaSim báo 98,06% (Total Coverage By Instance) |
 
-Từ V1 sang V5, tổng số bin tăng từ 163 lên 172. Khối `smu_re` có thêm 4 bin Statement. Output Gating tại `viterbi_top` bổ sung 2 bin Statement và 3 bin Expression. Khối `min_selector` vẫn có 29 bin dù cấu trúc so sánh đã thay đổi. V5 phủ 169/172 bin (98,26% theo tổng bin; trung bình 5 nhóm do QuestaSim hiển thị là 98,06%). Ba bin chưa phủ đều là các tổ hợp bất khả đạt ở mức hệ thống do ràng buộc trellis.
+Từ V1 sang V5, tổng số bin tăng từ 163 lên 172. Khối `smu_re` có thêm 4 bin Statement. Output Gating tại `viterbi_top` bổ sung 2 bin Statement và 3 bin Expression. Khối `min_selector` vẫn có 29 bin dù cấu trúc so sánh đã thay đổi. V5 phủ 169/172 bin (98,26%). Chỉ số Total Coverage By Instance của QuestaSim là 98,06%. Ba bin chưa phủ đều là các tổ hợp bất khả đạt ở mức hệ thống do ràng buộc trellis.
 
 Ba tổ hợp chưa phủ (gồm `(1, 1, 0)` ở `sel_10`, `(0, 1, 1)` và `(1, 1, 0)` ở `sel_11`, tính trên ba toán hạng sau phép đảo) đều đòi hỏi $\mathrm{pm}_{11} < \mathrm{pm}_{01}$ đồng thời $\mathrm{pm}_{00} \ne \mathrm{pm}_{10}$. Tuy nhiên, khi nhận cặp `00` hoặc `11`, hai nhãn `01` và `10` đều có khoảng cách Hamming bằng 1; do trạng thái đích `01` và `11` dùng chung cặp tiền nhiệm nên sau bước ACS luôn có $\mathrm{pm}_{01} = \mathrm{pm}_{11}$. Tương tự, khi nhận `01` hoặc `10` thì $\mathrm{pm}_{00} = \mathrm{pm}_{10}$, còn tại bước khởi tạo $\mathrm{pm}_{01} = \mathrm{pm}_{11} = 4$. Do đó không tổ hợp nào trong ba tổ hợp trên xuất hiện ở các giá trị PM đã chốt trên mọi đầu vào 16 bit. Khi kích thích độc lập các PM trong `tb_min_selector` (270/270 PASS), toàn bộ 18/18 bin Expressions và 11/11 bin Statements đều đạt 100,00%.
 
@@ -432,7 +432,7 @@ Hình 5.9 và Hình 5.10 trình bày ảnh chụp cửa sổ Timing Debug trên 
 
 **Hình 5.10.** Critical path của V5 trên Genus Timing Debug
 
-Ở bản V5, cả 10 đường đều có setup slack từ 0,513 đến 0,520 ns; đường nhỏ nhất rời `u_fsm/in_shift_reg_reg[14]/Q` lúc 685 ps, đi qua 15 tầng logic tổ hợp (16 cell khi tính cả FF phát), gồm hai cell `bmu` (đến 1236 ps), 10 cell trong `acsu` (1236 đến 3308 ps, trong đó cặp `ADDHX1` và `ADDFX1` chiếm 982 ps) và ba cell cuối trong `smu_re` tới `u_smu/h11_reg[7]/D` (`Arrival = 4179 ps`, `Required Time = 4692 ps`, `Setup Slack = +513,0 ps`). Sau layout, tải dây và Clock Tree làm critical path thay đổi như phân tích ở mục 6.4.2.
+Ở bản V5, cả 10 đường đều có setup slack từ 0,513 đến 0,520 ns. Trên đường có Setup Slack nhỏ nhất, tín hiệu xuất hiện tại `u_fsm/in_shift_reg_reg[14]/Q` sau 685 ps rồi đi qua 15 tầng logic tổ hợp (16 cell khi tính cả FF phát), gồm hai cell `bmu` (đến 1236 ps), 10 cell trong `acsu` (1236 đến 3308 ps, trong đó cặp `ADDHX1` và `ADDFX1` chiếm 982 ps) và ba cell cuối trong `smu_re` tới `u_smu/h11_reg[7]/D` (`Arrival = 4179 ps`, `Required Time = 4692 ps`, `Setup Slack = +513,0 ps`). Sau layout, tải dây và Clock Tree làm critical path thay đổi như phân tích ở mục 6.4.2.
 
 ### 5.5.4. Cell Distribution by Module
 

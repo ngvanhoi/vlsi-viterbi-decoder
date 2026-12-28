@@ -22,9 +22,9 @@ vsim -c -do sim/run_coverage.do
 
 Script bật `+cover=sbcef` khi biên dịch các tệp RTL trong `sim/filelist.f`, sau đó biên dịch riêng `tb/tb_top/tb_viterbi_top.v`. Khi mô phỏng, QuestaSim dùng `-voptargs="+acc" -coverage`. Báo cáo chỉ tính độ phủ của DUT và các khối con tại `/tb_viterbi_top/dut`.
 
-Với V1 (Baseline), báo cáo đạt 163/163 bin (100,00%). Với V5 (Output Gating), báo cáo đạt 169/172 bin (98,26% theo tổng bin; 98,06% theo trung bình 5 nhóm QuestaSim); 3 bin biểu thức chưa phủ chỉ nằm trong `min_selector` do ràng buộc trellis $K = 3$, và testbench đơn vị `tb_min_selector` độc lập đạt 100,00% (18/18 biểu thức, 11/11 câu lệnh).
+Với V1 (Baseline), báo cáo đạt 163/163 bin (100,00%). Với V5 (Output Gating), báo cáo đạt 169/172 bin (98,26% số bin, Total Coverage By Instance = 98,06%); 3 bin biểu thức chưa phủ chỉ nằm trong `min_selector` do ràng buộc trellis $K = 3$, và testbench đơn vị `tb_min_selector` độc lập đạt 100,00% (18/18 biểu thức, 11/11 câu lệnh).
 
-## A.3. Path Metric Width and Error Position Analysis
+## A.3. ACS Tie-Breaking and Error Position Analysis
 
 Đoạn RTL sau trích từ `rtl/acsu.v` cho nút có trạng thái đích `00`. Khi hai tổng bằng nhau, phép so sánh trả về 0 nên bộ chọn giữ ứng viên A (trạng thái tiền nhiệm nhỏ hơn).
 
@@ -35,7 +35,7 @@ assign surv_dec[0] = (sum_a0 > sum_b0);
 assign pm_next_s00 = surv_dec[0] ? sum_b0 : sum_a0;
 ```
 
-Để tái lập phân tích vị trí lỗi trên Hình 4.12, tìm bản tin gốc 8 bit `orig_msg` (cột đầu `tb/tests/error_vectors.txt`) trong `tb/tests/input.txt`, lấy từ mã 16 bit cùng dòng ở `tb/tests/output.txt`, rồi XOR từ mã này với `corrupt_cw` để xác định hai vị trí bit lỗi. Với mặt nạ 2 bit 1, dùng chỉ số bit lớn làm hàng và chỉ số nhỏ làm cột trong 120 ô; mỗi ô có đúng 256 mẫu và tổng số lượt khôi phục đúng trên cả bảng là 22784/30720.
+Để kiểm tra lại kết quả phân tích vị trí lỗi trên Hình 4.12, tìm bản tin gốc 8 bit `orig_msg` (cột đầu `tb/tests/error_vectors.txt`) trong `tb/tests/input.txt`, lấy từ mã 16 bit cùng dòng ở `tb/tests/output.txt`, rồi XOR từ mã này với `corrupt_cw` để xác định hai vị trí bit lỗi. Với mặt nạ 2 bit 1, dùng chỉ số bit lớn làm hàng và chỉ số nhỏ làm cột trong 120 ô; mỗi ô có đúng 256 mẫu và tổng số lượt khôi phục đúng trên cả bảng là 22784/30720.
 
 ## A.4. Synthesis, Layout and Verification Files
 
@@ -58,7 +58,7 @@ Nhóm lưu cấu hình Genus và Innovus bằng Tcl để dễ tái lập và b�
 
 * QuestaSim GUI. Tạo project và thêm các tệp RTL trong `sim/filelist.f`. Để kiểm tra toàn hệ thống, thêm `tb/tb_top/tb_viterbi_top.v` và chọn `tb_viterbi_top` làm top mô phỏng. Để kiểm tra riêng từng khối, chọn testbench tương ứng trong `tb/tests/`. Khi đo độ phủ, dùng cấu hình ở mục A.2.
 * Genus GUI: mở cửa sổ chính (`gui_show`), nạp thư viện `.lib`/`.lef`, RTL và `constraints.sdc`, giữ `auto_ungroup none`, chạy lần lượt `syn_generic`, `syn_map`, `syn_opt`, sau đó dùng `Tools -> Report` và tab Schematic để kiểm tra 5 khối và critical path.
-* Innovus GUI: thực hiện kiểm tra trực quan theo từng giai đoạn gồm nhập thiết kế, cấu hình floorplan và chân I/O, dựng lưới nguồn `VDD`/`VSS`, phân hoạch 5 khối, đặt cell và tổng hợp Clock Tree, định tuyến liên khối, kiểm tra hình học/kết nối/antenna, đọc báo cáo STA/Power và xuất tệp GDSII.
+* Innovus GUI: thực hiện kiểm tra trực quan theo từng giai đoạn gồm nhập thiết kế, cấu hình floorplan và chân I/O, dựng lưới nguồn `VDD`/`VSS`, chia thiết kế thành 5 khối, đặt cell và tổng hợp Clock Tree, định tuyến liên khối, kiểm tra hình học/kết nối/antenna, đọc báo cáo STA/Power và xuất tệp GDSII.
 * SimVision GUI (Xcelium): sau khi chạy `bash sim/run_gls.sh`, mở `gls_ss.vcd`, `gls_tt.vcd` hoặc `gls_ff.vcd` trong `sim/waves/` để kiểm tra cạnh `clk`, `viterbi_enable`, `output_done` và `output_data[7:0]` ở từng góc PVT.
 
 Các thiết lập ngắn như `set_propagated_clock [all_clocks]`, `set_ccopt_property`, `read_activity_file` và ECO một cell `ecoChangeCell -inst u_acsu/g1577__4319 -cell OAI21X2` có thể gõ trực tiếp trong khung lệnh phía dưới cửa sổ GUI của Innovus.

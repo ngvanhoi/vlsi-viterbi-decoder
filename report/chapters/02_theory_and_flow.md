@@ -149,7 +149,7 @@ Thiết kế được triển khai từ mức đặc tả RTL đến xuất tệ
 
 Từ đặc tả, nhóm mô tả kiến trúc bằng RTL, kiểm tra tĩnh, mô phỏng chức năng và đo Code Coverage. Sau tổng hợp logic, công suất ước lượng của Baseline vượt giới hạn nên nhóm quay lại sửa RTL, kiểm chứng và tổng hợp lại trước khi thiết kế vật lý.
 
-Hình 2.3 minh họa quy trình thiết kế ASIC tổng quát. Khi đặt và đi dây xong, nhóm kiểm tra DRC và kết nối, phân tích STA, chạy GLS với trễ SDF và dùng hoạt động chuyển mạch để đánh giá công suất; phạm vi đồ án dừng ở xuất GDSII và chưa gồm bước LVS mức transistor.
+Hình 2.3 minh họa quy trình thiết kế ASIC tổng quát. Khi đặt và đi dây xong, nhóm kiểm tra DRC và kết nối, phân tích STA, chạy GLS với trễ SDF và dùng hoạt động chuyển mạch để đánh giá công suất; phạm vi bài tập lớn dừng ở xuất GDSII và chưa gồm bước LVS mức transistor.
 
 ## 2.3. EDA Toolchain and SkyWater 130 nm Technology
 

@@ -529,7 +529,7 @@ MUX 4:1 chọn đầu ra `output_data[7:0]` theo `best[1:0]` như Bảng 3.25.
 
 `min_selector` là mạch tổ hợp nên `output_data[7:0]` thay đổi theo `hist_sXX[7:0]` của trạng thái có PM nhỏ nhất. Trong C11, `output_done` ở mức 1. Phía nhận chốt `output_data[7:0]` tại cạnh lên của `clk` kết thúc C11.
 
-## 3.7. Timing and Performance
+## 3.7. Timing, Throughput and RTL Resources
 
 ### 3.7.1. Latency and Throughput
 

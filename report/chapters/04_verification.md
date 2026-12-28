@@ -12,11 +12,11 @@ Quá trình kiểm chứng `viterbi_top` áp dụng Directed Testbench theo cơ 
 
 Chức năng các thành phần trong Hình 4.1:
 
-* Test Vectors. Quy ước đặt tên trong hai thư mục vector ngược nhau: tại `tb/tests/`, `output.txt` cung cấp 256 khung 16 bit cho DUT và `input.txt` chứa 256 bản tin kỳ vọng 8 bit (theo phía encoder); còn tại `tb/tests/instructor/`, `input.txt` là khung nhận 16 bit và `output.txt` là kết quả kỳ vọng 8 bit. Mỗi khung có 16 cách đảo một bit và $C_{16}^{2} = 16 \times 15 / 2 = 120$ cách đảo hai bit khác nhau. Với 256 khung, nhóm tạo $256 \times 16 = 4096$ mẫu lỗi 1 bit và $256 \times 120 = 30720$ mẫu lỗi 2 bit, tổng cộng 34816 mẫu.
+* Test Vectors: Quy ước đặt tên trong hai thư mục vector ngược nhau: tại `tb/tests/`, `output.txt` cung cấp 256 khung 16 bit cho DUT và `input.txt` chứa 256 bản tin kỳ vọng 8 bit (theo phía encoder); còn tại `tb/tests/instructor/`, `input.txt` là khung nhận 16 bit và `output.txt` là kết quả kỳ vọng 8 bit. Mỗi khung có 16 cách đảo một bit và $C_{16}^{2} = 16 \times 15 / 2 = 120$ cách đảo hai bit khác nhau. Với 256 khung, nhóm tạo $256 \times 16 = 4096$ mẫu lỗi 1 bit và $256 \times 120 = 30720$ mẫu lỗi 2 bit, tổng cộng 34816 mẫu.
 * Stimulus Driver: Cấp xung nhịp, tín hiệu reset bất đồng bộ, xung `viterbi_enable` và khung `input_data[15:0]`, bảo đảm giữ ổn định đầu vào trong C1..C2 và tạo các trường hợp biên như kích hoạt lại khi đang bận, gửi hai yêu cầu giải mã cách nhau đúng 11 chu kỳ, thay đổi `input_data` sau C2 và reset giữa pha giải mã.
 * Reference Model: Với mẫu lỗi trong `error_vectors.txt`, testbench hệ thống đọc khung nhận và đầu ra kỳ vọng đã tính trước; trong phép thử vét cạn 65536 khung (`tb_viterbi_exhaustive.v`), mô hình tham chiếu dùng PM 5 bit với `INIT = 16` để tính bản tin kỳ vọng 8 bit cho từng khung nhận. Khi hai tổng bằng nhau, `acsu` chọn nhánh từ trạng thái tiền nhiệm có chỉ số nhỏ hơn; nếu nhiều trạng thái cuối có cùng PM nhỏ nhất, `min_selector` chọn trạng thái có chỉ số nhỏ nhất.
-* Output Monitor. Testbench RTL dùng chu kỳ `clk` 10 ns (100 MHz), còn ràng buộc SDC và mô phỏng GLS ở Chương 5–6 dùng 5,0 ns (200 MHz). Trong mô phỏng RTL không trễ, bộ giám sát kiểm tra `output_done` và `output_data` tại C11 sau `negedge clk` 4 ns (`#4`), tức 1 ns trước cạnh lên chốt dữ liệu.
-* Scoreboard: So sánh từng bit `output_data[7:0]` với kết quả kỳ vọng từ `input.txt` hoặc Reference Model, báo FAIL ngay khi phát hiện sai khác.
+* Output Monitor: Testbench RTL dùng chu kỳ `clk` 10 ns (100 MHz), còn ràng buộc SDC và mô phỏng GLS ở Chương 5–6 dùng 5,0 ns (200 MHz). Trong mô phỏng RTL không trễ, bộ giám sát kiểm tra `output_done` và `output_data` tại C11 sau `negedge clk` 4 ns (`#4`), tức 1 ns trước cạnh lên chốt dữ liệu.
+* Scoreboard: So sánh từng bit `output_data[7:0]` với kết quả kỳ vọng của từng nhóm kiểm thử, báo FAIL ngay khi phát hiện sai khác.
 * Code Coverage Collector: Thu thập trực tiếp 5 tiêu chí độ phủ RTL trên thực thể (instance) `dut` bằng Siemens QuestaSim 2021.2_1.
 
 ## 4.2. Test Cases and Expected Results
@@ -41,7 +41,7 @@ Bảng 4.1 tổng hợp 11 kịch bản kiểm thử mức hệ thống (TC-01 �
 
 Trong Bảng 4.4, nhóm 1 theo dõi TC-01, TC-06 và TC-07. Nhóm 2 kiểm tra TC-02, nhóm 3 kiểm tra TC-03 đến TC-05. Nhóm 4 gồm TC-05 và TC-07 đến TC-10. Nhóm 5 kiểm tra 1025 vector nhị phân do giảng viên cung cấp (TC-11).
 
-## 4.3. RTL Linting and Latch Detection
+## 4.3. RTL Linting and Early Synthesis
 
 Nhóm dùng Verilator 5.032 với tùy chọn `-Wall` để kiểm tra tĩnh sáu module RTL Baseline viết theo Verilog-2001. Nhóm dùng Yosys 0.52 để kiểm tra latch và tổng hợp sơ bộ (Bảng 4.2).
 

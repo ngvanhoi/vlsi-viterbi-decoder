@@ -21,7 +21,9 @@ Mã tích chập có độ dài ràng buộc $K = 3$, tỷ lệ mã $R = 1/2$ v�
 | `output_data` | `output` | 8 | Bản tin đã giải mã, hợp lệ khi `output_done = 1` |
 | `output_done` | `output` | 1 | Xung báo hoàn tất kéo dài một chu kỳ |
 
-Bên gửi đặt `input_data` cùng `viterbi_enable` và giữ dữ liệu ổn định qua cạnh lên kế tiếp. Tính từ cạnh lên nhận yêu cầu, `output_done` lên mức 1 sau **9 chu kỳ**, bên nhận chốt dữ liệu sau **10 chu kỳ** và bộ giải mã có thể nhận khung tiếp theo sau **11 chu kỳ**. Ở 200 MHz, các mốc này lần lượt là 45, 50 và 55 ns.
+Ở cạnh lên cuối C1, FSM nhận yêu cầu khi `viterbi_enable = 1`. Bên gửi có thể hạ `viterbi_enable` trong C2 nhưng phải giữ `input_data` ổn định đến sau cạnh lên cuối C2, khi mạch chốt khung.
+
+Tính từ cạnh nhận yêu cầu, `output_done` lên mức 1 sau **9 chu kỳ**, bên nhận chốt dữ liệu sau **10 chu kỳ** và mạch có thể nhận khung tiếp theo sau **11 chu kỳ**. Ở 200 MHz, các mốc này lần lượt là 45, 50 và 55 ns.
 
 ## 3. Kiến trúc RTL của V5
 
@@ -49,9 +51,9 @@ Mỗi phiên bản kế thừa phiên bản trước và thay đổi một phầ
 | V4 · Parallel Comparator | 57 | 335 | 5160,92 | +513,8 | 1,21143 | 0,73154 | 0,95201 | 1,14081 |
 | V5 · Output Gating | 57 | 344 | 5279,00 | +513,0 | 1,21392 | 0,72858 | 0,94830 | 1,13649 |
 
-- **V2 và V3** giảm số bit lưu trữ. V1 khai báo 73 bit thanh ghi, trong đó Genus chỉ cần 67 FF sau tổng hợp. Đến V3, mạch còn 57 FF nhưng setup slack chỉ còn +6,4 ps.
-- **V4** thay cây so sánh bằng các bộ so sánh song song. Slack từ thanh ghi đến đầu ra tăng từ +6 lên +1472 ps.
-- **V5** hạn chế chuyển mạch trên bus đầu ra trong tám bước giải mã. So với V4, diện tích tăng 118,07 µm² và công suất TT trước placement giảm 3,71 µW. Sau tổng hợp, V5 có 57 FF và 287 cell tổ hợp.
+- **V2 và V3** giảm số bit lưu trữ. V1 khai báo 73 bit thanh ghi, tương ứng 67 FF sau tổng hợp. V3 còn 57 FF và vẫn đạt timing, nhưng setup slack chỉ còn +6,4 ps.
+- **V4** thay cây so sánh bằng sáu bộ so sánh song song để rút ngắn đường từ thanh ghi PM đến đầu ra. Slack trên đường này tăng từ +6 ps ở V3 lên +1472 ps.
+- **V5** có 57 FF và 287 cell tổ hợp sau tổng hợp. So với V4, diện tích tăng 118,07 µm² nhưng công suất TT trước placement chỉ giảm 3,71 µW. Output Gating giữ 8 chân đầu ra ở mức 0 trong tám bước giải mã, còn các khối bên trong vẫn chuyển mạch.
 
 ## 5. Kết quả kiểm chứng
 
@@ -86,7 +88,11 @@ Bảng dưới dùng kết quả sau định tuyến ở 200 MHz (Bảng 6.4 và
 | Power TT (1,80 V, 25 °C) | ≤ 1,50 mW | 1,57811 mW | **Vượt 5,21%** |
 | Power FF (1,98 V, 0 °C) | ≤ 1,50 mW | 1,94367 mW | **Vượt 29,58%** |
 
-Innovus ghi nhận 0 vi phạm placement, DRC, antenna và connectivity. Phạm vi kiểm chứng gồm kiểm tra vật lý trên Innovus, phân tích timing tĩnh (STA) và mô phỏng mức cổng (GLS) với SDF. LVS độc lập ở mức transistor nằm ngoài phạm vi bài tập lớn.
+Tại TT, công suất tính từ VCD không SDF tăng từ 0,94830 mW trước placement lên 1,41937 mW sau layout. Khi dùng VCD từ mô phỏng có SDF, công suất tăng lên 1,57811 mW. Từ TT sang FF, điện áp tăng từ 1,80 lên 1,98 V và công suất chuyển mạch (Switching) tăng 20,68%, gần mức 21% dự báo theo $V_{DD}^2$. Tại FF, thanh ghi và cây clock chiếm 59,18% tổng công suất. Cả 57 FF vẫn nhận xung mỗi chu kỳ nên chỉ giảm chuyển mạch trên đường dữ liệu sẽ có hiệu quả hạn chế.
+
+Trong bước ECO cuối, nhóm thay `OAI21X1` bằng `OAI21X2` tại `u_acsu/g1577__4319` vì thời gian chuyển mức tại SS vượt giới hạn 12 ps. Sau ECO, mạch đạt yêu cầu về thời gian chuyển mức và setup slack tại SS giảm 8 ps, từ +126 xuống +118 ps.
+
+Innovus ghi nhận 0 vi phạm placement, DRC, antenna và connectivity. Tệp GDSII tham chiếu các standard cell theo tên. Để xem đầy đủ hình học bên trong từng cell, cần ghép thêm GDS của thư viện 9T tương ứng. Nhóm chưa thực hiện LVS độc lập ở mức transistor.
 
 ## 7. Cấu trúc repository
 
@@ -102,6 +108,8 @@ Innovus ghi nhận 0 vi phạm placement, DRC, antenna và connectivity. Phạm 
 **Nguồn kết quả V5** là thư mục `viterbi_project/` bên trong [gói nộp](btl_nhom_01.zip). Các thư mục `sim/cov_html_v8/`, `sim/cov_html_v9c/` và [hướng dẫn ASIC cũ](asic/report_extras/README.md) thuộc các phiên bản trước. Testbench `tb/tb_viterbi_gls.v` ở thư mục gốc chưa có Nhóm 5.
 
 ## 8. Chạy kiểm tra
+
+Các phiên bản dùng trong báo cáo gồm Verilator 5.032, Yosys 0.52, QuestaSim 2021.2_1, Genus 21.19, Innovus 21.19 và Xcelium 24.09.
 
 ### Kiểm tra nhanh từ thư mục gốc repository
 
@@ -120,7 +128,7 @@ Giải nén vào thư mục mới để giữ nguyên kết quả đã lưu. Ch�
 
 ```bash
 unzip btl_nhom_01.zip -d v5_check
-cd v5_check/viterbi_project
+cd v5_check/btl_nhom_01/viterbi_project
 
 # Verilator và Yosys — lint, kiểm tra latch, unit test, RTL hệ thống và vét cạn
 bash sim/run_rtl.sh
@@ -129,13 +137,16 @@ bash sim/run_rtl.sh
 vsim -c -do sim/run_coverage.do
 
 # Xcelium — mô phỏng sau layout với SDF ở SS, TT và FF
-bash sim/run_gls.sh
+# Nếu GLS đạt, chuẩn bị VCD 256 khung không lỗi và đo công suất bằng Innovus
+bash sim/run_gls.sh &&
+python3 sim/prepare_power.py &&
+(cd physical_design/macro_flow && innovus -files power.tcl)
 ```
 
-Xem log tại `sim/logs/`, báo cáo độ phủ tại `coverage_html/index.html` và waveform GLS trong `sim/waves/`. QuestaSim lưu lần chạy mới tại `sim/build/dut.ucdb`. Bản đo gốc nằm trong `cov_store/v5_dut.ucdb`.
+Xem log tại `sim/logs/`, báo cáo độ phủ tại `coverage_html/index.html` và waveform GLS trong `sim/waves/`. QuestaSim lưu lần chạy mới tại `sim/build/dut.ucdb`. Bản đo gốc nằm trong `cov_store/v5_dut.ucdb`. Innovus ghi báo cáo công suất mới trong `physical_design/macro_flow/`.
 
 ## 9. Tài liệu và kết quả thực nghiệm
 
-[Báo cáo](bc_btl_nhom_01.pdf) trình bày kiểm chứng ở Chương 4, tối ưu V1–V5 ở Chương 5 và layout V5 ở Chương 6. [VPlan](Vplan_Viterbi_Decoder.xlsx) liên kết từng yêu cầu với phép thử và kết quả.
+Chương 4 của [báo cáo](bc_btl_nhom_01.pdf) trình bày kết quả kiểm chứng Baseline V1. Chương 5 mô tả quá trình tối ưu V1–V5, trong đó mục 5.4 kiểm chứng lại V5. Chương 6 trình bày layout và PPA của V5. [VPlan](Vplan_Viterbi_Decoder.xlsx) liên kết từng yêu cầu với phép thử và kết quả.
 
-Trong gói nộp, xem `synthesis/reports/steps/` để đối chiếu năm phiên bản và `physical_design/reports/` để kiểm tra STA, GLS và công suất sau layout. Tệp GDSII toàn chip nằm tại `physical_design/viterbi.gds`.
+Trong `synthesis/reports/steps/ppa9.csv` của gói nộp, chỉ dùng các dòng V1–V5 để đối chiếu Bảng 5.10. Dòng `V6_Pilot_ICGPRECX1` là dữ liệu thử nghiệm bổ sung. Kết quả STA, GLS và công suất sau layout nằm trong `physical_design/reports/`, còn GDSII toàn chip nằm tại `physical_design/viterbi.gds`.

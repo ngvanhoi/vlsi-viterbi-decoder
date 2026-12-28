@@ -48,6 +48,8 @@ Các tệp có sẵn trong gói nộp `viterbi_project/` (chạy từ thư mục
 * Checkpoint cuối cùng của V5: `physical_design/11_extracted.enc` và `11_extracted.enc.dat` (đã xác nhận mở lại bằng `restoreDesign` trên Innovus 21.19 tại máy chủ lab).
 * Mô phỏng sau layout (GLS SDF cả ba góc `ss`, `tt`, `ff`): `bash sim/run_gls.sh` (dùng `tb/tb_top/tb_viterbi_gls.v`, `physical_design/viterbi_top_macro.v` và `physical_design/sdf/{ss,tt,ff}.sdf`).
 
+* Đo công suất sau layout: Sau khi GLS hoàn tất, chạy `python3 sim/prepare_power.py` để lấy cửa sổ 256 khung không lỗi cho từng góc PVT. Từ thư mục `physical_design/macro_flow/`, chạy `innovus -files power.tcl`.
+
 Dữ liệu thực nghiệm trung gian (không đưa vào gói nén để giữ gọn dung lượng) được lưu trên máy chủ lab, gồm các script chạy hàng loạt V1 đến V5 (`run_syn9.sh`, `gls9.sh`, `pre9.sh`) và các checkpoint trung gian (`03_power.enc.dat`, `top_pre_ptn.enc.dat`, `07_route.enc.dat`, `08_top.enc.dat`).
 
 ## A.5. GUI Workflow Summary

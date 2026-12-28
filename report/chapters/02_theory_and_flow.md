@@ -177,7 +177,7 @@ Với hai Flip-Flop dùng chung clock, dữ liệu mới phải tới đầu D �
 
 Khi clock đã qua Clock Tree, độ trễ tới chân clock của hai Flip-Flop có thể khác nhau. Công cụ STA tính các thời điểm đến và thời điểm yêu cầu theo từng đường. Với đường đi tới cổng ra, ràng buộc Output Delay dành một phần chu kỳ cho mạch nhận bên ngoài. Đây là lý do hai đường cùng chu kỳ clock có thể có Required Time khác nhau.
 
-Một góc PVT xác định tổ hợp đặc tính công nghệ, điện áp nguồn và nhiệt độ. Trong cấu hình ở Chương 5, nhóm kiểm tra setup tại SS và hold tại FF. Thay đổi góc đồng thời làm thay đổi nhiều tham số của cell, nên chênh lệch giữa hai góc chưa cho biết riêng ảnh hưởng của nhiệt độ hay điện áp.
+Một góc PVT xác định tổ hợp đặc tính công nghệ, điện áp nguồn và nhiệt độ. Trong cấu hình ở Chương 5, nhóm kiểm tra setup tại SS và TT, hold tại FF. Thay đổi góc đồng thời làm thay đổi nhiều tham số của cell, nên chênh lệch giữa hai góc chưa cho biết riêng ảnh hưởng của nhiệt độ hay điện áp.
 
 Với một tải điện dung $C$, công suất nạp tải trung bình có thể ước lượng bằng $P_{\mathrm{sw}} \approx \alpha C V_{\mathrm{DD}}^2 f$. Ở đây $\alpha$ là số lần chuyển từ 0 lên 1 trung bình trong một chu kỳ và $f$ là tần số clock. Công thức mô tả phần Switching của tải. Khi đối chiếu giới hạn 1,5 mW, nhóm dùng tổng công suất do công cụ báo cáo, gồm cả Internal bên trong cell và Leakage.
 

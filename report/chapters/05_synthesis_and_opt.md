@@ -46,7 +46,7 @@ Bảng 5.1 liệt kê các góc PVT trong cấu hình MMMC của thư viện `sk
 | Thành phần cấu hình | Tham số / Thư viện áp dụng | Điều kiện PVT và vai trò phân tích |
 |---|---|---|
 | `view_ss` (Slow-Slow) | `sky130_ss_1.62_125_nldm.lib` + `rc_typ` | $V_{\text{DD}} = 1{,}62\text{ V}$, $T = 125\text{ °C}$; kiểm tra Setup ở điều kiện xấu nhất (góc chậm nhất) |
-| `view_tt` (Typical) | `sky130_tt_1.8_25_nldm.lib` + `rc_typ` | $V_{\text{DD}} = 1{,}80\text{ V}$, $T = 25\text{ °C}$; đánh giá công suất danh định |
+| `view_tt` (Typical) | `sky130_tt_1.8_25_nldm.lib` + `rc_typ` | $V_{\text{DD}} = 1{,}80\text{ V}$, $T = 25\text{ °C}$; kiểm tra setup và đánh giá công suất danh định |
 | `view_ff` (Fast-Fast) | `sky130_ff_1.98_0_nldm.lib` + `rc_typ` | $V_{\text{DD}} = 1{,}98\text{ V}$, $T = 0\text{ °C}$; kiểm tra Hold ở góc nhanh nhất và công suất góc nhanh |
 | `rc_typ` (RC Extraction) | `qrcTechFile_RCgen` | Trích xuất $R, C$ ký sinh cho các lớp kim loại `met1..met5` |
 
@@ -174,7 +174,7 @@ So với V2, V3 giảm 110,46 µm² (2,11%) diện tích cell và 0,01186 mW cô
 
 Trên V3, nút thắt timing nằm ở đường `reg-to-output` đi qua cây so sánh hai tầng trong `min_selector` (`+6 ps` trước layout).
 
-Để rút ngắn đường từ thanh ghi PM tới đầu ra, nhóm thay cây so sánh hai tầng bằng sáu bộ so sánh 3 bit song song tương ứng $C_4^2 = 6$ cặp PM ($\mathrm{le}_{ij}$ với $0 \le i < j \le 3$). Chỉ số 0, 1, 2, 3 lần lượt ứng với các trạng thái $S_{00}, S_{01}, S_{10}, S_{11}$. Kết quả so sánh được giải mã thành bốn tín hiệu chọn one-hot trong cùng một tầng logic theo (5.8)–(5.12). Để ưu tiên chỉ số nhỏ hơn khi hòa, PM của trạng thái được chọn phải nhỏ hơn mọi PM có chỉ số thấp hơn và nhỏ hơn hoặc bằng mọi PM có chỉ số cao hơn; chẳng hạn để chọn $S_{01}$, cần $\mathrm{pm}_1 < \mathrm{pm}_0$ ($\overline{\mathrm{le}_{01}}$) cùng $\mathrm{pm}_1 \le \mathrm{pm}_2$ và $\mathrm{pm}_1 \le \mathrm{pm}_3$.
+Để rút ngắn đường từ thanh ghi PM tới đầu ra, nhóm thay cây so sánh hai tầng bằng sáu bộ so sánh 3 bit song song tương ứng $C_4^2 = 6$ cặp PM ($\mathrm{le}_{ij}$ với $0 \le i < j \le 3$). Chỉ số 0, 1, 2, 3 lần lượt ứng với các trạng thái $S_{00}, S_{01}, S_{10}, S_{11}$. Sáu bộ so sánh tạo thành một tầng so sánh duy nhất. Mạch giải mã kết quả thành bốn tín hiệu chọn one-hot theo (5.8)–(5.12), sau đó chọn lịch sử tương ứng. Để ưu tiên chỉ số nhỏ hơn khi hòa, PM của trạng thái được chọn phải nhỏ hơn mọi PM có chỉ số thấp hơn và nhỏ hơn hoặc bằng mọi PM có chỉ số cao hơn; chẳng hạn để chọn $S_{01}$, cần $\mathrm{pm}_1 < \mathrm{pm}_0$ ($\overline{\mathrm{le}_{01}}$) cùng $\mathrm{pm}_1 \le \mathrm{pm}_2$ và $\mathrm{pm}_1 \le \mathrm{pm}_3$.
 
 ```math
 \mathrm{le}_{ij} = (\mathrm{pm}_{i} \le \mathrm{pm}_{j}) \qquad \text{(5.8)}
@@ -202,7 +202,7 @@ Sau khi áp dụng Parallel Comparator ở V4, slack `reg-to-output` tăng từ 
 
 Trong V4, dữ liệu đầu ra chỉ có hiệu lực ở `ST_DONE` và được giữ ở `ST_IDLE`, nhưng tín hiệu trung gian của `min_selector` vẫn có thể chuyển mạch trên 8 chân `output_data[7:0]` (gắn tải 20 fF mỗi chân) trong suốt pha `ST_LOAD` và 8 chu kỳ `ST_DECODE`.
 
-Nhóm bổ sung tín hiệu cho phép `min_en` tại `viterbi_top` để khóa bus đầu ra về `8'h00` trong khi giải mã theo (5.13)–(5.14) (Hình 5.5). Trong (5.14), `{8{min_en}}` lặp bit `min_en` tám lần; mặt nạ `8'h00` buộc cả tám bit đầu ra về 0, còn `8'hFF` cho phép dữ liệu đi qua.
+Nhóm bổ sung tín hiệu cho phép `min_en` tại `viterbi_top` theo (5.13)–(5.14) để khóa bus đầu ra về `8'h00` ở `ST_LOAD` và `ST_DECODE`, đồng thời mở cổng ở `ST_DONE` và `ST_IDLE` khi `rstn = 1` (Hình 5.5). Trong (5.14), `{8{min_en}}` lặp bit `min_en` tám lần; mặt nạ `8'h00` buộc cả tám bit đầu ra về 0, còn `8'hFF` cho phép dữ liệu đi qua.
 
 ```math
 \text{min\_en} = \text{rstn} \land \overline{\text{en} \lor \text{init}} \qquad \text{(5.13)}
@@ -212,11 +212,11 @@ Nhóm bổ sung tín hiệu cho phép `min_en` tại `viterbi_top` để khóa b
 \text{output\_data} = \text{raw\_output\_data} \land \{8\{\text{min\_en}\}\} \qquad \text{(5.14)}
 ```
 
-![Kiến trúc khối min_selector 1 tầng và Output Gating bản Tối ưu](../diagrams/fig_5_5_opt_min_selector.png)
+![So sánh song song trong min_selector và Output Gating](../diagrams/fig_5_5_opt_min_selector.png)
 
-**Hình 5.5.** Kiến trúc min_selector 1 tầng và Output Gating bản Tối ưu
+**Hình 5.5.** So sánh song song trong min_selector và Output Gating
 
-Trong Hình 5.5, `min_en = rstn & ~(en | init)` khóa `output_data` về `8'h00` ở `ST_LOAD` và `ST_DECODE`. Khi `rstn = 1`, cổng mở ở `ST_DONE` và `ST_IDLE`, nên kết quả `0x9A` vẫn được giữ sau C11 cho tới khi nạp khung mới hoặc reset. Bảng 5.5 so sánh V4 và V5 tại 200 MHz.
+Nhờ cơ chế mở cổng ở `ST_IDLE`, kết quả giải mã `0x9A` trên khung mẫu vẫn được giữ sau C11 cho tới khi nạp khung mới hoặc kích hoạt reset. Bảng 5.5 so sánh V4 và V5 tại 200 MHz.
 
 **Bảng 5.5.** Đối chiếu đánh đổi giữa V4 và V5 tại 200 MHz
 
@@ -225,7 +225,7 @@ Trong Hình 5.5, `min_en = rstn & ~(en | init)` khóa `output_data` về `8'h00`
 | V4: Parallel Comparator | 5160,92 | 1,21143 | 0,95201 | +1472 | +513,8 |
 | V5: Output Gating | 5279,00 | 1,21392 | 0,94830 | +1310 | +513,0 |
 
-Cụm Output Gating thêm 10 cell ở tầng top (`1` `CLKINVX2`, `1` `NOR3X4` và `8` `CLKAND2X2`, chiếm `108,55 µm²`); khi ánh xạ lại, `min_selector` bớt 1 cell nhưng tăng `9,52 µm²`, khiến toàn mạch V5 tăng ròng 9 cell và `118,07 µm²` (+2,29%). Trước placement, công suất TT theo VCD giảm `3,71 µW` (−0,39%), còn ước lượng SS vectorless tăng `2,49 µW` và slack `reg-to-output` giảm từ `+1472` xuống `+1310 ps` (Setup Slack toàn mạch đạt `+513,0 ps`). Nhóm chọn V5 để giữ đầu ra ở `8'h00` trong tám chu kỳ giải mã.
+Cụm Output Gating thêm 10 cell ở tầng top (`1` `CLKINVX2`, `1` `NOR3X4` và `8` `CLKAND2X2`, chiếm `108,55 µm²`); khi ánh xạ lại, `min_selector` bớt 1 cell nhưng tăng `9,52 µm²`, khiến toàn mạch V5 tăng ròng 9 cell và `118,07 µm²` (+2,29%). Trước placement, công suất TT theo VCD giảm `3,71 µW` (−0,39%), còn ước lượng SS vectorless tăng `2,49 µW` và slack `reg-to-output` giảm từ `+1472` xuống `+1310 ps` (Setup Slack toàn mạch đạt `+513,0 ps`). Giới hạn của Output Gating là chỉ chặn chuyển mạch trên 8 chân đầu ra `output_data[7:0]` (tải 20 fF mỗi chân) trong `ST_LOAD` và `ST_DECODE`. Các khối bên trong như `u_acsu`, `u_smu`, `u_fsm` và mạch so sánh của `u_min_sel` vẫn chuyển mạch bình thường suốt tám chu kỳ giải mã, nên mức tiết kiệm công suất trước placement còn nhỏ (`3,71 µW`). Nhóm chọn V5 để giữ đầu ra ổn định ở `8'h00` trong suốt pha giải mã.
 
 ### 5.3.5. Optimized Architecture
 
@@ -313,7 +313,7 @@ Bảng 5.9 tổng hợp kết quả Code Coverage của bản V5 đo trên Quest
 | Expressions | 28 / 31 | 90,32% | 3 bin chưa phủ đều nằm trong `min_selector` |
 | **Tổng thể** | **169 / 172** | **98,26%** | Trung bình 5 nhóm do QuestaSim hiển thị là 98,06% |
 
-Từ V1 sang V5, tổng số bin tăng từ 163 lên 172 do cấu trúc so sánh song song trong `min_selector` (mục 5.3.3) và cụm Output Gating (mục 5.3.4). V5 phủ 169/172 bin (98,26% theo tổng bin; trung bình 5 nhóm do QuestaSim hiển thị là 98,06%). Ba bin chưa phủ đều là các tổ hợp bất khả đạt ở mức hệ thống do ràng buộc trellis.
+Từ V1 sang V5, tổng số bin tăng từ 163 lên 172. Khối `smu_re` có thêm 4 bin Statement. Output Gating tại `viterbi_top` bổ sung 2 bin Statement và 3 bin Expression. Khối `min_selector` vẫn có 29 bin dù cấu trúc so sánh đã thay đổi. V5 phủ 169/172 bin (98,26% theo tổng bin; trung bình 5 nhóm do QuestaSim hiển thị là 98,06%). Ba bin chưa phủ đều là các tổ hợp bất khả đạt ở mức hệ thống do ràng buộc trellis.
 
 Ba tổ hợp chưa phủ (gồm `(1, 1, 0)` ở `sel_10`, `(0, 1, 1)` và `(1, 1, 0)` ở `sel_11`, tính trên ba toán hạng sau phép đảo) đều đòi hỏi $\mathrm{pm}_{11} < \mathrm{pm}_{01}$ đồng thời $\mathrm{pm}_{00} \ne \mathrm{pm}_{10}$. Tuy nhiên, khi nhận cặp `00` hoặc `11`, hai nhãn `01` và `10` đều có khoảng cách Hamming bằng 1; do trạng thái đích `01` và `11` dùng chung cặp tiền nhiệm nên sau bước ACS luôn có $\mathrm{pm}_{01} = \mathrm{pm}_{11}$. Tương tự, khi nhận `01` hoặc `10` thì $\mathrm{pm}_{00} = \mathrm{pm}_{10}$, còn tại bước khởi tạo $\mathrm{pm}_{01} = \mathrm{pm}_{11} = 4$. Do đó không tổ hợp nào trong ba tổ hợp trên xuất hiện ở các giá trị PM đã chốt trên mọi đầu vào 16 bit. Khi kích thích độc lập các PM trong `tb_min_selector` (270/270 PASS), toàn bộ 18/18 bin Expressions và 11/11 bin Statements đều đạt 100,00%.
 
@@ -354,7 +354,7 @@ Qua Bảng 5.10 và Bảng 5.11, V2 đóng góp mức giảm diện tích và c�
 
 Nhóm dùng lệnh `set_db auto_ungroup none` trong Cadence Genus 21.19 để giữ phân cấp của năm khối RTL (`u_fsm`, `u_bmu`, `u_acsu`, `u_smu`, `u_min_sel`). Nhờ đó, mỗi khối có thể triển khai thành một macro ở Chương 6. Genus xuất netlist `viterbi_top_syn_hier.v` và tệp ràng buộc `viterbi_top_syn_hier.sdc`.
 
-Bảng 5.12 thống kê chi tiết PPA tổng hợp của bản V5 trên thư viện 9T: 344 cell (57 tuần tự, 287 tổ hợp), diện tích 5279,00 µm², Setup Slack +513,0 ps (`TNS = 0`, 0 vi phạm), `Net Area = 7815,32 µm²`, fanout cực đại 57 (`clk`) và công suất SS Vectorless 1,21392 mW. Leakage là công suất do dòng rò, Internal là công suất tiêu thụ bên trong cell khi chuyển mức, còn Switching ứng với quá trình nạp và xả điện dung tải trên các net.
+Bảng 5.12 thống kê chi tiết PPA tổng hợp của bản V5 trên thư viện 9T: 344 cell (57 tuần tự, 287 tổ hợp), diện tích 5279,00 µm², Setup Slack +513,0 ps (`TNS = 0`, 0 vi phạm), fanout cực đại 57 (`clk`) và công suất SS Vectorless 1,21392 mW. Leakage là công suất do dòng rò, Internal là công suất tiêu thụ bên trong cell khi chuyển mức, còn Switching ứng với quá trình nạp và xả điện dung tải trên các net.
 
 **Bảng 5.12.** Thống kê PPA tổng hợp của viterbi_top bản V5
 
@@ -420,64 +420,25 @@ Hình 5.8 cho thấy `u_acsu` và `u_smu` đứng đầu cả về diện tích 
 
 ### 5.5.3. Critical Path Analysis
 
-Bảng 5.16 và Bảng 5.17 liệt kê các cell theo thứ tự tín hiệu đi qua trên hai đường ở Bảng 5.14. Tầng 0 là Flip-Flop phát dữ liệu. Cột Arc chỉ cặp chân mà công cụ dùng để tính trễ. Delay là độ trễ tăng thêm tại từng tầng, còn Arrival là thời điểm tín hiệu tới đầu ra của tầng đó. Genus làm tròn từng giá trị tới ps nên cộng các số trong cột Delay có thể lệch vài ps so với Arrival cuối.
+Hình 5.9 và Hình 5.10 trình bày ảnh chụp cửa sổ Timing Debug trên Cadence Genus 21.19 (góc SS) cho 10 đường có setup slack nhỏ nhất tương ứng với Bảng 5.14 của Baseline (V1) và V5. Trong cửa sổ `Category Summary`, chỉ số WNS (Worst Negative Slack) bằng `0,0000 ns` cho biết không có đường nào vi phạm timing, còn cột `Slack` trong `Path List` hiển thị trực tiếp biên thời gian dương của từng đường.
 
-**Bảng 5.16.** Critical path của Baseline (V1) đến output_data[2] tại SS
+![Critical path của Baseline (V1) trên Genus Timing Debug](../diagrams/fig_5_9_genus_timing_v1.png)
 
-| Tầng | Cell | Arc | Fanout | Delay (ps) | Arrival (ps) |
-|---:|---|---|---:|---:|---:|
-| 0 | DFFRX1 | CK->Q | 6 | 746 | 746 |
-| 1 | CLKINVX2 | A->Y | 3 | 162 | 908 |
-| 2 | AOI22X1 | A1->Y | 1 | 228 | 1135 |
-| 3 | OAI21X1 | B0->Y | 1 | 181 | 1317 |
-| 4 | NAND2X1 | B->Y | 1 | 135 | 1452 |
-| 5 | NAND2X2 | B->Y | 1 | 139 | 1591 |
-| 6 | NAND2X4 | B->Y | 5 | 132 | 1723 |
-| 7 | INVX4 | A->Y | 6 | 103 | 1826 |
-| 8 | OAI21X1 | A1->Y | 2 | 274 | 2099 |
-| 9 | CLKINVX2 | A->Y | 1 | 113 | 2213 |
-| 10 | AOI22X1 | B1->Y | 1 | 177 | 2390 |
-| 11 | NAND2X1 | B->Y | 2 | 193 | 2583 |
-| 12 | AOI21X1 | A1->Y | 1 | 196 | 2779 |
-| 13 | OAI22X1 | A0->Y | 1 | 194 | 2973 |
-| 14 | CLKAND2X2 | B->Y | 5 | 311 | 3284 |
-| 15 | NAND2X2 | B->Y | 3 | 128 | 3412 |
-| 16 | CLKINVX2 | A->Y | 6 | 132 | 3544 |
-| 17 | AOI22X1 | A1->Y | 1 | 222 | 3766 |
-| 18 | CLKINVX1 | A->Y | 1 | 115 | 3880 |
-| 19 | AOI21X1 | B0->Y | 1 | 171 | 4052 |
-| 20 | NAND2X1 | B->Y | 1 | 289 | 4340 |
+**Hình 5.9.** Critical path của Baseline (V1) trên Genus Timing Debug
 
-Ở Baseline (V1), đầu ra Q của `u_acsu/pm_s11_reg[1]/Q` phát sau 746 ps và phải lái sáu tải. Tầng 14 dùng `CLKAND2X2` có fanout 5 với trễ 311 ps, lớn nhất trong các tầng tổ hợp. Tầng cuối (tầng 20) dùng `NAND2X1` để lái tải 21,8 fF, đưa thời gian tích lũy lên 4340 ps. Chỉ đếm fanout sẽ bỏ sót các tầng có cell trễ lớn hoặc tải đầu ra nặng.
+Ở Baseline (V1), 9/10 đường tập trung trong khoảng setup slack từ 0,010 đến 0,026 ns và đường thứ 10 đạt 0,054 ns. Đường có slack nhỏ nhất rời `u_acsu/pm_s11_reg[1]/Q` sau 746 ps (fanout 6), đi qua 20 tầng logic tổ hợp (21 cell khi tính cả FF phát) tới `output_data[2]` (`Arrival = 4340 ps`, `Required Time = 4350 ps`, `Setup Slack = +9,7 ps`). Các tầng tổ hợp có trễ lớn nhất gồm `CLKAND2X2` ở tầng 14 (`311 ps`, fanout 5) và `NAND2X1` ở tầng 20 (`289 ps`, tải đầu ra `21,8 fF`).
 
-**Bảng 5.17.** Critical path của V5 từ fsm_controller đến smu_re tại SS
+![Critical path của V5 trên Genus Timing Debug](../diagrams/fig_5_10_genus_timing_v5.png)
 
-| Tầng | Cell | Arc | Fanout | Delay (ps) | Arrival (ps) |
-|---:|---|---|---:|---:|---:|
-| 0 | DFFRX1 | CK->Q | 4 | 685 | 685 |
-| 1 | NAND2X1 | B->Y | 2 | 225 | 910 |
-| 2 | CLKAND2X2 | A->Y | 3 | 326 | 1236 |
-| 3 | INVX2 | A->Y | 2 | 106 | 1342 |
-| 4 | ADDHX1 | B->CO | 2 | 286 | 1628 |
-| 5 | ADDFX1 | CI->S | 3 | 696 | 2324 |
-| 6 | NOR2X1 | A->Y | 1 | 128 | 2452 |
-| 7 | NOR2X1 | B->Y | 1 | 145 | 2596 |
-| 8 | AOI21X1 | B0->Y | 2 | 133 | 2729 |
-| 9 | NAND2X1 | B->Y | 1 | 125 | 2854 |
-| 10 | NAND2X1 | B->Y | 1 | 112 | 2966 |
-| 11 | OAI21X1 | B0->Y | 3 | 179 | 3145 |
-| 12 | CLKINVX2 | A->Y | 3 | 163 | 3308 |
-| 13 | NOR2X1 | B->Y | 5 | 399 | 3707 |
-| 14 | AOI222X1 | A1->Y | 1 | 349 | 4056 |
-| 15 | CLKINVX1 | A->Y | 1 | 123 | 4179 |
+**Hình 5.10.** Critical path của V5 trên Genus Timing Debug
 
-Ở bản V5, tín hiệu rời `u_fsm/in_shift_reg_reg[14]/Q` lúc 685 ps, qua hai cell `bmu` đến 1236 ps, đi qua 10 cell trong `acsu` (từ tầng 3 đến tầng 12, 1236 đến 3308 ps, trong đó `ADDHX1` và `ADDFX1` chiếm 982 ps) rồi qua ba cell cuối trong `smu_re` tới `u_smu/h11_reg[7]/D` lúc 4179 ps. Sau layout, tải dây và Clock Tree làm critical path thay đổi như phân tích ở mục 6.4.2.
+Ở bản V5, cả 10 đường đều có setup slack từ 0,513 đến 0,520 ns; đường nhỏ nhất rời `u_fsm/in_shift_reg_reg[14]/Q` lúc 685 ps, đi qua 15 tầng logic tổ hợp (16 cell khi tính cả FF phát), gồm hai cell `bmu` (đến 1236 ps), 10 cell trong `acsu` (1236 đến 3308 ps, trong đó cặp `ADDHX1` và `ADDFX1` chiếm 982 ps) và ba cell cuối trong `smu_re` tới `u_smu/h11_reg[7]/D` (`Arrival = 4179 ps`, `Required Time = 4692 ps`, `Setup Slack = +513,0 ps`). Sau layout, tải dây và Clock Tree làm critical path thay đổi như phân tích ở mục 6.4.2.
 
 ### 5.5.4. Cell Distribution by Module
 
-Nhóm đếm từng instance trong netlist phân cấp `viterbi_top_syn_hier.v` của V5. Bảng 5.18 gộp các biến thể có cùng chức năng nhưng khác khả năng lái. Cột ADD gồm `ADDHX1` và `ADDFX1`, cột MUX đếm `MX2X1`, cột XOR đếm `CLKXOR2X1`.
+Nhóm đếm từng instance trong netlist phân cấp `viterbi_top_syn_hier.v` của V5. Bảng 5.16 gộp các biến thể có cùng chức năng nhưng khác khả năng lái. Cột ADD gồm `ADDHX1` và `ADDFX1`, cột MUX đếm `MX2X1`, cột XOR đếm `CLKXOR2X1`.
 
-**Bảng 5.18.** Số standard cell theo chức năng trong netlist V5 giữ phân cấp
+**Bảng 5.16.** Số standard cell theo chức năng trong netlist V5 giữ phân cấp
 
 | Khối RTL | DFF | ADD | MUX | XOR | AOI và OAI | Khác | Tổng |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -493,42 +454,42 @@ Số cell mang tên một phép toán có thể khác số phép toán trong RTL
 
 ### 5.5.5. Post-Synthesis Schematics
 
-Hình 5.9 minh họa cách kết nối năm khối trong `viterbi_top` sau `syn_opt`. Netlist V5 gồm 344 cell (Bảng 5.12).
+Hình 5.11 minh họa cách kết nối năm khối trong `viterbi_top` sau `syn_opt`. Netlist V5 gồm 344 cell (Bảng 5.12).
 
 ![viterbi_top sau tổng hợp trên Cadence Genus 21.19](../diagrams/fig_5_9_genus_sch_top.png)
 
-**Hình 5.9.** viterbi_top sau tổng hợp trên Genus
+**Hình 5.11.** viterbi_top sau tổng hợp trên Genus
 
 Năm khối giữ nguyên phân cấp. Cụm Output Gating trước `output_data` gồm một `CLKINVX2`, một `NOR3X4` và 8 cổng `CLKAND2X2`.
 
-Các khối trong Bảng 5.15 sau ánh xạ sang thư viện `sky130_scl_9T` được trình bày theo thứ tự luồng dữ liệu tại Hình 5.10 (`fsm_controller`), Hình 5.11 (`bmu`), Hình 5.12 (`acsu`), Hình 5.13 (`smu_re`) và Hình 5.14 (`min_selector`).
+Các khối trong Bảng 5.15 sau ánh xạ sang thư viện `sky130_scl_9T` được trình bày theo thứ tự luồng dữ liệu tại Hình 5.12 (`fsm_controller`), Hình 5.13 (`bmu`), Hình 5.14 (`acsu`), Hình 5.15 (`smu_re`) và Hình 5.16 (`min_selector`).
 
 ![Sơ đồ khối fsm_controller sau tổng hợp trên Genus](../diagrams/fig_5_10_genus_sch_fsm.png)
 
-**Hình 5.10.** Sơ đồ khối fsm_controller sau tổng hợp trên Genus
+**Hình 5.12.** Sơ đồ khối fsm_controller sau tổng hợp trên Genus
 
 Trong 71 cell của `fsm_controller`, 21 FF lưu trạng thái 2 bit, `step_cnt` 3 bit và thanh ghi dịch 16 bit. Logic chuyển trạng thái nhận phản hồi từ thanh ghi trạng thái và bộ đếm.
 
 ![Sơ đồ khối bmu sau tổng hợp trên Genus](../diagrams/fig_5_11_genus_sch_bmu.png)
 
-**Hình 5.11.** Sơ đồ khối bmu sau tổng hợp trên Genus
+**Hình 5.13.** Sơ đồ khối bmu sau tổng hợp trên Genus
 
 Khối `bmu` dùng 9 cell tổ hợp để tính khoảng cách Hamming.
 
 ![Sơ đồ khối acsu sau tổng hợp trên Genus](../diagrams/fig_5_12_genus_sch_acsu.png)
 
-**Hình 5.12.** Sơ đồ khối acsu sau tổng hợp trên Genus
+**Hình 5.14.** Sơ đồ khối acsu sau tổng hợp trên Genus
 
 Bốn nhánh Add-Compare-Select song song trong `acsu` cập nhật 4 PM rộng 3 bit. Khối gồm 106 cell, trong đó có 12 FF.
 
 ![Sơ đồ khối smu_re sau tổng hợp trên Genus](../diagrams/fig_5_13_genus_sch_smu.png)
 
-**Hình 5.13.** Sơ đồ khối smu_re sau tổng hợp trên Genus
+**Hình 5.15.** Sơ đồ khối smu_re sau tổng hợp trên Genus
 
 Trong 85 cell của `smu_re`, 24 FF xếp thành 4 hàng, mỗi hàng 6 FF. Các MUX 2:1 chọn survivor path để cập nhật từng hàng.
 
 ![Sơ đồ khối min_selector sau tổng hợp trên Genus](../diagrams/fig_5_14_genus_sch_min_sel.png)
 
-**Hình 5.14.** Sơ đồ khối min_selector sau tổng hợp trên Genus
+**Hình 5.16.** Sơ đồ khối min_selector sau tổng hợp trên Genus
 
 Khối `min_selector` gồm 63 cell tổ hợp, không có FF. Một tầng so sánh song song tạo tín hiệu chọn chuỗi đầu ra.

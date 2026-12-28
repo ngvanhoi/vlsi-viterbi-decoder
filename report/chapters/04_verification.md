@@ -14,7 +14,7 @@ Chức năng các thành phần trong Hình 4.1:
 
 * Test Vectors. Quy ước đặt tên trong hai thư mục vector ngược nhau: tại `tb/tests/`, `output.txt` cung cấp 256 khung 16 bit cho DUT và `input.txt` chứa 256 bản tin kỳ vọng 8 bit (theo phía encoder); còn tại `tb/tests/instructor/`, `input.txt` là khung nhận 16 bit và `output.txt` là kết quả kỳ vọng 8 bit. Mỗi khung có 16 cách đảo một bit và $C_{16}^{2} = 16 \times 15 / 2 = 120$ cách đảo hai bit khác nhau. Với 256 khung, nhóm tạo $256 \times 16 = 4096$ mẫu lỗi 1 bit và $256 \times 120 = 30720$ mẫu lỗi 2 bit, tổng cộng 34816 mẫu.
 * Stimulus Driver: Cấp xung nhịp, tín hiệu reset bất đồng bộ, xung `viterbi_enable` và khung `input_data[15:0]`, bảo đảm giữ ổn định đầu vào trong C1..C2 và tạo các trường hợp biên như kích hoạt lại khi đang bận, gửi hai yêu cầu giải mã cách nhau đúng 11 chu kỳ, thay đổi `input_data` sau C2 và reset giữa pha giải mã.
-* Reference Model: Với mẫu lỗi trong `error_vectors.txt`, testbench hệ thống đọc khung nhận và đầu ra kỳ vọng đã tính trước; trong phép thử vét cạn 65536 khung (`tb_viterbi_exhaustive.v`), mô hình tham chiếu tính lại đầu ra 5 bit (`INIT = 16`) cho từng khung. Khi hai tổng bằng nhau, `acsu` chọn nhánh từ trạng thái tiền nhiệm có chỉ số nhỏ hơn; nếu nhiều trạng thái cuối có cùng PM nhỏ nhất, `min_selector` chọn trạng thái có chỉ số nhỏ nhất.
+* Reference Model: Với mẫu lỗi trong `error_vectors.txt`, testbench hệ thống đọc khung nhận và đầu ra kỳ vọng đã tính trước; trong phép thử vét cạn 65536 khung (`tb_viterbi_exhaustive.v`), mô hình tham chiếu dùng PM 5 bit với `INIT = 16` để tính bản tin kỳ vọng 8 bit cho từng khung nhận. Khi hai tổng bằng nhau, `acsu` chọn nhánh từ trạng thái tiền nhiệm có chỉ số nhỏ hơn; nếu nhiều trạng thái cuối có cùng PM nhỏ nhất, `min_selector` chọn trạng thái có chỉ số nhỏ nhất.
 * Output Monitor. Testbench RTL dùng chu kỳ `clk` 10 ns (100 MHz), còn ràng buộc SDC và mô phỏng GLS ở Chương 5–6 dùng 5,0 ns (200 MHz). Trong mô phỏng RTL không trễ, bộ giám sát kiểm tra `output_done` và `output_data` tại C11 sau `negedge clk` 4 ns (`#4`), tức 1 ns trước cạnh lên chốt dữ liệu.
 * Scoreboard: So sánh từng bit `output_data[7:0]` với kết quả kỳ vọng từ `input.txt` hoặc Reference Model, báo FAIL ngay khi phát hiện sai khác.
 * Code Coverage Collector: Thu thập trực tiếp 5 tiêu chí độ phủ RTL trên thực thể (instance) `dut` bằng Siemens QuestaSim 2021.2_1.
@@ -92,13 +92,13 @@ Với cả bốn giá trị của `rx_pair`, bit dùng chung `s` và các BM tr�
 
 **Hình 4.4.** Waveform mô phỏng khối acsu trên QuestaSim
 
-Tại 15 ns, `acsu` nạp `[0, 16, 16, 16]` khi `init = 1` và giữ nguyên giá trị khi `en = 0`. Trong quá trình giải mã `0xEF52`, các thanh ghi PM 5 bit đi qua trạng thái `[2, 17, 0, 17]` và đạt `[3, 0, 3, 2]` sau 8 bước tại 106 ns (Hình 4.4).
+Tại 15 ns, `acsu` nạp `[0, 16, 16, 16]` khi `init = 1` và giữ nguyên giá trị khi `en = 0`. Trong quá trình giải mã `0xEF52`, các thanh ghi PM 5 bit đi qua trạng thái `[2, 17, 0, 17]` và đạt `[3, 0, 3, 2]` sau 8 bước tại 105 ns (Hình 4.4).
 
 ![Waveform mô phỏng khối smu_re trên QuestaSim](../diagrams/fig_4_5_wave_smu.png)
 
 **Hình 4.5.** Waveform mô phỏng khối smu_re trên QuestaSim
 
-Hình 4.5 cho thấy `smu_re` xóa 4 thanh ghi về `8'h00` khi `init = 1`, sau 8 bước dịch trái và chọn nhánh theo `surv_dec` đạt đúng `[98, 9A, 99, 9B]` tại `96 ns` và giữ nguyên giá trị khi `en = 0`.
+Hình 4.5 cho thấy `smu_re` xóa 4 thanh ghi về `8'h00` khi `init = 1`, sau 8 bước dịch trái và chọn nhánh theo `surv_dec` đạt đúng `[98, 9A, 99, 9B]` tại `95 ns` và giữ nguyên giá trị khi `en = 0`.
 
 ![Waveform mô phỏng khối min_selector trên QuestaSim](../diagrams/fig_4_6_wave_min_selector.png)
 
@@ -163,11 +163,11 @@ Theo Hình 4.9, khi giữ `viterbi_enable = 1` liên tục qua C11 và C12, tạ
 
 **Hình 4.10.** Kết quả mô phỏng mức hệ thống kiến trúc Baseline trên Verilator
 
-Các dòng tổng kết trên terminal Verilator trong Hình 4.10 minh họa bộ vector 4 nhóm ban đầu (35091 lượt PASS, 0 FAIL). Sau khi bổ sung Nhóm 5 gồm 1025 mẫu của giảng viên, hồi quy đầy đủ 5 nhóm trên QuestaSim 2021.2_1 đạt 36116 lượt PASS và 0 FAIL (Bảng 4.4).
+Hình 4.10 cho thấy kết quả chạy đầy đủ 5 nhóm kiểm thử mức hệ thống của kiến trúc Baseline (V1) trên Verilator 5.032 (36116 lượt PASS, 0 FAIL, bao gồm 1025 mẫu của giảng viên ở Nhóm 5), khớp với Bảng 4.4.
 
 ## 4.6. Code Coverage Results
 
-Hình 4.11 minh họa báo cáo độ phủ của bộ 4 nhóm ban đầu. Bảng 4.5 trình bày kết quả đo lại trên QuestaSim 2021.2_1 với tùy chọn `-voptargs="+acc"` và đầy đủ 5 nhóm vector (36116 lượt kiểm tra), ghi nhận 163/163 bin đạt 100,00%.
+Hình 4.11 và Bảng 4.5 trình bày báo cáo độ phủ của kiến trúc Baseline (V1) trên QuestaSim 2021.2_1 với tùy chọn `-voptargs="+acc"` và đầy đủ 5 nhóm vector (36116 lượt kiểm tra), ghi nhận 163/163 bin đạt 100,00% trên cả 5 chỉ số.
 
 ![Báo cáo Code Coverage 100% của Baseline trên QuestaSim](../diagrams/fig_4_11_cov_baseline.png)
 

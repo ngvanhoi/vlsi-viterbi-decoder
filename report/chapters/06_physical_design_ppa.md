@@ -151,7 +151,7 @@ Tổng chiều dài dây kim loại của layout ở Hình 6.13 là 10848,465 µ
 
 ### 6.4.1. Physical Verification Checks
 
-Toàn bộ các phép kiểm tra vật lý trên Innovus sau bước ECO và chèn filler (gồm Placement, DRC hình học, Process Antenna và Connectivity ở cả chế độ thường lẫn nghiêm ngặt `-noSoftPGConnect`) đều ghi nhận 0 vi phạm, 0 lỗi và 0 cảnh báo (chi tiết trong Bảng 6.3). Phép kiểm tra kết nối được thực hiện ở mức standard cell; việc kiểm tra LVS độc lập ở mức transistor từ GDSII nằm ngoài phạm vi bài tập lớn này.
+Toàn bộ các phép kiểm tra vật lý trên Innovus sau bước ECO và chèn filler (gồm Placement, DRC hình học, Process Antenna và Connectivity ở cả chế độ thường lẫn nghiêm ngặt `-noSoftPGConnect`) đều ghi nhận 0 vi phạm, 0 lỗi và 0 cảnh báo (chi tiết trong Bảng 6.3). Innovus kiểm tra kết nối ở mức standard cell. Tệp GDSII chứa thông tin bố trí và đi dây, trong đó các standard cell được tham chiếu theo tên. Để xem đầy đủ hình học bên trong từng cell, cần ghép thêm GDS của thư viện 9T tương ứng. Nhóm chưa thực hiện LVS độc lập ở mức transistor.
 
 ### 6.4.2. Static Timing Analysis
 
@@ -230,11 +230,30 @@ Bảng 6.4 tổng hợp đầy đủ các chỉ tiêu PPA sau layout của V5 �
 | (VCD có SDF, 256 khung) | TT (1,80 V, 25 °C) | 1,57811 mW | ≤ 1,50 mW (Chưa đạt) |
 | | FF (1,98 V, 0 °C) | 1,94367 mW | ≤ 1,50 mW (Chưa đạt) |
 
-Diện tích cell active phân rã thành: Flip-Flop `2171,02 µm²`, CTS buffer `125,69 µm²`, bộ đệm khác `318,03 µm²` và logic tổ hợp `3140,36 µm²`. Về công suất tại TT (1,57811 mW), Internal chiếm `0,9492 mW` (60,15%), Switching chiếm `0,6287 mW` (39,84%) và Leakage chiếm `0,00022 mW` (0,01%). Tại FF (1,94367 mW), `Sequential` chiếm `0,7918 mW` (40,74%), `Combinational` chiếm `0,7935 mW` (40,83%) và `Clock` chiếm `0,3584 mW` (18,44%).
+Diện tích cell active phân rã thành: Flip-Flop `2171,02 µm²`, CTS buffer `125,69 µm²`, bộ đệm khác `318,03 µm²` và logic tổ hợp `3140,36 µm²`. Tại góc TT (`1,57811 mW`), công suất Internal chiếm `0,9492 mW` (60,15%), Switching chiếm `0,6287 mW` (39,84%) và Leakage chiếm `0,00022 mW` (0,01%). Bảng 6.5 phân rã công suất sau layout theo ba nhóm cell trên cả ba góc PVT.
 
-Bảng 6.5 liệt kê diện tích và công suất của từng khối ở TT và FF với VCD có SDF.
+**Bảng 6.5.** Phân rã công suất sau layout theo nhóm cell tại ba góc PVT
 
-**Bảng 6.5.** Diện tích và công suất từng khối sau layout với VCD có SDF
+| Thành phần | SS (mW) | TT (mW) | FF (mW) | Tỷ trọng tại FF |
+|---|---:|---:|---:|---:|
+| Sequential | 0,4586 | 0,6399 | 0,7918 | 40,74% |
+| Combinational | 0,5372 | 0,6439 | 0,7935 | 40,83% |
+| Clock | 0,2429 | 0,2942 | 0,3584 | 18,44% |
+| **Tổng** | **1,2387** | **1,5781** | **1,9437** | **100,00%** |
+
+Tổng các dòng thành phần tại TT lệch `0,0001 mW` do làm tròn 4 chữ số có nghĩa. Ở góc FF, hai nhóm `Sequential` và `Clock` chiếm `59,18%` tổng công suất (`1,1502 / 1,9437 mW`). Do cả 57 Flip-Flop `DFFRX1` nhận xung clock ở mỗi chu kỳ kể cả khi dữ liệu không đổi, các biện pháp chỉ giảm chuyển mạch trên đường dữ liệu có phạm vi cải thiện hạn chế.
+
+Để lý giải mức tăng từ TT (`1,80 V`) lên FF (`1,98 V`), dựa trên biểu thức công suất động $P_{\mathrm{sw}} \approx \alpha C V_{\mathrm{DD}}^2 f$ đã nêu ở Chương 2, khi giữ nguyên tần số và giả sử $\alpha C$ gần như không đổi:
+
+```math
+\frac{P_{\mathrm{sw,FF}}}{P_{\mathrm{sw,TT}}} \approx (1{,}98 / 1{,}80)^2 = 1{,}21 \qquad \text{(6.1)}
+```
+
+Tỷ số (6.1) dự báo tăng điện áp nguồn `10,00%` làm Switching Power tăng khoảng `21,00%`. Kết quả đo thực tế tăng `20,68%` (từ `0,62867` lên `0,75868 mW`), gần sát mức dự báo theo bình phương điện áp; tổng công suất tăng `23,16%` (từ `1,57811` lên `1,94367 mW`) do công suất Internal và đặc tính cell đồng thời biến thiên theo góc PVT và nhiệt độ.
+
+Bảng 6.6 liệt kê diện tích và công suất của từng khối ở TT và FF với VCD có SDF.
+
+**Bảng 6.6.** Diện tích và công suất từng khối sau layout với VCD có SDF
 
 | Khối | Cell active | Diện tích (µm²) | TT (mW) | FF (mW) |
 |---|---:|---:|---:|---:|
@@ -246,11 +265,11 @@ Bảng 6.5 liệt kê diện tích và công suất của từng khối ở TT v
 | Logic tại top (ước tính phần còn lại) | 18 | 196,153 | 0,1108 | 0,1359 |
 | **Toàn mạch** | **387** | **5755,097** | **1,57811** | **1,94367** |
 
-Khối `u_acsu` tiêu thụ công suất lớn nhất (32,86% ở TT và 33,09% ở FF) dù chỉ chứa 12 FF, do bốn nhánh Add-Compare-Select hoạt động song song trong quá trình giải mã.
+Hai khối `u_acsu` (`33,09%` FF, `32,86%` TT) và `u_smu` (`29,07%` FF, `29,25%` TT) cộng lại chiếm `62,16%` công suất tại FF (`62,11%` tại TT). Xét theo kiến trúc RTL ở Chương 5, `u_acsu` chạy bốn nhánh ACS song song với PM 3 bit và BM 2 bit đã thu gọn phép cộng, nên giảm thêm bộ cộng dễ làm phát sinh logic chọn toán hạng. Khối `u_smu` dùng Register Exchange 24 FF phải cập nhật dữ liệu qua các MUX ở mỗi bước giải mã; `u_fsm` dịch thanh ghi 16 bit qua 8 chu kỳ; còn cụm Output Gating đặt tại `viterbi_top` chỉ cô lập các chân đầu ra chính trong khi bộ so sánh bên trong `u_min_sel` vẫn hoạt động.
 
-Bảng 6.6 đối chiếu ba phương pháp ước lượng công suất trên cùng layout V5 (cửa sổ VCD 14,08 µs).
+Bảng 6.7 đối chiếu ba phương pháp ước lượng công suất trên cùng layout V5 (cửa sổ VCD 14,08 µs).
 
-**Bảng 6.6.** Công suất toàn mạch theo phương pháp phân tích sau layout (mW)
+**Bảng 6.7.** Công suất toàn mạch theo phương pháp phân tích sau layout (mW)
 
 | Phương pháp ước lượng | SS | TT | FF |
 |---|---:|---:|---:|
@@ -258,13 +277,24 @@ Bảng 6.6 đối chiếu ba phương pháp ước lượng công suất trên c
 | VCD không SDF (359709 đổi giá trị) | 1,10624 | 1,41937 | 1,74293 |
 | VCD có SDF từng góc (khoảng 486226 đến 488005 đổi giá trị) | 1,23870 | 1,57811 | 1,94367 |
 
-Khi đưa trễ sau đi dây vào mô phỏng (`USE_SDF`), số lần đổi giá trị tăng từ 359709 lên 488005 ở góc SS (khoảng 486226 đến 488005 tùy góc), và công suất tính theo VCD tăng `+132,5 µW` ở SS, `+158,7 µW` ở TT (từ `1,41937` lên `1,57811 mW`) và `+200,7 µW` ở FF. Phép so sánh tổng công suất này chưa tách riêng phần đóng góp của các xung ngắn (glitch).
+Để xác định nhóm cell chịu ảnh hưởng mạnh nhất khi đưa trễ sau đi dây vào mô phỏng, Bảng 6.8 phân rã chênh lệch giữa VCD không SDF và có SDF tại hai góc vượt ngưỡng TT và FF.
+
+**Bảng 6.8.** Phân rã mức tăng công suất khi nạp SDF tại TT và FF (µW)
+
+| Nhóm cell | TT không SDF | TT có SDF | ΔTT | FF không SDF | FF có SDF | ΔFF |
+|---|---:|---:|---:|---:|---:|---:|
+| Sequential | 626,4 | 639,9 | +13,5 | 773,3 | 791,8 | +18,5 |
+| Combinational | 498,8 | 643,9 | +145,1 | 611,3 | 793,5 | +182,2 |
+| Clock | 294,2 | 294,2 | 0,0 | 358,3 | 358,4 | +0,1 |
+| **Tổng** | **1419,4** | **1578,1** | **+158,7** | **1742,9** | **1943,7** | **+200,7** |
+
+Tổng ba nhóm tại TT có SDF lệch `0,1 µW` do làm tròn báo cáo. Khi nạp SDF, tổng công suất tăng `+132,46 µW` ở SS, `+158,74 µW` ở TT và `+200,74 µW` ở FF, trong khi nhóm `Clock` hầu như không đổi (tối đa `+0,1 µW`). Nhóm `Combinational` chiếm `91,41%` mức tăng tại TT (`+145,1 µW`) và `90,76%` tại FF (`+182,2 µW`). Kết quả này cho thấy tác động của độ trễ tập trung ở logic tổ hợp, nơi chênh lệch thời điểm tín hiệu đến các ngõ vào có thể gây chuyển mạch trung gian trước khi đầu ra ổn định; tuy nhiên, quy trình đo hiện tại chưa tách riêng được phần công suất do glitch.
 
 ### 6.5.2. Pre-Layout vs. Post-Layout Comparison
 
-Bảng 6.7 đối chiếu kết quả trước layout (Genus giữ phân cấp) và sau layout (Innovus 5 khối macro) của V5 tại 200 MHz.
+Bảng 6.9 đối chiếu kết quả trước layout (Genus giữ phân cấp) và sau layout (Innovus 5 khối macro) của V5 tại 200 MHz.
 
-**Bảng 6.7.** So sánh trước và sau layout của V5 tại 200 MHz
+**Bảng 6.9.** So sánh trước và sau layout của V5 tại 200 MHz
 
 | Thông số | Trước layout (Genus / Pre-Place) | Sau layout (Innovus 5 macro) | Thay đổi |
 |---|---:|---:|---:|
@@ -273,15 +303,16 @@ Bảng 6.7 đối chiếu kết quả trước layout (Genus giữ phân cấp) 
 | Setup Slack góc SS (ps) | +513,0 | +118,0 | −395,0 ps |
 | Power SS Vectorless (mW) | 1,21392 | 1,10140 | −9,27% |
 | Power TT VCD không SDF (mW) | 0,94830 | 1,41937 | +49,67% |
-| Power FF VCD có SDF (mW) | - | 1,94367 | - |
 
-Sau layout, số cell active tăng ròng từ 344 lên 387 (+43 cell); netlist cuối chứa 39 bộ đệm (`23` `BUFX2`, `2` `BUFX4`, `8` `CLKBUFX2` và `6` `CLKBUFX8`, không dùng `CLKBUFX4`) cùng điện dung dây thực tế trích xuất từ `met1..met5`. Công suất TT theo VCD không SDF tăng từ `0,94830` lên `1,41937 mW`, và đạt `1,57811 mW` (TT) hoặc `1,94367 mW` (FF) khi nạp SDF.
+Tại TT, khi dùng VCD không SDF, công suất tăng từ `0,94830 mW` trước layout lên `1,41937 mW` sau layout, chênh lệch `471,07 µW` (`49,67%`). Số cell active tăng từ 344 lên 387. Thiết kế sau layout có 39 bộ đệm và đã tính đến điện dung trích xuất từ `10848,47 µm` dây trên các lớp met1 đến met5. Cây clock tiêu thụ `294,2 µW` tại TT. Đây là công suất của cả cây clock sau layout. Phép so sánh này chưa tách riêng đóng góp của từng yếu tố vào mức tăng trên.
+
+Khi chưa tính độ trễ theo SDF, công suất tại TT vẫn dưới `1,50 mW`, còn tại FF đã lên tới `1,74293 mW`. Khi dùng VCD từ mô phỏng có SDF, công suất tại TT tăng thêm `158,74 µW` lên `1,57811 mW`. Logic tổ hợp chiếm `91,41%` phần tăng thêm này (Bảng 6.8).
 
 ### 6.5.3. Block-Level Timing before Assembly
 
-Khi triển khai riêng từng macro, công cụ phân bổ một phần chu kỳ cho logic ngoài biên khối. Bảng 6.8 liệt kê diện tích và slack biên của từng khối trước khi lắp ghép toàn chip.
+Khi triển khai riêng từng macro, công cụ phân bổ một phần chu kỳ cho logic ngoài biên khối. Bảng 6.10 liệt kê diện tích và slack biên của từng khối trước khi lắp ghép toàn chip.
 
-**Bảng 6.8.** Slack biên phân tích của từng macro trước lắp ghép
+**Bảng 6.10.** Slack biên phân tích của từng macro trước lắp ghép
 
 | Macro | Diện tích (µm²) | Đích đường Late (SS) | Late (ps) | Early (ps) |
 |---|---:|---|---:|---:|
@@ -295,9 +326,9 @@ Các slack âm ở `fsm_controller`, `acsu` và `smu_re` chỉ phản ánh phân
 
 ### 6.5.4. Max Transition ECO Fix
 
-Ở lượt lắp ghép đầu tiên của V5, toàn bộ các phép kiểm tra hình học, kết nối, placement, antenna, setup, hold và 3/3 GLS đa góc đều đạt, nhưng `max_transition_ss` báo đúng một net do cell `u_acsu/g1577__4319` (`OAI21X1`) lái bị vượt 12 ps (`0,512 / 0,500 ns`). Nhóm thực hiện một ECO cục bộ nâng cell này lên `OAI21X2` và chạy lại toàn bộ sign-off. Bảng 6.9 so sánh trước và sau ECO.
+Ở lượt lắp ghép đầu tiên của V5, toàn bộ các phép kiểm tra hình học, kết nối, placement, antenna, setup, hold và 3/3 GLS đa góc đều đạt, nhưng `max_transition_ss` báo đúng một net do cell `u_acsu/g1577__4319` (`OAI21X1`) lái bị vượt 12 ps (`0,512 / 0,500 ns`). Nhóm thực hiện một ECO cục bộ nâng cell này lên `OAI21X2` và chạy lại toàn bộ sign-off. Bảng 6.11 so sánh trước và sau ECO.
 
-**Bảng 6.9.** So sánh trước và sau ECO sửa vi phạm Max Transition
+**Bảng 6.11.** So sánh trước và sau ECO sửa vi phạm Max Transition
 
 | Chỉ tiêu | Trước ECO (`OAI21X1`) | Sau ECO (`OAI21X2`) | Thay đổi |
 |---|---:|---:|---:|
@@ -309,4 +340,4 @@ Các slack âm ở `fsm_controller`, `acsu` và `smu_re` chỉ phản ánh phân
 | Power TT (mW) | 1,56664 | 1,57811 | +11,47 µW |
 | Power FF (mW) | 1,93089 | 1,94367 | +12,79 µW |
 
-Chỉ cần đổi đúng một cell từ `X1` sang `X2`, vi phạm chuyển mức được xử lý dứt điểm mà không phát sinh thêm lỗi DRC, Antenna hay Placement nào. Diện tích tăng `5,71 µm²` và công suất TT tăng `11,47 µW`, trong khi cả ba góc mô phỏng SDF GLS tiếp tục đạt 36100/36100 PASS với 100,00% annotation.
+Sau khi thay `OAI21X1` bằng `OAI21X2` tại `u_acsu/g1577__4319`, nhóm hiệu chỉnh vị trí cell, đi dây lại và trích xuất lại RC. Thiết kế hết vi phạm chuyển mức và không phát sinh lỗi DRC, Antenna hay Placement. Setup Slack tại SS giảm từ `+126,0 ps` xuống `+118,0 ps`, diện tích tăng `5,71 µm²` và công suất tăng từ `3,88` đến `12,79 µW` tùy góc PVT. Các chênh lệch này phản ánh toàn bộ bước ECO. Kết quả đo chưa tách riêng ảnh hưởng của điện dung đầu vào cell và điện dung dây. GLS có SDF vẫn đạt 36100/36100 PASS ở cả ba góc với 100,00% annotation.

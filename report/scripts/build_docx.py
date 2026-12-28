@@ -613,6 +613,8 @@ def _compute_col_widths_dxa(rows: List[List[str]], ncols: int, total_dxa: int = 
         ("Module", "Số cell"): (21, 9, 13, 14, 13, 14, 16),
         ("Khối (Module)", "Pin hợp lệ"): (22, 10, 13, 18, 13, 13, 11),
         ("Nhóm độ phủ", "Số bin đạt / Tổng"): (18, 17, 13, 52),
+        ("Thành phần", "SS (mW)"): (24, 18, 18, 18, 22),
+        ("Nhóm cell", "TT không SDF"): (22, 14, 13, 12, 14, 13, 12),
     }
     ratios = layouts.get(tuple(rows[0][:2]))
     if rows[0][:2] == ["Tín hiệu", "Độ rộng"] and any(

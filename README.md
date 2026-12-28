@@ -1,59 +1,141 @@
 # Viterbi Decoder ($K = 3, R = 1/2$)
 
-Thiết kế bộ giải mã Viterbi quyết định cứng (`hard-decision`) bằng Verilog-2001 synthesizable, từ đặc tả kỹ thuật (`spec/`) đến mã RTL (`rtl/`) và testbench tự kiểm (`tb/`).
+[Báo cáo PDF](bc_btl_nhom_01.pdf) · [Bản Word](report/Bao_cao_BTL_VLSI_Viterbi_Decoder.docx) · [VPlan](Vplan_Viterbi_Decoder.xlsx) · [Gói nộp V5](btl_nhom_01.zip)
 
-## Thông số & Kiến trúc chính
+## 1. Tổng quan
 
-- **Chuẩn mã hóa:** $K = 3$, $R = 1/2$, đa thức sinh $G_1 = x^2 + x + 1$ (`111`), $G_2 = x^2 + 1$ (`101`).
-- **Khung dữ liệu:** `input_data[15:0]` $\to$ `output_data[7:0]` (cấu trúc `MSB-first`, giải mã trạng thái kết thúc tối ưu qua `min_selector`).
-- **Kiến trúc phần cứng (bản sign-off `v9c`, tag `v9c-3bit-ppa`):** `fsm_controller` (Moore FSM 3 khối), `bmu` (tổ hợp), `acsu` (4 nút **3-bit không bão hòa** với `INIT = 4`, chứng minh tương đương 100% khung 8 bước), `smu_re` (`Register Exchange` **24 FF** tận dụng 2 bit LSB cố định theo nhãn trạng thái), `min_selector` (so sánh 1 tầng song song + output gating) — tổng **57 Flip-Flop** sau tổng hợp (giảm từ bản baseline 5-bit `v8-5bit-pnr` với `73` bit RTL / `67` FF).
-- **Timing cố định:** `9` chu kỳ (`viterbi_enable == 1` $\to$ `output_done == 1`), `10` chu kỳ ($\to$ phía nhận chốt `output_data[7:0]`), `11` chu kỳ (khoảng cách tối thiểu giữa 2 khung liên tiếp).
-- **Kết quả PPA & Sign-off (`v9c` @ `200 MHz`, PDK `sky130_scl_9T`):**
-  - Mục tiêu đề bài: $F_{\text{clk}} \ge 200\text{ MHz}$, $\text{Area} \le 7000\ \mu\text{m}^2$, $\text{Power} \le 1{,}5\text{ mW}$.
-  - Đạt thực tế (Post-Route Sign-off): `Die Area = 6805,90 µm²` (`Core = 6067,42 µm²`, `StdCell = 5351,36 µm²`), `Setup Slack = +0,950 ns` (`view_ss`), `Hold Slack = +0,078 ns` (`view_ff`), công suất VCD **`TT = 1,329 mW` / `SS = 1,023 mW`**, `0` DRC, `0` Connectivity.
+Bộ giải mã Viterbi quyết định cứng (hard-decision) nhận một khung 16 bit và trả về bản tin 8 bit. Nhóm thiết kế RTL bằng Verilog-2001 và kiểm chứng từng khối trước khi kiểm thử toàn hệ thống. Thiết kế được tổng hợp bằng Cadence Genus và thực hiện layout phân cấp năm khối bằng Cadence Innovus trên thư viện SKY130 SCL 9T (`sky130_scl_9T`).
 
-## Cấu trúc thư mục
+**V5 (Output Gating)** là phiên bản dùng cho báo cáo và gói nộp. Sau layout, thiết kế đạt timing ở 200 MHz và có diện tích die 6978,57 µm². Công suất đạt giới hạn 1,50 mW ở SS, vượt giới hạn ở TT và FF.
 
-```text
-Viterbi_Decoder/
-├── rtl/                 # 6 module Verilog-2001: bmu, acsu, smu_re, min_selector, fsm_controller, viterbi_top
-├── tb/                  # 5 unit TB + tb_viterbi_top.v + tb_viterbi_gls.v + vector kiểm thử (35.091 ca)
-├── sim/                 # filelist.f, HTML Code Coverage DUT-only (cov_html_v8/, cov_html_v9c/)
-├── asic/                # constraints.sdc, mmmc.view, run_{genus,innovus}.tcl, reports/, results/, report_extras/
-├── report/              # Bản thảo báo cáo (chapters/), 30 hình/biểu đồ (diagrams/), scripts/, data/, outline
-└── spec/                # Tài liệu đặc tả gốc (requirements.md, Requirements.pdf, Vplan PDF)
-```
-*(Chi tiết đối chiếu các tệp báo cáo cho cả bản Baseline `v8` và bản Tối ưu `v9c` xem tại [asic/report_extras/README.md](asic/report_extras/README.md).)*
+## 2. Thông số và giao diện
 
-## Giao diện `viterbi_top`
+Mã tích chập có độ dài ràng buộc $K = 3$, tỷ lệ mã $R = 1/2$ và hai đa thức sinh $G_1(x) = x^2 + x + 1$ (`111`), $G_2(x) = x^2 + 1$ (`101`). Bộ giải mã xử lý tám cặp bit theo thứ tự MSB-first, bắt đầu từ `input_data[15:14]`. Khung không có bit đuôi nên trạng thái cuối được chọn theo Path Metric (PM) nhỏ nhất.
 
-| Tín hiệu | Hướng | Độ rộng | Mô tả |
+| Tín hiệu của `viterbi_top` | Hướng | Độ rộng (bit) | Chức năng |
 |---|---|---:|---|
-| `clk` | `input` | 1 | Xung nhịp hệ thống (cạnh lên) |
+| `clk` | `input` | 1 | Xung nhịp hệ thống, lấy mẫu ở cạnh lên |
 | `rstn` | `input` | 1 | Reset bất đồng bộ tích cực mức thấp |
-| `viterbi_enable` | `input` | 1 | Cho phép bắt đầu phiên giải mã |
-| `input_data` | `input` | 16 | Khung dữ liệu 16 bit đầu vào |
-| `output_data` | `output` | 8 | Bản tin 8 bit đã giải mã |
-| `output_done` | `output` | 1 | Xung báo hoàn tất giải mã (1 chu kỳ) |
+| `viterbi_enable` | `input` | 1 | Yêu cầu giải mã khi FSM ở `ST_IDLE` |
+| `input_data` | `input` | 16 | Khung nhận, chốt ở cuối `ST_LOAD` |
+| `output_data` | `output` | 8 | Bản tin đã giải mã, hợp lệ khi `output_done = 1` |
+| `output_done` | `output` | 1 | Xung báo hoàn tất kéo dài một chu kỳ |
 
-## Chạy kiểm định nhanh (từ thư mục gốc `Viterbi_Decoder/`)
+Bên gửi đặt `input_data` cùng `viterbi_enable` và giữ dữ liệu ổn định qua cạnh lên kế tiếp. Tính từ cạnh lên nhận yêu cầu, `output_done` lên mức 1 sau **9 chu kỳ**, bên nhận chốt dữ liệu sau **10 chu kỳ** và bộ giải mã có thể nhận khung tiếp theo sau **11 chu kỳ**. Ở 200 MHz, các mốc này lần lượt là 45, 50 và 55 ns.
 
-1. **Cổng 1 — Lint Verilog-2001 (`verilator`):**
-   ```bash
-   verilator --lint-only --language 1364-2001 -Wall -f sim/filelist.f --top-module viterbi_top
-   ```
-2. **Cổng 2 — Kiểm tra 0 latch & tổng hợp sớm (`yosys`):**
-   ```bash
-   yosys -p "read_verilog $(echo $(cat sim/filelist.f)); hierarchy -check -top viterbi_top; proc; opt; check -assert; select -assert-none t:\$dlatch* t:\$adlatch*; stat"
-   yosys -p "read_verilog $(echo $(cat sim/filelist.f)); synth -top viterbi_top; stat"
-   ```
-3. **Cổng 3 — Mô phỏng tự kiểm (`verilator`):**
-   ```bash
-   verilator --binary --timing --trace -f sim/filelist.f tb/tb_viterbi_top.v --top-module tb_viterbi_top -Mdir sim/obj_dir -o simv && ./sim/obj_dir/simv
-   ```
+## 3. Kiến trúc RTL của V5
 
-## Trạng thái kiểm chứng hiện tại (`v9c` Sign-off)
+![Sơ đồ khối V5 với cụm Output Gating tại viterbi_top](report/diagrams/fig_5_2_opt_arch.png)
 
-- **Cổng 1–2 (Static & Synthesis Check):** 0 error, 0 warning (`verilator --lint-only -Wall`), 0 latch (`yosys`); tổng hợp Genus cho **329 cells** (`57` `DFFRX1` + `272` comb).
-- **Cổng 3 (RTL Simulation):** **35.091 / 35.091 kiểm tra PASS (`0 FAIL`)** (`tb_viterbi_top.v`: EF52 `C0..C12`, 256 mẫu sạch, 34.816 mẫu lỗi 1–2 bit, các ca biên), **371 / 371 PASS** trên 5 unit testbench và **65.536 / 65.536 PASS** khi vét cạn toàn bộ không gian đầu vào 16-bit.
-- **Cổng 4 (Lab EDA & Sign-off):** QuestaSim DUT Code Coverage đạt **100,00%** (`138/138` bin trên `v9c`; `143/143` bin trên Baseline `v8`); Cadence Innovus đạt **0 DRC / 0 Connectivity**; Xcelium SDF Post-Layout GLS đạt **35.075 / 35.075 PASS (`0 FAIL`)** kèm **100% VCD net annotation**.
+| Khối | Nhiệm vụ |
+|---|---|
+| [`fsm_controller`](rtl/fsm_controller.v) | FSM Moore điều khiển quá trình nạp khung, dịch từng cặp bit và báo hoàn tất. |
+| [`bmu`](rtl/bmu.v) | Tính khoảng cách Hamming giữa cặp bit nhận và từng nhãn nhánh. |
+| [`acsu`](rtl/acsu.v) | Bốn nút cộng, so sánh và chọn cập nhật PM 3 bit không bão hòa. PM ban đầu của S00 là 0, ba trạng thái còn lại có `INIT = 4`. |
+| [`smu_re`](rtl/smu_re.v) | Dùng Register Exchange. Mỗi trạng thái chỉ cần lưu 6 bit vì hai bit cuối suy ra được từ nhãn trạng thái. Tổng cộng 24 FF. |
+| [`min_selector`](rtl/min_selector.v) | So sánh song song bốn PM và chọn lịch sử đường đi tương ứng với PM nhỏ nhất. |
+
+Khi các PM bằng nhau, `acsu` ưu tiên trạng thái tiền nhiệm có chỉ số nhỏ hơn, còn `min_selector` ưu tiên trạng thái đích có chỉ số nhỏ hơn. Cụm Output Gating trong [`viterbi_top`](rtl/viterbi_top.v) giữ `output_data` ở `8'h00` khi reset, nạp khung và giải mã. Cả 57 FF dùng chung một miền clock, không dùng Clock Gating.
+
+## 4. Tối ưu PPA từ V1 đến V5
+
+Mỗi phiên bản kế thừa phiên bản trước và thay đổi một phần của thiết kế. Bảng 5.10 trong báo cáo so sánh năm phiên bản ở 200 MHz. Genus cung cấp số cell, diện tích cell, setup slack và công suất SS ước lượng theo phương pháp vectorless. Ba cột cuối là công suất Innovus tính từ VCD **trước placement**.
+
+| Phiên bản | FF | Cell | Diện tích (µm²) | Setup SS (ps) | SS vectorless (mW) | VCD SS (mW) | VCD TT (mW) | VCD FF (mW) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| V1 · Baseline | 67 | 472 | 6711,11 | +9,7 | 1,64703 | 0,82887 | 1,07366 | 1,28012 |
+| V2 · PM 5 → 3 bit | 59 | 334 | 5235,20 | +281,7 | 1,24532 | 0,73418 | 0,95765 | 1,15018 |
+| V3 · SMU 32 → 24 bit | 57 | 330 | 5124,74 | +6,4 | 1,25302 | 0,72628 | 0,94579 | 1,13266 |
+| V4 · Parallel Comparator | 57 | 335 | 5160,92 | +513,8 | 1,21143 | 0,73154 | 0,95201 | 1,14081 |
+| V5 · Output Gating | 57 | 344 | 5279,00 | +513,0 | 1,21392 | 0,72858 | 0,94830 | 1,13649 |
+
+- **V2 và V3** giảm số bit lưu trữ. V1 khai báo 73 bit thanh ghi, trong đó Genus chỉ cần 67 FF sau tổng hợp. Đến V3, mạch còn 57 FF nhưng setup slack chỉ còn +6,4 ps.
+- **V4** thay cây so sánh bằng các bộ so sánh song song. Slack từ thanh ghi đến đầu ra tăng từ +6 lên +1472 ps.
+- **V5** hạn chế chuyển mạch trên bus đầu ra trong tám bước giải mã. So với V4, diện tích tăng 118,07 µm² và công suất TT trước placement giảm 3,71 µW. Sau tổng hợp, V5 có 57 FF và 287 cell tổ hợp.
+
+## 5. Kết quả kiểm chứng
+
+| Phép kiểm tra | Kết quả |
+|---|---|
+| Verilator lint và Yosys | 0 lỗi, 0 cảnh báo lint, 0 latch |
+| Năm testbench đơn vị | 371/371 đạt |
+| RTL toàn hệ thống (5 nhóm) | 36.116/36.116 đạt, gồm 1.025/1.025 mẫu do giảng viên cung cấp ở Nhóm 5 |
+| Vét cạn đầu vào 16 bit | 65.536/65.536 khung khớp mô hình PM 5 bit, không tràn |
+| Code coverage trên QuestaSim | V1 đạt 163/163 bin. V5 đạt 169/172 bin (98,26% theo tổng bin, 98,06% theo trung bình của QuestaSim) |
+| GLS sau layout với SDF | 36.100/36.100 đạt tại mỗi góc SS, TT và FF. Nạp đủ 4192/4192 path delay và 399/399 timing check |
+
+Số lượt kiểm tra RTL cao hơn GLS vì testbench RTL kiểm tra thêm 13 mốc của khung `16'hEF52 → 8'h9A` và ba ca biên. Với khung có lỗi, kết quả đạt khi khớp bộ giải mã tham chiếu. Tỷ lệ khôi phục đúng bản tin gốc được đánh giá riêng ở mục 4.7.
+
+Ba bin biểu thức chưa phủ trong `min_selector` đều đòi hỏi đồng thời `PM11 < PM01` và `PM00 ≠ PM10`. Theo quy tắc cập nhật trên trellis, sau mỗi bước luôn có `PM11 = PM01` hoặc `PM00 = PM10`. Khi cấp bốn PM độc lập cho `min_selector`, testbench đơn vị phủ đủ 18/18 bin biểu thức. Xem chứng minh ở [mục 5.4](report/chapters/05_synthesis_and_opt.md#54-verification-of-optimized-rtl).
+
+## 6. Layout năm khối và PPA sau định tuyến
+
+![Layout toàn chip V5 sau khi lắp ghép năm khối và thực hiện ECO](report/diagrams/fig_6_10_macro_top_assembled.png)
+
+Nhóm đặt cell và đi dây riêng cho từng khối, sau đó lắp ghép tại `viterbi_top`. Sau ECO, diện tích core là 6375,93 µm². Các cell active chiếm 5755,10 µm², tương ứng 82,47% diện tích die. Ngưỡng 75% trong `verified.csv` chỉ dùng để tham khảo. Đề bài giới hạn diện tích die ở 7000 µm².
+
+Bảng dưới dùng kết quả sau định tuyến ở 200 MHz (Bảng 6.4 và 7.1). Công suất được tính từ VCD của 256 khung không lỗi liên tiếp, dài 14,08 µs, với SDF tương ứng từng góc PVT. Innovus gán hoạt động chuyển mạch cho 477/477 net.
+
+| Chỉ tiêu | Yêu cầu | Kết quả | Đánh giá |
+|---|---:|---:|---|
+| Diện tích die | ≤ 7000 µm² | 6978,57 µm² | Đạt |
+| Setup slack SS | ≥ 0 ns | +0,118 ns | Đạt |
+| Setup slack TT | ≥ 0 ns | +2,048 ns | Đạt |
+| Hold slack FF | ≥ 0 ns | +0,177 ns | Đạt |
+| Power SS (1,62 V, 125 °C) | ≤ 1,50 mW | 1,23870 mW | Đạt |
+| Power TT (1,80 V, 25 °C) | ≤ 1,50 mW | 1,57811 mW | **Vượt 5,21%** |
+| Power FF (1,98 V, 0 °C) | ≤ 1,50 mW | 1,94367 mW | **Vượt 29,58%** |
+
+Innovus ghi nhận 0 vi phạm placement, DRC, antenna và connectivity. Phạm vi kiểm chứng gồm kiểm tra vật lý trên Innovus, phân tích timing tĩnh (STA) và mô phỏng mức cổng (GLS) với SDF. LVS độc lập ở mức transistor nằm ngoài phạm vi bài tập lớn.
+
+## 7. Cấu trúc repository
+
+| Đường dẫn | Nội dung |
+|---|---|
+| [`rtl/`](rtl/) | Sáu module Verilog-2001 của V5 |
+| [`tb/`](tb/) | Testbench RTL, bộ vector và [mẫu giảng viên](tb/instructor/) |
+| [`sim/`](sim/) | Danh sách tệp RTL và dữ liệu mô phỏng |
+| [`asic/`](asic/) | Script và kết quả các đợt thiết kế trước |
+| [`report/`](report/) | [Nội dung từng chương](report/chapters/), hình minh họa và script biên dịch báo cáo |
+| [`spec/`](spec/) | Đề bài và đặc tả ban đầu |
+
+**Nguồn kết quả V5** là thư mục `viterbi_project/` bên trong [gói nộp](btl_nhom_01.zip). Các thư mục `sim/cov_html_v8/`, `sim/cov_html_v9c/` và [hướng dẫn ASIC cũ](asic/report_extras/README.md) thuộc các phiên bản trước. Testbench `tb/tb_viterbi_gls.v` ở thư mục gốc chưa có Nhóm 5.
+
+## 8. Chạy kiểm tra
+
+### Kiểm tra nhanh từ thư mục gốc repository
+
+Lint RTL bằng Verilator, kiểm tra latch và tổng hợp sơ bộ bằng Yosys, sau đó chạy testbench hệ thống.
+
+```bash
+verilator --lint-only --language 1364-2001 -Wall -f sim/filelist.f --top-module viterbi_top
+yosys -p "read_verilog $(echo $(cat sim/filelist.f)); hierarchy -check -top viterbi_top; proc; opt; check -assert; select -assert-none t:\$dlatch* t:\$adlatch*; stat"
+yosys -p "read_verilog $(echo $(cat sim/filelist.f)); synth -top viterbi_top; stat"
+verilator --binary --timing --trace -f sim/filelist.f tb/tb_viterbi_top.v --top-module tb_viterbi_top -Mdir sim/obj_dir -o simv && ./sim/obj_dir/simv
+```
+
+### Kiểm chứng V5 từ gói nộp
+
+Giải nén vào thư mục mới để giữ nguyên kết quả đã lưu. Chạy từng bước trong `viterbi_project/` với công cụ tương ứng.
+
+```bash
+unzip btl_nhom_01.zip -d v5_check
+cd v5_check/viterbi_project
+
+# Verilator và Yosys — lint, kiểm tra latch, unit test, RTL hệ thống và vét cạn
+bash sim/run_rtl.sh
+
+# QuestaSim — đo độ phủ trên DUT
+vsim -c -do sim/run_coverage.do
+
+# Xcelium — mô phỏng sau layout với SDF ở SS, TT và FF
+bash sim/run_gls.sh
+```
+
+Xem log tại `sim/logs/`, báo cáo độ phủ tại `coverage_html/index.html` và waveform GLS trong `sim/waves/`. QuestaSim lưu lần chạy mới tại `sim/build/dut.ucdb`. Bản đo gốc nằm trong `cov_store/v5_dut.ucdb`.
+
+## 9. Tài liệu và kết quả thực nghiệm
+
+[Báo cáo](bc_btl_nhom_01.pdf) trình bày kiểm chứng ở Chương 4, tối ưu V1–V5 ở Chương 5 và layout V5 ở Chương 6. [VPlan](Vplan_Viterbi_Decoder.xlsx) liên kết từng yêu cầu với phép thử và kết quả.
+
+Trong gói nộp, xem `synthesis/reports/steps/` để đối chiếu năm phiên bản và `physical_design/reports/` để kiểm tra STA, GLS và công suất sau layout. Tệp GDSII toàn chip nằm tại `physical_design/viterbi.gds`.

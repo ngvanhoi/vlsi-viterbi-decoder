@@ -4,7 +4,7 @@ Chương này trình bày kết quả kiểm chứng kiến trúc Baseline và p
 
 ## 4.1. Verification Approach
 
-Quá trình kiểm chứng `viterbi_top` áp dụng Directed Testbench theo cơ chế tự kiểm (self-checking) bằng ngôn ngữ Verilog-2001 thuần, đối chiếu tự động đầu ra của DUT với dữ liệu chuẩn từ tệp `input.txt` và Reference Model. Kiến trúc testbench tổng thể được minh họa trong Hình 4.1.
+Nhóm dùng Directed Testbench viết bằng Verilog-2001 để kiểm chứng `viterbi_top`. Testbench tự động so sánh đầu ra của DUT với kết quả kỳ vọng của từng nhóm kiểm thử. Kiến trúc testbench tổng thể được minh họa trong Hình 4.1.
 
 ![Kiến trúc Directed Testbench (self-checking)](../diagrams/fig_4_1_testbench.png)
 
@@ -32,14 +32,14 @@ Bảng 4.1 tổng hợp 11 kịch bản kiểm thử mức hệ thống (TC-01 �
 | TC-03 | Lỗi 1 bit (đảo bit 11 của `0xEF52`)<br>`input_data = 16'hE752` | Sửa lỗi 1 bit trên kênh truyền | `output_data = 8'h9A`, `best = 2'b01` ($S_{01}$), C11: `output_done = 1` |
 | TC-04 | Lỗi 2 bit không liền kề (đảo bit 11, 6)<br>`input_data = 16'hE712` | Sửa lỗi 2 bit trên lưới trellis | `output_data = 8'h9A`, `best = 2'b01` ($S_{01}$), C11: `output_done = 1` |
 | TC-05 | `input_data = 16'h0001`<br>`input_data = 16'hFFFF` | Luật tie-breaking <= (`acsu` nhánh A, `min_selector`) | `0x0001` -> `8'h00` (ưu tiên $S_{00}$)<br>`0xFFFF` -> `8'h92` (khớp luật <=) |
-| TC-06 | Kiểm tra biên 5 bit PM<br>`input_data = 16'hEF52`, `16'hFFFF`, `16'h0000` | Khởi tạo PM = 16, không tràn 5 bit | $t_1$: max(PM) = 17, $t_2$: tổng trước `CMP` = 19 <= 31, không tràn 5 bit không dấu |
+| TC-06 | Theo dõi PM 5 bit với `input_data = 16'hEF52` và phân tích giới hạn của bộ cộng | Khởi tạo PM = 16, không tràn 5 bit | Với `0xEF52`, max(PM) = 17 tại $t_1$. Tổng ứng viên lớn nhất trên mọi khung là 19 tại $t_2$, nhỏ hơn 31 (mục 5.3.1) |
 | TC-07 | Đang giải mã `0xEF52`<br>C6: `viterbi_enable = 1`, `input_data = 16'hAAAA` | Bỏ qua yêu cầu mới trong `ST_DECODE` | Bỏ qua xung kích hoạt tại C6, C11: `output_done = 1`, `output_data = 8'h9A` |
 | TC-08 | Giữ `viterbi_enable` ở mức 1 qua C11 và C12 | Initiation Interval tối thiểu 11 chu kỳ | C11: bỏ qua kích hoạt, cuối C11 về `ST_IDLE`, khung mới nhận từ C12, hoàn tất ở C22 |
 | TC-09 | Giữ `0xEF52` đến cuối C2. Từ C3 đến C10, `input_data` luân phiên nhận `0xAAAA` và `0x5555` | Thay đổi dữ liệu đầu vào sau khi chốt khung | Mạch vẫn giải mã `0xEF52`. Tại C11, `output_done = 1` và `output_data = 8'h9A` |
 | TC-10 | C6 (`ST_DECODE`) hoặc `ST_LOAD`: đặt `rstn = 0`<br>Sau đó `rstn = 1` và chạy khung mới | Async reset giữa khung và phục hồi | Khi `rstn = 0`: `output_done = 0`, `output_data = 8'h00`; sau khi kết thúc reset, khung mới giải mã đúng |
 | TC-11 | Chạy kiểm thử hồi quy (regression) tự động `output.txt` / `input.txt`, 34816 vector lỗi và 1025 vector nhị phân của giảng viên | Kiểm chứng trên toàn bộ tập vector kiểm thử | PASS 100% so với kết quả tham chiếu chuẩn, 0 sai khác |
 
-Trong Bảng 4.4, nhóm 1 theo dõi TC-01, TC-06 và TC-07. Nhóm 2 kiểm tra TC-02, nhóm 3 kiểm tra TC-03 đến TC-05. Nhóm 4 gồm TC-05 và TC-07 đến TC-10. Nhóm 5 kiểm tra 1025 vector nhị phân do giảng viên cung cấp (TC-11).
+Trong Bảng 4.4, nhóm 1 theo dõi TC-01, TC-07 và các giá trị PM của khung `0xEF52` trong TC-06. Cận trên của tổng trước phép so sánh được xác định riêng ở mục 5.3.1. Nhóm 2 kiểm tra TC-02, nhóm 3 kiểm tra TC-03 đến TC-05. Nhóm 4 gồm TC-05 và TC-07 đến TC-10. Nhóm 5 kiểm tra 1025 vector nhị phân do giảng viên cung cấp (TC-11).
 
 ## 4.3. RTL Linting and Early Synthesis
 
@@ -141,7 +141,7 @@ Hình 4.7 đặt song song timing diagram theo specification (WaveDrom) và ản
 
 **Hình 4.7.** Đối chiếu timing diagram với waveform trên QuestaSim
 
-Theo Hình 4.7, mọi điểm chuyển trạng thái `ST_IDLE -> ST_LOAD -> ST_DECODE (0..7) -> ST_DONE -> ST_IDLE`, việc bỏ qua yêu cầu kích hoạt thử nghiệm kèm `0xAAAA` tại C6, xung `output_done = 1` tại C11 và kết quả `0x9A` đều trùng khớp đến từng chu kỳ.
+Vùng gạch chéo trên Hình 4.7(a) chỉ các khoảng mà giá trị `input_data` không ảnh hưởng đến kết quả giải mã. Hình 4.7(b) vẫn hiển thị giá trị do testbench cấp. FSM bỏ qua yêu cầu mới kèm `0xAAAA` tại C6 và đưa `output_done` lên 1 tại C11 với kết quả `0x9A`, đúng như đặc tả.
 
 Hình 4.8 minh họa lỗi 1–2 bit và trường hợp hòa điểm (`TC-03`, `TC-04`, `TC-05`). Hình 4.9 minh họa hai tình huống điều khiển ở `TC-08` và `TC-10`.
 
@@ -149,7 +149,7 @@ Hình 4.8 minh họa lỗi 1–2 bit và trường hợp hòa điểm (`TC-03`, 
 
 **Hình 4.8.** Waveform khi có lỗi 1–2 bit và phá hòa trên QuestaSim
 
-Theo Hình 4.8, cả hai mẫu lỗi `16'hE752` (lỗi 1 bit, PM cuối `[4, 1, 4, 3]`) và `16'hE712` (lỗi 2 bit, PM cuối `[4, 2, 4, 3]`) đều khôi phục đúng `0x9A`. Hai mẫu hòa điểm `16'h0001` (PM cuối `[1, 3, 1, 2]`, hòa 2 trạng thái $S_{00}$ và $S_{10}$) và `16'hFFFF` (PM cuối `[4, 3, 3, 3]`, hòa 3 nhánh) lần lượt chọn `0x00` ($S_{00}$) và `0x92` ($S_{01}$) đúng luật phá hòa.
+Theo Hình 4.8, cả hai mẫu lỗi `16'hE752` (lỗi 1 bit, PM cuối `[4, 1, 4, 3]`) và `16'hE712` (lỗi 2 bit, PM cuối `[4, 2, 4, 3]`) đều khôi phục đúng `0x9A`. Hai mẫu hòa điểm `16'h0001` (PM cuối `[1, 3, 1, 2]`, hòa 2 trạng thái $S_{00}$ và $S_{10}$) và `16'hFFFF` (PM cuối `[4, 3, 3, 3]`, ba trạng thái $S_{01}$, $S_{10}$ và $S_{11}$ cùng có PM nhỏ nhất) lần lượt chọn `0x00` ($S_{00}$) và `0x92` ($S_{01}$) đúng luật phá hòa.
 
 ![Waveform khi II = 11 và khi reset trên QuestaSim](../diagrams/fig_4_9_wave_corners.png)
 

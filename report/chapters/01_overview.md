@@ -14,7 +14,7 @@ Sơ đồ khối của `viterbi_top` cùng 6 cổng tín hiệu cố định đ�
 
 **Hình 1.1.** Sơ đồ khối của viterbi_top
 
-Ở trạng thái `ST_IDLE`, `viterbi_top` nhận yêu cầu khi `viterbi_enable = 1`. Tại cạnh lên của `clk` kết thúc `ST_LOAD`, `fsm_controller` chốt cả 16 bit của `input_data`. Trong tám chu kỳ `ST_DECODE`, khối này lần lượt đưa từng cặp bit tới `bmu` theo thứ tự MSB-first, từ `input_data[15:14]` đến `input_data[1:0]`. Nhóm đặt cặp bit phát đầu tiên ở `input_data[15:14]`, giữ nguyên thứ tự $O_1 O_2$ trong mỗi cặp (ví dụ chuỗi `01 01 11 11 10 11` trong đề bài được xử lý theo thứ tự `11 10 11 11 01 01`).
+Ở trạng thái `ST_IDLE`, `viterbi_top` nhận yêu cầu khi `viterbi_enable = 1`. Tại cạnh lên của `clk` kết thúc `ST_LOAD`, `fsm_controller` chốt cả 16 bit của `input_data`. Trong tám chu kỳ `ST_DECODE`, khối này lần lượt đưa từng cặp bit tới `bmu` theo thứ tự MSB-first, từ `input_data[15:14]` đến `input_data[1:0]`. Trong ví dụ 6 cặp bit của đề bài, chuỗi `01 01 11 11 10 11` được đọc từ phải sang trái theo từng cặp. Khi chuẩn bị khung 16 bit cho DUT, nhóm đặt cặp đầu tiên ở `input_data[15:14]` và giữ nguyên thứ tự $O_1 O_2$ trong mỗi cặp.
 
 Sau tám bước giải mã, `output_done` lên mức 1 trong một chu kỳ (C11 trên Hình 3.2). Phía nhận chốt `output_data` tại cạnh lên của `clk` kết thúc chu kỳ này.
 

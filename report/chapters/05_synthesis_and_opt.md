@@ -6,7 +6,7 @@ Nhóm thiết lập các ràng buộc SDC/MMMC và tổng hợp bản Baseline (
 
 Trong bước tổng hợp logic, Genus ánh xạ thiết kế RTL sang các standard cell trong thư viện công nghệ. Genus đọc RTL, đặc tính cell `.lib`, dữ liệu vật lý `.lef` và ràng buộc `.sdc`, sau đó xuất netlist cùng báo cáo timing, diện tích và công suất.
 
-Toàn bộ quá trình tổng hợp và thiết kế vật lý sử dụng tệp ràng buộc `constraints.sdc` sau:
+Genus đọc các ràng buộc dưới đây từ `constraints.sdc`. Sau tổng hợp, Genus xuất `viterbi_top_syn_hier.sdc` để Innovus sử dụng trong thiết kế vật lý.
 
 ```tcl
 # Clock: 200 MHz (5.0 ns period)

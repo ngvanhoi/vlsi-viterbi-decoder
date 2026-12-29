@@ -25,7 +25,7 @@ Bảng 0.1 giải thích các thuật ngữ và ký hiệu viết tắt dùng tr
 | SMU (Survivor Memory Unit) | Khối lưu và cập nhật chuỗi survivor path cho 4 trạng thái (trong thiết kế này triển khai bằng kiến trúc Register Exchange, `smu_re`). |
 | Survivor Path | Đường đi có giá trị PM nhỏ nhất được giữ lại cho mỗi trạng thái ở từng bước giải mã. |
 | RE (Register Exchange) | Phương pháp lưu và cập nhật trực tiếp survivor path bằng mảng thanh ghi dịch sau mỗi chu kỳ ACS. |
-| Tie-breaking | Quy tắc phá hòa khi các PM bằng nhau: tại ACSU ưu tiên nhánh A (predecessor state nhỏ hơn), còn tại `min_selector` ưu tiên trạng thái theo thứ tự $S_{00}, S_{01}, S_{10}, S_{11}$. |
+| Tie-breaking | Khi hai tổng PM + BM bằng nhau, ACSU chọn nhánh A (trạng thái tiền nhiệm có chỉ số nhỏ hơn). Nếu nhiều trạng thái cuối có cùng PM nhỏ nhất, `min_selector` chọn trạng thái có chỉ số nhỏ nhất. |
 | RTL (Register Transfer Level) | Mức trừu tượng mô tả mạch số theo thanh ghi và logic tổ hợp giữa các thanh ghi (viết bằng Verilog-2001). |
 | PPA (Power, Performance, Area) | Bộ ba chỉ tiêu đánh giá thiết kế vi mạch gồm Công suất tiêu thụ, Tần số hoạt động và Diện tích silicon. |
 | SDC (Synopsys Design Constraints) | Tệp ràng buộc thời gian, tải đầu ra, driving cell và thời gian chuyển mức dùng cho tổng hợp logic và triển khai vật lý. |

@@ -147,7 +147,7 @@ Thiết kế được triển khai từ mức đặc tả RTL đến xuất tệ
 
 **Hình 2.3.** Quy trình thiết kế ASIC và vòng lặp tối ưu PPA
 
-Từ đặc tả, nhóm mô tả kiến trúc bằng RTL, kiểm tra tĩnh, mô phỏng chức năng và đo Code Coverage. Sau tổng hợp logic, công suất ước lượng của Baseline vượt giới hạn nên nhóm quay lại sửa RTL, kiểm chứng và tổng hợp lại trước khi thiết kế vật lý.
+Từ đặc tả, nhóm mô tả kiến trúc bằng RTL, kiểm tra tĩnh, mô phỏng chức năng và đo Code Coverage. Sau tổng hợp, Genus ước lượng công suất của V1 tại SS theo phương pháp vectorless là 1,64703 mW, vượt mục tiêu 1,50 mW. Nhóm điều chỉnh RTL, kiểm chứng và tổng hợp lại trước khi thiết kế vật lý.
 
 Hình 2.3 minh họa quy trình thiết kế ASIC tổng quát. Khi đặt và đi dây xong, nhóm kiểm tra DRC và kết nối, phân tích STA, chạy GLS với trễ SDF và dùng hoạt động chuyển mạch để đánh giá công suất; phạm vi bài tập lớn dừng ở xuất GDSII và chưa gồm bước LVS mức transistor.
 

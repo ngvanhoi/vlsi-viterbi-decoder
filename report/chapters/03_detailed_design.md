@@ -189,7 +189,7 @@ Hoạt động theo chu kỳ `clk` của `fsm_controller` với khung ví dụ `
 
 Hình 3.5 cho thấy hai đặc tính của `fsm_controller`:
 
-* Hiệu lực đầu ra Moore: Các tín hiệu `init`, `en` và `output_done` chuyển mức ngay sau cạnh lên `clk` cập nhật State Reg và giữ ổn định trọn chu kỳ tương ứng (`init = 1` tại C2, `en = 1` từ C3 tới C10, `output_done = 1` tại C11).
+* Hiệu lực đầu ra Moore: Trong mô phỏng RTL, khi `rstn` duy trì ở mức 1, các tín hiệu `init`, `en` và `output_done` ổn định trong từng chu kỳ sau khi FSM cập nhật trạng thái tại cạnh lên của `clk` (`init = 1` tại C2, `en = 1` từ C3 tới C10, `output_done = 1` tại C11).
 * Bỏ qua kích hoạt khi đang bận: Khi đang ở `ST_DECODE` (như xung `viterbi_enable = 1` kèm `0xAAAA` tại C6), `fsm_controller` bỏ qua kích hoạt mới để `step_cnt` tiếp tục đếm từ 0 tới 7 và `in_shift_reg` dịch trái hết 8 cặp `rx_pair[1:0]`.
 
 ## 3.3. bmu

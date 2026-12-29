@@ -149,4 +149,4 @@ Xem log tại `sim/logs/`, báo cáo độ phủ tại `coverage_html/index.html
 
 Chương 4 của [báo cáo](bc_btl_nhom_01.pdf) trình bày kết quả kiểm chứng Baseline V1. Chương 5 mô tả quá trình tối ưu V1–V5, trong đó mục 5.4 kiểm chứng lại V5. Chương 6 trình bày layout và PPA của V5. [VPlan](Vplan_Viterbi_Decoder.xlsx) liên kết từng yêu cầu với phép thử và kết quả.
 
-Trong `synthesis/reports/steps/ppa9.csv` của gói nộp, chỉ dùng các dòng V1–V5 để đối chiếu Bảng 5.10. Dòng `V6_Pilot_ICGPRECX1` là dữ liệu thử nghiệm bổ sung. Kết quả STA, GLS và công suất sau layout nằm trong `physical_design/reports/`, còn GDSII toàn chip nằm tại `physical_design/viterbi.gds`.
+Tệp `synthesis/reports/steps/ppa9.csv` trong gói nộp chứa kết quả V1–V5 để đối chiếu với Bảng 5.10. Kết quả STA, GLS và công suất sau layout nằm trong `physical_design/reports/`, còn GDSII toàn chip nằm tại `physical_design/viterbi.gds`.

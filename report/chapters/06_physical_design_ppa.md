@@ -46,11 +46,11 @@ Nhóm xác định 5 vùng đặt cell (fence) cho `u_fsm`, `u_bmu`, `u_acsu`, `
 
 Dựa trên kết quả đặt cell và đi dây sơ bộ, Innovus tự động gán chân tín hiệu trên biên từng khối. Kết quả kiểm tra cho thấy 182/182 chân hợp lệ, gồm 154 chân biên của 5 khối và 28 chân I/O toàn chip (0 chân lỗi).
 
-Từ các ràng buộc thời gian của toàn chip, Innovus xác định độ trễ cho phép của các đường tín hiệu trong từng khối (Timing Budgeting). Sau đó, Innovus lưu thiết kế thành 6 cơ sở dữ liệu riêng, gồm 5 khối và tầng top `viterbi_top`. Hình 6.3 cho thấy vị trí các khối và các chân tín hiệu sau bước này.
+Từ các ràng buộc thời gian của toàn chip, Innovus xác định độ trễ cho phép của các đường tín hiệu trong từng khối (Timing Budgeting). Sau đó, Innovus lưu thiết kế thành 6 cơ sở dữ liệu riêng, gồm 5 khối và tầng top `viterbi_top`. Hình 6.3 cho thấy vị trí của 5 khối sau bước này.
 
-![Bố trí 5 khối và 182 chân tín hiệu trên Innovus](../diagrams/fig_6_3_macro_fp_committed.png)
+![Bố trí 5 khối sau khi phân chia trên Innovus](../diagrams/fig_6_3_macro_fp_committed.png)
 
-**Hình 6.3.** Bố trí 5 khối và 182 chân tín hiệu trên Innovus
+**Hình 6.3.** Bố trí 5 khối sau khi phân chia trên Innovus
 
 Khối `u_fsm` (23,92 × 66,24 µm) nằm bên trái, gần các chân nhận khung 16 bit. Khối `u_bmu` (11,04 × 8,28 µm) nằm ở góc dưới trái, nhận `rx_pair` từ `u_fsm` và chuyển bốn BM sang `u_acsu` (47,84 × 37,26 µm). Khối `u_smu` (47,84 × 37,26 µm) nằm ngay trên `u_acsu` để hai khối dùng chung đường biên truyền `surv_dec`. Dải bên phải dành cho `u_min_sel` (11,96 × 66,24 µm), sát chín chân ra.
 
@@ -198,7 +198,7 @@ Ràng buộc `set_false_path -from [get_ports rstn]` loại đường reset bấ
 
 Nhóm xuất ba tệp SDF riêng với `propagated clock` cho từng góc (`ss.sdf`, `tt.sdf`, `ff.sdf`) và mô phỏng trên Cadence Xcelium 24.09 (cửa sổ ghi VCD 256 khung không lỗi liên tiếp dài 14,08 µs). Cả ba góc PVT đều đạt 36100/36100 lượt PASS (gồm 256 khung không lỗi, 34816 khung lỗi 1 đến 2 bit, 3 ca biên và 1025/1025 vector giảng viên), 0 lỗi timing, và nạp đủ 100,00% path delay (4192/4192) cùng 100,00% timing check (399/399).
 
-Bảng 6.3 tổng hợp kết quả kiểm tra vật lý và mô phỏng SDF sau layout của V5.
+Khi mô phỏng GLS, Xcelium dùng trường `MAXIMUM` của tệp SDF ở từng góc PVT. Hold Slack tại FF được xác định riêng bằng STA ở chế độ Early. Bảng 6.3 tổng hợp kết quả kiểm tra vật lý và mô phỏng sau layout của V5.
 
 **Bảng 6.3.** Tổng hợp kết quả Physical Verification và SDF GLS
 
@@ -322,7 +322,7 @@ Khi triển khai riêng từng macro, Innovus tính đến độ trễ của ph�
 
 **Bảng 6.10.** Kết quả STA của từng khối trước khi tích hợp
 
-| Macro | Diện tích (µm²) | Endpoint (Late, SS) | Late (ps) | Early (ps) |
+| Macro | Diện tích (µm²) | Endpoint (Late, SS) | Late SS (ps) | Early FF (ps) |
 |---|---:|---|---:|---:|
 | `fsm_controller` | 1426,40 | `rx_pair[0]` | −298 | +92 |
 | `bmu` | 66,65 | `bm_01[1]` | +46 | +367 |

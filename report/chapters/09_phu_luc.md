@@ -44,7 +44,7 @@ Các tệp có sẵn trong gói nộp `viterbi_project/` (chạy từ thư mục
 * Kiểm tra RTL và vét cạn 65536 khung: `bash sim/run_rtl.sh` (dùng vector trong `tb/tests/`).
 * Độ phủ mã nguồn V5. Gói nộp lưu kết quả gốc tại `cov_store/v5_dut.ucdb`. Khi chạy lại theo mục A.2, script ghi kết quả mới vào `sim/build/dut.ucdb` và cập nhật báo cáo trong `coverage_html/`.
 * Tổng hợp logic V5 giữ phân cấp: `genus -no_gui -files synthesis/synthesis.tcl` (kết quả V1 đến V5 lưu trong `synthesis/reports/steps/`).
-* Thiết kế vật lý 5 khối của V5: bộ script cấu hình tại `physical_design/macro_flow/` (`01_fp_ptn.tcl` đến `06_post.tcl`, `partitions.csv`, `clean.tcl`, `gates.tcl`, `power.tcl`, `extra_power.tcl`, `abstracts.tcl`, `audit.py`), abstract LEF/GDS tại `physical_design/abstracts/`, GDSII toàn chip tại `physical_design/viterbi.gds`, báo cáo sign-off và PPA tại `physical_design/reports/`.
+* Thiết kế vật lý 5 khối của V5: bộ script cấu hình tại `physical_design/macro_flow/` (`01_fp_ptn.tcl` đến `06_post.tcl`, `partitions.csv`, `clean.tcl`, `gates.tcl`, `power.tcl`, `extra_power.tcl`, `abstracts.tcl`, `audit.py`), LEF abstract và GDSII của từng khối tại `physical_design/abstracts/`, GDSII toàn chip tại `physical_design/viterbi.gds`, báo cáo sign-off và PPA tại `physical_design/reports/`.
 * Checkpoint cuối cùng của V5: `physical_design/11_extracted.enc` và `11_extracted.enc.dat` (đã xác nhận mở lại bằng `restoreDesign` trên Innovus 21.19 tại máy chủ lab).
 * Mô phỏng sau layout (GLS SDF cả ba góc `ss`, `tt`, `ff`): `bash sim/run_gls.sh` (dùng `tb/tb_top/tb_viterbi_gls.v`, `physical_design/viterbi_top_macro.v` và `physical_design/sdf/{ss,tt,ff}.sdf`).
 

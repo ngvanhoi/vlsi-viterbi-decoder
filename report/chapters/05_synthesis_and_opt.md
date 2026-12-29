@@ -372,17 +372,17 @@ So với V1, V5 giảm 128 cell, trong đó có 10 FF. Cả hai bản đều gi�
 | Thành phần công suất (Genus, SS) | V1 (mW) | V5 (mW) | Thay đổi |
 |---|---:|---:|---:|
 | **Theo nhóm mạch** | | | |
-| Register (Internal + Switching + Leakage) | 0,68058 | 0,57560 | −15,43% |
+| Register (Internal + Switching + Leakage) | 0,68058 | 0,57560 | −15,42% |
 | Logic Switching | 0,57357 | 0,35635 | −37,87% |
 | Logic Internal | 0,33110 | 0,22937 | −30,72% |
 | Clock (ước lượng) | 0,06152 | 0,05238 | −14,85% |
 | **Theo cơ chế tiêu thụ** | | | |
-| Tổng Internal | 0,89578 | 0,71049 | −20,68% |
+| Tổng Internal | 0,89578 | 0,71049 | −20,69% |
 | Tổng Switching | 0,75049 | 0,50280 | −33,00% |
 | Tổng Leakage | 0,0007659 | 0,0006338 | −17,25% |
 | **Tổng công suất (`viterbi_top`)** | **1,64703** | **1,21392** | **−26,30%** |
 
-Hai phần của Bảng 5.13 phân loại cùng một tổng công suất nên không cộng hai phần với nhau. Logic Switching và Register đóng góp nhiều nhất vào mức giảm (khoảng 0,217 mW và 0,105 mW).
+Hai phần của Bảng 5.13 cùng mô tả một tổng công suất nên không cộng lại. Nhóm tính các tỷ lệ từ số liệu gốc của Genus trước khi làm tròn. Logic Switching và Register đóng góp nhiều nhất vào mức giảm (khoảng 0,217 mW và 0,105 mW).
 
 Bảng 5.14 so sánh critical path của V1 và V5 tại góc SS.
 
@@ -416,7 +416,7 @@ Hình 5.8 và Bảng 5.15 cho biết diện tích cell và công suất của t�
 | `min_selector` | 63 | 615,12 | 0,00003 | 0,0487 | 0,0751 | 0,1238 |
 | `bmu` | 9 | 66,65 | 0,00001 | 0,0044 | 0,0100 | 0,0143 |
 
-Hình 5.8 cho thấy `u_acsu` và `u_smu` đứng đầu cả về diện tích lẫn công suất trong 5 khối, còn `u_bmu` nhỏ nhất. Tổng 5 khối ở Bảng 5.15 là 334 cell, 5170,44 µm² và 1,1243 mW. Phần chênh lệch so với `viterbi_top` (Bảng 5.12) gồm cụm Output Gating tầng top (10 cell, 108,55 µm²) và phần Clock Tree ước lượng (0,0524 mW).
+Hình 5.8 cho thấy `u_acsu` và `u_smu` đứng đầu cả về diện tích lẫn công suất trong 5 khối, còn `u_bmu` nhỏ nhất. Theo số liệu gốc của Genus, tổng 5 khối ở Bảng 5.15 là 334 cell, 5170,45 µm² và 1,1243 mW. Phần chênh lệch so với `viterbi_top` (Bảng 5.12) gồm cụm Output Gating tầng top (10 cell, 108,55 µm²) và phần Clock Tree ước lượng (0,0524 mW).
 
 ### 5.5.3. Critical Path Analysis
 

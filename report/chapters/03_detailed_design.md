@@ -179,15 +179,27 @@ Hai thanh ghi dữ liệu nội bộ của `fsm_controller` gồm bộ đếm b�
 
 Cặp bit đầu ra `rx_pair[1:0]` đưa tới `bmu` được lấy trực tiếp từ 2 bit cao nhất `in_shift_reg[15:14]` (MSB-first). Khi `step_cnt = 7`, `cnt_done` lên 1 để báo mạch đang xử lý cặp bit thứ tám. Ở cạnh lên kết thúc bước này, FSM chuyển sang `ST_DONE` và đưa `output_done` lên 1 trong C11.
 
+Trên Hình 3.5, `q1`, `q0` mã hóa trạng thái FSM và `c2`, `c1`, `c0` là ba bit của `step_cnt`. Mỗi `cnt_inc[k]` là bit thứ `k` của kết quả tăng bộ đếm thêm một. Khi `step_cnt = 7`, tín hiệu phản hồi `cnt_done` lên mức 1 để FSM chuyển từ `ST_DECODE` sang `ST_DONE` ở cạnh lên kế tiếp.
+
+![Mạch điều khiển Moore và bộ đếm bước 3 bit](../diagrams/fig_3_5_fsm_ctrl_cnt.png)
+
+**Hình 3.5.** Mạch điều khiển Moore và bộ đếm bước 3 bit
+
+Hình 3.6 tách các bit lẻ và chẵn thành hai hàng để thể hiện đường dịch từ bit `k` đến bit `k + 2`. Ký hiệu `in[k]` và `Q[k]` lần lượt chỉ `input_data[k]` và `in_shift_reg[k]`. Khi dịch, hai bit thấp nhất nhận 0. Hai bit `Q[15]` và `Q[14]` cung cấp cặp bit `rx_pair[1:0]` cho `bmu`.
+
+![Mạch dịch trái hai bit của thanh ghi đầu vào](../diagrams/fig_3_6_fsm_shift.png)
+
+**Hình 3.6.** Mạch dịch trái hai bit của thanh ghi đầu vào
+
 ### 3.2.4. Timing
 
-Hoạt động theo chu kỳ `clk` của `fsm_controller` với khung ví dụ `0xEF52` được minh họa trên Hình 3.5.
+Hoạt động theo chu kỳ `clk` của `fsm_controller` với khung ví dụ `0xEF52` được minh họa trên Hình 3.7.
 
 ![Timing diagram hoạt động của khối fsm_controller](../diagrams/fig_3_5_fsm_timing.png)
 
-**Hình 3.5.** Timing diagram của fsm_controller với khung 0xEF52
+**Hình 3.7.** Timing diagram của fsm_controller với khung 0xEF52
 
-Hình 3.5 cho thấy hai đặc tính của `fsm_controller`:
+Hình 3.7 cho thấy hai đặc tính của `fsm_controller`:
 
 * Hiệu lực đầu ra Moore: Trong mô phỏng RTL, khi `rstn` duy trì ở mức 1, các tín hiệu `init`, `en` và `output_done` ổn định trong từng chu kỳ sau khi FSM cập nhật trạng thái tại cạnh lên của `clk` (`init = 1` tại C2, `en = 1` từ C3 tới C10, `output_done = 1` tại C11).
 * Bỏ qua kích hoạt khi đang bận: Khi đang ở `ST_DECODE` (như xung `viterbi_enable = 1` kèm `0xAAAA` tại C6), `fsm_controller` bỏ qua kích hoạt mới để `step_cnt` tiếp tục đếm từ 0 tới 7 và `in_shift_reg` dịch trái hết 8 cặp `rx_pair[1:0]`.
@@ -196,11 +208,11 @@ Hình 3.5 cho thấy hai đặc tính của `fsm_controller`:
 
 ### 3.3.1. Function and Architecture
 
-Khối `bmu` là mạch tổ hợp tính khoảng cách Hamming giữa cặp 2 bit nhận được `rx_pair[1:0]` và 4 nhãn nhánh kỳ vọng (expected symbol) 00, 01, 10, 11. Như Hình 3.6 minh họa, `bmu` dùng chung biểu thức $s = \mathrm{rx}_{1} \oplus \mathrm{rx}_{2}$ để giảm số cổng logic.
+Khối `bmu` là mạch tổ hợp tính khoảng cách Hamming giữa cặp 2 bit nhận được `rx_pair[1:0]` và 4 nhãn nhánh kỳ vọng (expected symbol) 00, 01, 10, 11. Như Hình 3.8 minh họa, `bmu` dùng chung biểu thức $s = \mathrm{rx}_{1} \oplus \mathrm{rx}_{2}$ để giảm số cổng logic.
 
 ![Sơ đồ khối bmu](../diagrams/fig_3_6_bmu_arch.png)
 
-**Hình 3.6.** Sơ đồ khối bmu
+**Hình 3.8.** Sơ đồ khối bmu
 
 ### 3.3.2. Block Interface
 
@@ -267,6 +279,12 @@ Bảng chân lý cho 4 tổ hợp của `rx_pair[1:0]` được trình bày tron
 | `2'b10` | 1 | `2'd1` (01) | `2'd2` (10) | `2'd0` (00) | `2'd1` (01) |
 | `2'b11` | 0 | `2'd2` (10) | `2'd1` (01) | `2'd1` (01) | `2'd0` (00) |
 
+Hình 3.9 cho thấy bốn nhánh dùng chung kết quả XOR `s` và tín hiệu đảo của `s` để tạo bit thấp của từng BM. Bit cao bằng 1 khi cả hai bit nhận được đều khác nhãn nhánh. Các ô `[1]` và `[0]` chỉ vị trí của từng bit trên bus đầu ra.
+
+![Mạch tính bốn giá trị Branch Metric](../diagrams/fig_3_9_bmu_gate.png)
+
+**Hình 3.9.** Mạch tính bốn giá trị Branch Metric
+
 ### 3.3.4. Timing
 
 `bmu` tính bốn giá trị BM từ `rx_pair[1:0]` bằng logic tổ hợp. Trong cùng chu kỳ, `acsu` dùng các BM này để tính PM mới và chọn nhánh cho từng trạng thái. Tại cạnh lên cuối mỗi bước, `acsu` chốt PM và `smu_re` cập nhật lịch sử đường đi tương ứng.
@@ -275,15 +293,15 @@ Bảng chân lý cho 4 tổ hợp của `rx_pair[1:0]` được trình bày tron
 
 ### 3.4.1. Function and Architecture
 
-Khối `acsu` cộng các giá trị BM từ `bmu` vào PM của 4 trạng thái hiện tại, so sánh hai đường đi hội tụ tại mỗi nút để chọn survivor path, cập nhật 4 thanh ghi Path Metric `pm_s00..pm_s11[4:0]` và xuất vector quyết định `surv_dec[3:0]`. Kiến trúc tổng thể gồm 2 cặp Butterfly (4 nút ACS, ký hiệu `ACS_Node` trên sơ đồ) được trình bày trong Hình 3.7 và chi tiết phần cứng của một nút ACS trong Hình 3.8.
+Khối `acsu` cộng các giá trị BM từ `bmu` vào PM của 4 trạng thái hiện tại, so sánh hai đường đi hội tụ tại mỗi nút để chọn survivor path, cập nhật 4 thanh ghi Path Metric `pm_s00..pm_s11[4:0]` và xuất vector quyết định `surv_dec[3:0]`. Kiến trúc tổng thể gồm 2 cặp Butterfly (4 nút ACS, ký hiệu `ACS_Node` trên sơ đồ) được trình bày trong Hình 3.10 và chi tiết phần cứng của một nút ACS trong Hình 3.11.
 
 ![Kiến trúc 2 cặp Butterfly của khối acsu](../diagrams/fig_3_7_acsu_butterfly.png)
 
-**Hình 3.7.** Kiến trúc 2 cặp Butterfly của khối acsu
+**Hình 3.10.** Kiến trúc 2 cặp Butterfly của khối acsu
 
 ![Sơ đồ chi tiết một nút ACS](../diagrams/fig_3_8_acs_node_detail.png)
 
-**Hình 3.8.** Sơ đồ chi tiết một nút ACS
+**Hình 3.11.** Sơ đồ chi tiết một nút ACS
 
 ### 3.4.2. Block Interface
 
@@ -313,15 +331,19 @@ Các tín hiệu nội bộ (internal signals) tổ hợp của khối `acsu` đ
 
 | Tín hiệu | Độ rộng | Loại | Mô tả |
 |---|---:|---|---|
-| `sum_a0[4:0]`<br>`sum_a1[4:0]`<br>`sum_a2[4:0]`<br>`sum_a3[4:0]` | 5 | `wire` | Tổng nhánh A (`SumA` trên Hình 3.8) của ACS Node 0..3 ($S_{00}, \ldots, S_{11}$), mở rộng không dấu BM lên 5 bit |
-| `sum_b0[4:0]`<br>`sum_b1[4:0]`<br>`sum_b2[4:0]`<br>`sum_b3[4:0]` | 5 | `wire` | Tổng nhánh B (`SumB` trên Hình 3.8) của ACS Node 0..3 ($S_{00}, \ldots, S_{11}$), mở rộng không dấu BM lên 5 bit |
-| `pm_next_s00[4:0]`<br>`pm_next_s01[4:0]`<br>`pm_next_s10[4:0]`<br>`pm_next_s11[4:0]` | 5 | `wire` | Giá trị PM kế tiếp (`pm_next` trên Hình 3.8) sau MUX 2:1 cho 4 trạng thái $S_{00}, \ldots, S_{11}$ |
+| `sum_a0[4:0]`<br>`sum_a1[4:0]`<br>`sum_a2[4:0]`<br>`sum_a3[4:0]` | 5 | `wire` | Tổng nhánh A (`SumA` trên Hình 3.11) của ACS Node 0..3 ($S_{00}, \ldots, S_{11}$), mở rộng không dấu BM lên 5 bit |
+| `sum_b0[4:0]`<br>`sum_b1[4:0]`<br>`sum_b2[4:0]`<br>`sum_b3[4:0]` | 5 | `wire` | Tổng nhánh B (`SumB` trên Hình 3.11) của ACS Node 0..3 ($S_{00}, \ldots, S_{11}$), mở rộng không dấu BM lên 5 bit |
+| `pm_next_s00[4:0]`<br>`pm_next_s01[4:0]`<br>`pm_next_s10[4:0]`<br>`pm_next_s11[4:0]` | 5 | `wire` | Giá trị PM kế tiếp (`pm_next` trên Hình 3.11) sau MUX 2:1 cho 4 trạng thái $S_{00}, \ldots, S_{11}$ |
 
 ### 3.4.3. Operation and Logic
 
 Từ (2.3) và (2.4), nếu trạng thái đích là $(a,b)$ thì bit vừa giải mã bằng $a$ và bit đầu của trạng thái trước bằng $b$. Bit còn lại của trạng thái trước đã bị dịch ra, nên hai tiền nhiệm có thể là $(b,0)$ và $(b,1)$. Thay lần lượt hai giá trị này vào (2.1) và (2.2) cho biết mỗi bộ cộng cần lấy BM nào.
 
-Chẳng hạn, đích `01` có $a=0$ và $b=1$. Hai tiền nhiệm là `10` và `11`, với nhãn tương ứng `10` và `01`. Khi đích đổi thành `11`, bit vào đổi từ 0 thành 1 nên cả hai bit trên mỗi nhãn đều đảo. Hai tiền nhiệm vẫn giữ nguyên, còn hai BM đổi chỗ. Hai nút ACS dùng chung một cặp PM và nối chéo hai BM tạo thành một butterfly. Cặp đích `00` và `10` tạo butterfly còn lại với hai tiền nhiệm `00` và `01`.
+Chẳng hạn, đích `01` có $a=0$ và $b=1$. Hai tiền nhiệm là `10` và `11`, với nhãn tương ứng `10` và `01`. Khi đích đổi thành `11`, bit vào đổi từ 0 thành 1 nên cả hai bit trên mỗi nhãn đều đảo. Hai tiền nhiệm vẫn giữ nguyên, còn hai BM đổi chỗ. Hai nút ACS dùng chung một cặp PM và nối chéo hai BM tạo thành một butterfly. Cặp đích `00` và `10` tạo butterfly còn lại với hai tiền nhiệm `00` và `01`, như minh họa trên Hình 3.12.
+
+![Cấu trúc 2 cặp Butterfly và ánh xạ sang 4 nút ACS](../diagrams/fig_3_9_butterfly_pair.png)
+
+**Hình 3.12.** Cấu trúc 2 cặp Butterfly và ánh xạ sang 4 nút ACS
 
 Trong ví dụ ở mục 2.1.2, tại $t_3$, nút ACS của $S_{00}$ chọn nhánh từ $S_{01}$ nên `surv_dec[0] = 1`. Bảng 3.15 và Bảng 3.16 mô tả kết nối và quy tắc chọn nhánh cho cả bốn nút ACS:
 
@@ -362,15 +384,21 @@ Quy tắc cập nhật 4 thanh ghi `pm_s00[4:0]..pm_s11[4:0]` theo cạnh lên `
 * Các đường đi không hợp lệ bị loại hoàn toàn sau bước $t_2$: Ở bước $t_1$, từ $S_{00}$ chỉ đi tới được $S_{00}$ và $S_{10}$, còn $S_{01}, S_{11}$ chỉ nhận đường đi từ các trạng thái có PM khởi tạo bằng 16 nên tại bước này có PM tối đa bằng 17. Với mọi cặp 2 bit thu `rx_pair[1:0]`, khoảng cách Hamming nhỏ nhất tới hai nhãn nhánh `2'b10` và `2'b01` không vượt quá 1. Tới bước $t_2$, các đường đi xuất phát từ $S_{00}$ đã đi tới đủ cả 4 trạng thái với $\mathrm{PM} \le 2 + 2 = 4 < 16$, nên toàn bộ đường đi không hợp lệ bị loại sau $t_2$.
 * Vì sao 5 bit không bị tràn: Trước khi so sánh tại bước $t_2$, phép cộng trung gian lớn nhất có thể xảy ra là $17 + 2 = 19$ (`SumA` hoặc `SumB`). Tại bước $t_2$, giá trị PM của cả 4 trạng thái đều không vượt quá 4. Đến cuối khung, PM không vượt quá 16. Vì $2^4 - 1 = 15 < 19 \le 2^5 - 1 = 31$, cần ít nhất 5 bit không dấu để biểu diễn đầy đủ các tổng ứng viên của Baseline mà không cần mạch bão hòa (saturation).
 
+Trên Hình 3.13, `pa`, `pb` là PM của hai trạng thái tiền nhiệm, còn `ba`, `bb` là BM tương ứng. Hai bộ cộng tạo các tổng `sa` và `sb`. Bit `surv_dec` của nút chỉ bằng 1 khi `sa > sb`, nên nếu hai tổng bằng nhau, mạch chọn nhánh A. Khi `init = 1`, bốn bit thấp của PM nhận 0. Bit khởi tạo `init_b4` bằng 0 tại nút `00` và bằng 1 tại ba nút còn lại.
+
+![Mạch cộng, so sánh và chọn tại một nút ACS](../diagrams/fig_3_13_acsu_node_gate.png)
+
+**Hình 3.13.** Mạch cộng, so sánh và chọn tại một nút ACS
+
 ### 3.4.4. Timing
 
-Trong C3, `acsu` dùng PM đã chốt tại $t_0$ để tính tổ hợp `surv_dec`; tại cạnh lên cuối C3, `acsu` chốt PM tại $t_1$ và `smu_re` cập nhật chuỗi bit theo nhánh vừa chọn. Hình 3.9 minh họa 4 giá trị thanh ghi `pm_s00..pm_s11[4:0]` và vector quyết định tổ hợp `surv_dec[3:0]` theo từng chu kỳ `clk` với khung `0xEF52` (trong đó `bm[00..11]` ghi gọn 4 chữ số theo thứ tự `bm_00, bm_01, bm_10, bm_11`).
+Trong C3, `acsu` dùng PM đã chốt tại $t_0$ để tính tổ hợp `surv_dec`; tại cạnh lên cuối C3, `acsu` chốt PM tại $t_1$ và `smu_re` cập nhật chuỗi bit theo nhánh vừa chọn. Hình 3.14 minh họa 4 giá trị thanh ghi `pm_s00..pm_s11[4:0]` và vector quyết định tổ hợp `surv_dec[3:0]` theo từng chu kỳ `clk` với khung `0xEF52` (trong đó `bm[00..11]` ghi gọn 4 chữ số theo thứ tự `bm_00, bm_01, bm_10, bm_11`).
 
 ![Timing diagram cập nhật Path Metric của khối acsu](../diagrams/fig_3_9_acsu_timing.png)
 
-**Hình 3.9.** Timing diagram hoạt động của khối acsu với khung 0xEF52
+**Hình 3.14.** Timing diagram hoạt động của khối acsu với khung 0xEF52
 
-Diễn biến cập nhật Path Metric trên Hình 3.9 qua từng pha:
+Diễn biến cập nhật Path Metric trên Hình 3.14 qua từng pha:
 
 * Tín hiệu quyết định tổ hợp (C3 tới C10): Vector `surv_dec[3:0]` được tính tổ hợp từ `pm_s00..pm_s11` và `bm_00..11` trong mỗi chu kỳ `en = 1`, sẵn sàng trước cạnh lên `clk` để `acsu` và `smu_re` cập nhật đồng thời.
 * Cập nhật PM từ C3 đến C5. Đầu C3, `acsu` nạp PM theo thứ tự $S_{00}, S_{01}, S_{10}, S_{11}$ với giá trị `[0, 16, 16, 16]`. Bước $t_1$ xử lý cặp `11`, nên BM của các nhãn `00, 01, 10, 11` lần lượt là `[2, 1, 1, 0]`. Với đích $S_{10}$, nút ACS chọn $\min(0+0,16+2)=0$. Đầu C4, bốn PM là `[2, 17, 0, 17]`.
@@ -381,11 +409,11 @@ Diễn biến cập nhật Path Metric trên Hình 3.9 qua từng pha:
 
 ### 3.5.1. Function and Architecture
 
-Khối `smu_re` áp dụng kiến trúc Register Exchange (RE) gồm 4 thanh ghi dịch 8 bit `REG_S00..REG_S11` và 4 MUX 2:1 7 bit để lưu trực tiếp chuỗi survivor path tương ứng 4 trạng thái. Sơ đồ khối của `smu_re` được trình bày trong Hình 3.10.
+Khối `smu_re` áp dụng kiến trúc Register Exchange (RE) gồm 4 thanh ghi dịch 8 bit `REG_S00..REG_S11` và 4 MUX 2:1 7 bit để lưu trực tiếp chuỗi survivor path tương ứng 4 trạng thái. Sơ đồ khối của `smu_re` được trình bày trong Hình 3.15.
 
 ![Kiến trúc Register Exchange của khối smu_re](../diagrams/fig_3_10_smu_re_arch.png)
 
-**Hình 3.10.** Kiến trúc Register Exchange của khối smu_re
+**Hình 3.15.** Kiến trúc Register Exchange của khối smu_re
 
 ### 3.5.2. Block Interface
 
@@ -440,18 +468,24 @@ Quy tắc cập nhật tuần tự của `REG_S00..REG_S11` theo thứ tự ưu 
 | 3 | `en == 1` | Cập nhật `hist_s00..hist_s11` theo kết quả dịch trái và ghép bit trong Bảng 3.20 |
 | 4 | Còn lại | Giữ nguyên giá trị hiện tại của `hist_s00..hist_s11` |
 
+Trong Hình 3.16, `sd[k]` là `surv_dec[k]`. Các nhãn `h00`, `h01`, `h10`, `h11` lần lượt chỉ `hist_s00`, `hist_s01`, `hist_s10`, `hist_s11`. Khi cập nhật, bit 0 nhận bit mới của trạng thái đích. Các bit 1 đến 7 nhận dữ liệu từ lịch sử của trạng thái tiền nhiệm được chọn. Hình lược bớt các bit 2 đến 6 vì chúng có cùng cấu trúc với bit 1.
+
+![Mạch cập nhật bốn thanh ghi lịch sử của smu_re](../diagrams/fig_3_16_smu_re_gate.png)
+
+**Hình 3.16.** Mạch cập nhật bốn thanh ghi lịch sử của smu_re
+
 ### 3.5.4. Timing
 
-Quá trình cập nhật song song 4 thanh ghi `hist_s00..hist_s11[7:0]` theo `surv_dec[3:0]` với khung ví dụ `0xEF52` được minh họa trên Hình 3.11.
+Quá trình cập nhật song song 4 thanh ghi `hist_s00..hist_s11[7:0]` theo `surv_dec[3:0]` với khung ví dụ `0xEF52` được minh họa trên Hình 3.17.
 
 ![Timing diagram cập nhật survivor path của khối smu_re](../diagrams/fig_3_11_smu_timing.png)
 
-**Hình 3.11.** Timing diagram hoạt động của khối smu_re với khung 0xEF52
+**Hình 3.17.** Timing diagram hoạt động của khối smu_re với khung 0xEF52
 
-Diễn biến cập nhật thanh ghi trên Hình 3.11 gồm hai giai đoạn:
+Diễn biến cập nhật thanh ghi trên Hình 3.17 gồm hai giai đoạn:
 
 * Xóa đồng bộ (C2 tới đầu C3): Khi `init = 1` trong C2, cạnh lên `clk` cuối C2 (đầu C3) xóa đồng bộ cả 4 thanh ghi về `8'h00`.
-* Dịch và ghép bit (C3 tới C11): Trong C3–C10, `en = 1`. Cuối mỗi chu kỳ, `smu_re` ghép bit mới vào bên phải lịch sử do `surv_dec[3:0]` chọn (Hình 3.11). Đến đầu C11, bit đầu tiên (`k = 0`) nằm ở vị trí `[7]` và bit cuối (`k = 7`) nằm ở vị trí `[0]`. Bốn thanh ghi có giá trị `[98, 9A, 99, 9B]`.
+* Dịch và ghép bit (C3 tới C11): Trong C3–C10, `en = 1`. Cuối mỗi chu kỳ, `smu_re` ghép bit mới vào bên phải lịch sử do `surv_dec[3:0]` chọn (Hình 3.17). Đến đầu C11, bit đầu tiên (`k = 0`) nằm ở vị trí `[7]` và bit cuối (`k = 7`) nằm ở vị trí `[0]`. Bốn thanh ghi có giá trị `[98, 9A, 99, 9B]`.
 
 Với khung `0xEF52`, bốn history tại C11 có chung tiền tố `100110`. Sáu bit cao này có thể khác nhau ở các khung khác.
 
@@ -461,11 +495,11 @@ Sau ít nhất hai bước giải mã, hai bit thấp của mỗi history luôn 
 
 ### 3.6.1. Function and Architecture
 
-Khối `min_selector` là mạch tổ hợp so sánh 4 giá trị `pm_s00[4:0]..pm_s11[4:0]` để tìm trạng thái có PM nhỏ nhất và xuất chuỗi survivor path 8 bit tương ứng ra `output_data[7:0]`. Sơ đồ cây so sánh 2 tầng (2-level comparator tree) và bộ chọn MUX 4:1 được trình bày trong Hình 3.12.
+Khối `min_selector` là mạch tổ hợp so sánh 4 giá trị `pm_s00[4:0]..pm_s11[4:0]` để tìm trạng thái có PM nhỏ nhất và xuất chuỗi survivor path 8 bit tương ứng ra `output_data[7:0]`. Sơ đồ cây so sánh 2 tầng (2-level comparator tree) và bộ chọn MUX 4:1 được trình bày trong Hình 3.18.
 
 ![Sơ đồ cây so sánh 2 tầng và bộ chọn của khối min_selector](../diagrams/fig_3_12_min_selector.png)
 
-**Hình 3.12.** Sơ đồ cây so sánh 2 tầng và bộ chọn của khối min_selector
+**Hình 3.18.** Sơ đồ cây so sánh 2 tầng và bộ chọn của khối min_selector
 
 ### 3.6.2. Block Interface
 
@@ -524,6 +558,18 @@ MUX 4:1 chọn đầu ra `output_data[7:0]` theo `best[1:0]` như Bảng 3.25.
 | `2'b01` | `(m01 <= m23) && (pm_s00 > pm_s01)` | `hist_s01[7:0]` |
 | `2'b10` | `(m01 > m23) && (pm_s10 <= pm_s11)` | `hist_s10[7:0]` |
 | `2'b11` | `(m01 > m23) && (pm_s10 > pm_s11)` | `hist_s11[7:0]` |
+
+Hình 3.19 minh họa cách tạo mã trạng thái `best[1:0]` từ hai mã `id01` và `id23`. Bit `best[0]` điều khiển hai MUX chọn lịch sử trong từng cặp. Bit `best[1]` chọn một trong hai kết quả để đưa ra `output_data[7:0]`.
+
+![Mạch chọn lịch sử theo trạng thái có PM nhỏ nhất](../diagrams/fig_3_19_min_sel_top_gate.png)
+
+**Hình 3.19.** Mạch chọn lịch sử theo trạng thái có PM nhỏ nhất
+
+Hình 3.20 trình bày một cách thực hiện phép so sánh `A <= B` trong Hình 3.19. Tại bit `k`, `eqk` cho biết hai bit bằng nhau, còn `ltk` bằng 1 khi `A[k] < B[k]`. Kết quả phụ thuộc vào bit khác nhau có trọng số lớn nhất. Nếu cả năm cặp bit đều bằng nhau, `eq_all` đưa `le_out` lên 1 để chọn đầu vào A.
+
+![Mạch so sánh hai số không dấu 5 bit](../diagrams/fig_3_20_min_sel_cmp5_gate.png)
+
+**Hình 3.20.** Mạch so sánh hai số không dấu 5 bit
 
 ### 3.6.4. Timing
 

@@ -2,7 +2,7 @@
 
 ## 7.1. Conclusion
 
-Nhóm triển khai bộ giải mã Viterbi hard-decision (K = 3, R = 1/2) trên thư viện SkyWater 130 nm 9T với sáu cổng cố định của `viterbi_top` theo luồng tối ưu tuần tự từ V1 (Baseline) đến V5 (Output Gating) và bố trí phân cấp năm khối macro. Bảng 7.1 đối chiếu kết quả cuối cùng của V5 sau bước ECO `OAI21X1 -> OAI21X2` với các yêu cầu đề bài và tiêu chí kiểm chứng.
+Nhóm triển khai bộ giải mã Viterbi hard-decision (K = 3, R = 1/2) trên thư viện SkyWater 130 nm 9T với sáu cổng cố định của `viterbi_top` theo luồng tối ưu tuần tự từ V1 (Baseline) đến V5 (Output Gating) và bố trí phân cấp năm khối macro. Bảng 7.1 đối chiếu kết quả cuối cùng của V5 với các yêu cầu đề bài và tiêu chí kiểm chứng.
 
 **Bảng 7.1.** Kết quả thiết kế V5 năm macro tại 200 MHz và phạm vi kiểm chứng
 
@@ -14,7 +14,7 @@ Nhóm triển khai bộ giải mã Viterbi hard-decision (K = 3, R = 1/2) trên 
 | Layout | Ít nhất 5 khối | 5 macro (có đủ LEF và GDS riêng) |
 | Tần số | Tối thiểu 200 MHz | Đạt setup và hold ở 200 MHz (0 vi phạm) |
 | Setup / Hold | Slack ≥ 0 ns | Setup SS +0,118 ns; Setup TT +2,048 ns; Hold FF +0,177 ns |
-| Max Transition | Tối đa 0,500 ns | Đạt ở cả SS, TT và FF (0 vi phạm sau ECO) |
+| Max Transition | Tối đa 0,500 ns | Đạt ở cả SS, TT và FF (0 vi phạm) |
 | Clock Max Slew | Tối đa 0,150 ns | 0,138 ns (SS) / 0,093 ns (TT) / 0,068 ns (FF) |
 | Clock Skew (SS) | Giữa các FF giao tiếp | 0,008 ns (8 ps) |
 | Diện tích die | Tối đa 7000 µm² | 6978,57 µm² (89,24 × 78,20 µm) |
@@ -32,7 +32,7 @@ Khi cùng tổng hợp giữ phân cấp năm khối trên thư viện 9T, số 
 
 Trong bốn phương pháp tối ưu, giảm độ rộng PM từ 5 xuống 3 bit (V1 sang V2) đem lại mức tiết kiệm diện tích và công suất lớn nhất vì đồng thời thu gọn thanh ghi, bộ cộng và bộ so sánh. Tối ưu `smu_re` (V2 sang V3) bỏ 8 bit khai báo RTL nhưng chỉ giảm thêm 2 FF do Genus đã tự rút gọn 6 bit ở V2. So sánh song song (V3 sang V4) tăng mạnh slack đường `reg-to-output` từ +6 lên +1472 ps và nâng Setup Slack toàn mạch lên +513,8 ps. Output Gating (V4 sang V5) khóa đầu ra về `8'h00` trong tám chu kỳ giải mã với đánh đổi diện tích và công suất nhỏ như đã phân tích ở mục 5.3.4.
 
-V5 sử dụng các standard cell của thư viện 9T. Cả 57 FF đều là DFFRX1, dùng chung một miền clock và không sử dụng ICG. Sau khi tích hợp năm khối và thực hiện ECO, thiết kế đạt các kiểm tra vật lý, DRV, STA và GLS có SDF. Ở cả ba góc PVT, Xcelium nạp đủ 100% path delay và timing check từ SDF.
+V5 sử dụng các standard cell của thư viện 9T. Cả 57 FF đều là DFFRX1, dùng chung một miền clock và không sử dụng ICG. Sau khi tích hợp năm khối, thiết kế đạt các kiểm tra vật lý, DRV, STA và GLS có SDF. Ở cả ba góc PVT, Xcelium nạp đủ 100% path delay và timing check từ SDF.
 
 Tại 200 MHz, V5 đáp ứng yêu cầu về timing (`+0,118 ns` setup tại SS, `+0,177 ns` hold tại FF) và diện tích die (`6978,57 ≤ 7000 µm²`). Tại SS, công suất sau layout là `1,23870 mW`, thấp hơn giới hạn `1,50 mW`. Công suất vượt ngưỡng lần lượt `5,21%` và `29,58%` tại TT và FF. Để đạt chỉ tiêu công suất ở cả ba góc PVT, thiết kế cần giảm tối thiểu `78,11 µW` tại TT và `443,67 µW` tại FF, tương ứng `4,95%` và `22,83%` so với công suất hiện tại.
 

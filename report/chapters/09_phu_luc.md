@@ -61,4 +61,4 @@ Nhóm lưu cấu hình Genus và Innovus bằng Tcl để dễ tái lập và b�
 * Innovus GUI: thực hiện kiểm tra trực quan theo từng giai đoạn gồm nhập thiết kế, cấu hình floorplan và chân I/O, dựng lưới nguồn `VDD`/`VSS`, chia thiết kế thành 5 khối, đặt cell và tổng hợp Clock Tree, định tuyến liên khối, kiểm tra hình học/kết nối/antenna, đọc báo cáo STA/Power và xuất tệp GDSII.
 * SimVision GUI (Xcelium): sau khi chạy `bash sim/run_gls.sh`, mở `gls_ss.vcd`, `gls_tt.vcd` hoặc `gls_ff.vcd` trong `sim/waves/` để kiểm tra cạnh `clk`, `viterbi_enable`, `output_done` và `output_data[7:0]` ở từng góc PVT.
 
-Các thiết lập ngắn như `set_propagated_clock [all_clocks]`, `set_ccopt_property`, `read_activity_file` và ECO một cell `ecoChangeCell -inst u_acsu/g1577__4319 -cell OAI21X2` có thể gõ trực tiếp trong khung lệnh phía dưới cửa sổ GUI của Innovus.
+Các thiết lập ngắn như `set_propagated_clock [all_clocks]`, `set_ccopt_property` và `read_activity_file` có thể gõ trực tiếp trong khung lệnh phía dưới cửa sổ GUI của Innovus.

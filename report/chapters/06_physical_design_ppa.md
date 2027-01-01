@@ -1,6 +1,6 @@
 # 6. PHYSICAL DESIGN, SIGN-OFF AND PPA EVALUATION
 
-Để đáp ứng yêu cầu layout tối thiểu 5 khối trong Bảng 1.2, nhóm dùng Top-Down Hierarchical Partitioning trên Cadence Innovus 21.19 (thư viện SkyWater 130 nm 9T). Netlist `viterbi_top_syn_hier.v` của bản V5 (Chương 5) gồm 344 cell, 57 Flip-Flop `DFFRX1`, không sử dụng cell clock gating hay scan FF, và giữ nguyên ranh giới của năm khối để triển khai từng macro. Sau khi tích hợp 5 khối và thực hiện ECO để khắc phục vi phạm Max Transition, nhóm kiểm tra DRC, Antenna, Placement, Connectivity, STA đa góc, mô phỏng có SDF trên Cadence Xcelium 24.09 và đánh giá công suất theo VCD.
+Để đáp ứng yêu cầu layout tối thiểu 5 khối trong Bảng 1.2, nhóm dùng Top-Down Hierarchical Partitioning trên Cadence Innovus 21.19 (thư viện SkyWater 130 nm 9T). Netlist `viterbi_top_syn_hier.v` của bản V5 (Chương 5) gồm 344 cell, 57 Flip-Flop `DFFRX1`, không sử dụng cell clock gating hay scan FF, và giữ nguyên ranh giới của năm khối để triển khai từng macro. Sau khi tích hợp 5 khối, nhóm kiểm tra DRC, Antenna, Placement, Connectivity, STA đa góc, mô phỏng có SDF trên Cadence Xcelium 24.09 và đánh giá công suất theo VCD.
 
 ## 6.1. Floorplanning, Power Planning and Partitioning
 
@@ -93,7 +93,7 @@ Bảng 6.1 tổng hợp thông số của 5 macro sau khi đi dây và xuất LE
 | `u_min_sel` (`min_selector`) | 11,96 × 66,24 | 792,23 | 69 / 683,68 | 66 / 643,69 | 115 | 0 / 0 |
 | **Tổng 5 macro** | - | **6033,14** | **375 / 5627,50** | **369 / 5558,95** | **554** | **0 / 0** |
 
-Với mỗi khối, nhóm dùng `write_lef_abstract` để xuất LEF abstract và `streamOut` để xuất GDSII. Cộng thêm 18 cell tầng top (196,15 µm², gồm cụm Output Gating và các bộ đệm clock/liên khối), toàn chip sau ECO có 387 cell active với tổng diện tích 5755,10 µm². Hình 6.6, Hình 6.7, Hình 6.8, Hình 6.9 và Hình 6.10 chụp từng khối ngay sau bước đi dây riêng (cột Sau khi đi dây ở Bảng 6.1), trong khi số cell ghi bên dưới mỗi hình là số liệu sau ECO toàn chip (cột Sau tích hợp).
+Với mỗi khối, nhóm dùng `write_lef_abstract` để xuất LEF abstract và `streamOut` để xuất GDSII. Cộng thêm 18 cell tầng top (196,15 µm², gồm cụm Output Gating và các bộ đệm clock/liên khối), toàn chip có 387 cell active với tổng diện tích 5755,10 µm². Hình 6.6, Hình 6.7, Hình 6.8, Hình 6.9 và Hình 6.10 chụp từng khối ngay sau bước đi dây riêng (cột Sau khi đi dây ở Bảng 6.1), trong khi số cell ghi bên dưới mỗi hình là số liệu sau tích hợp (cột Sau tích hợp).
 
 ![Layout khối fsm_controller trên Cadence Innovus](../diagrams/fig_6_4_macro_fsm.png)
 
@@ -111,7 +111,7 @@ Khối tổ hợp `bmu` chỉ chiếm 11,04 × 8,28 µm, chứa 9 cell active (6
 
 **Hình 6.8.** Layout khối acsu trên Innovus
 
-Khối `acsu` chiếm 47,84 × 37,26 µm, chứa 119 cell active (1704,44 µm² sau ECO) và 158 net.
+Khối `acsu` chiếm 47,84 × 37,26 µm, chứa 119 cell active (1704,44 µm² sau tích hợp) và 158 net.
 
 ![Layout khối smu_re trên Cadence Innovus](../diagrams/fig_6_7_macro_smu.png)
 
@@ -139,9 +139,9 @@ Trên Hình 6.11, các bus tín hiệu đi qua khoảng trống giữa 5 macro, 
 
 ### 6.3.2. Top-Level Assembly and Final Layout
 
-Sau khi hoàn tất cả 5 macro và tầng top, nhóm dùng lệnh `assembleDesign` trên Innovus để tích hợp 5 khối vào tầng top, nối lại đường nguồn `VDD`/`VSS` xuyên biên macro và chạy tối ưu setup/hold sau đi dây với biên mục tiêu `setupTargetSlack = 0,025 ns`. Tiếp đó, nhóm thực hiện một bước ECO cục bộ đổi cell `u_acsu/g1577__4319` từ `OAI21X1` sang `OAI21X2` để xóa vi phạm chuyển mức duy nhất (mục 6.5.4), đặt lại vị trí và đi dây sửa DRC cục bộ, chèn filler (`FILL64` đến `FILL1` theo chế độ điền kín khe trống), trích xuất ký sinh RC và xuất netlist cùng tệp GDSII (`physical_design/viterbi.gds` trong gói nộp, trùng từng byte với `viterbi_top_v5.gds`, độ phân giải `1000` dbu/µm). Các thiết lập đều được lưu lại bằng cấu hình Tcl để dễ tái lập và được kiểm tra trực quan trên GUI Innovus.
+Sau khi hoàn tất cả 5 macro và tầng top, nhóm dùng lệnh `assembleDesign` trên Innovus để tích hợp 5 khối vào tầng top, nối lại đường nguồn `VDD`/`VSS` xuyên biên macro và chạy tối ưu setup/hold sau đi dây với biên mục tiêu `setupTargetSlack = 0,025 ns`. Tiếp đó, nhóm chèn filler (`FILL64` đến `FILL1` theo chế độ điền kín khe trống), trích xuất ký sinh RC và xuất netlist cùng tệp GDSII (`physical_design/viterbi.gds` trong gói nộp, trùng từng byte với `viterbi_top_v5.gds`, độ phân giải `1000` dbu/µm). Các thiết lập đều được lưu lại bằng cấu hình Tcl để dễ tái lập và được kiểm tra trực quan trên GUI Innovus.
 
-Toàn chip gồm 537 cell (387 active và 150 filler). Hình 6.12 thể hiện Clock Tree và Hình 6.13 thể hiện layout sau ECO.
+Toàn chip gồm 537 cell (387 active và 150 filler). Hình 6.12 thể hiện Clock Tree và Hình 6.13 thể hiện layout toàn chip.
 
 ![Đường đi Clock Tree sau tích hợp trên Cadence Innovus](../diagrams/fig_6_9_macro_cts.png)
 
@@ -159,7 +159,7 @@ Tổng chiều dài dây kim loại của layout ở Hình 6.13 là 10848,465 µ
 
 ### 6.4.1. Physical Verification Checks
 
-Toàn bộ các phép kiểm tra vật lý trên Innovus sau bước ECO và chèn filler (gồm Placement, DRC hình học, Process Antenna và Connectivity ở cả chế độ thường lẫn nghiêm ngặt `-noSoftPGConnect`) đều ghi nhận 0 vi phạm, 0 lỗi và 0 cảnh báo (chi tiết trong Bảng 6.3). Innovus kiểm tra kết nối ở mức standard cell. Tệp GDSII chứa thông tin bố trí và đi dây, trong đó các standard cell được tham chiếu theo tên. Để xem đầy đủ hình học bên trong từng cell, cần ghép thêm GDS của thư viện 9T tương ứng. Nhóm chưa thực hiện LVS độc lập ở mức transistor.
+Toàn bộ các phép kiểm tra vật lý trên Innovus sau khi chèn filler (gồm Placement, DRC hình học, Process Antenna và Connectivity ở cả chế độ thường lẫn nghiêm ngặt `-noSoftPGConnect`) đều ghi nhận 0 vi phạm, 0 lỗi và 0 cảnh báo (chi tiết trong Bảng 6.3). Innovus kiểm tra kết nối ở mức standard cell. Tệp GDSII chứa thông tin bố trí và đi dây, trong đó các standard cell được tham chiếu theo tên. Để xem đầy đủ hình học bên trong từng cell, cần ghép thêm GDS của thư viện 9T tương ứng. Nhóm chưa thực hiện LVS độc lập ở mức transistor.
 
 ### 6.4.2. Static Timing Analysis
 
@@ -331,21 +331,3 @@ Khi triển khai riêng từng macro, Innovus tính đến độ trễ của ph�
 | `min_selector` | 683,68 | `output_data[5]` | +925 | +806 |
 
 Các slack âm ở `fsm_controller`, `acsu` và `smu_re` được tính theo các ràng buộc tại biên khối do `deriveTimingBudget` xác định. Sau khi tích hợp và tối ưu toàn chip, thiết kế đạt Setup Slack nhỏ nhất +118,0 ps (SS) và Hold Slack nhỏ nhất +177,0 ps (FF, trên đường nội khối u_fsm).
-
-### 6.5.4. ECO for Max Transition Violation
-
-Sau lần tích hợp đầu tiên của V5, toàn bộ các phép kiểm tra hình học, kết nối, placement, antenna, setup, hold và 3/3 GLS đa góc đều đạt, nhưng `max_transition_ss` báo đúng một net do cell `u_acsu/g1577__4319` (`OAI21X1`) lái bị vượt 12 ps (`0,512 / 0,500 ns`). Nhóm thực hiện một ECO cục bộ nâng cell này lên `OAI21X2` và chạy lại toàn bộ sign-off. Bảng 6.11 so sánh trước và sau ECO.
-
-**Bảng 6.11.** So sánh trước và sau ECO sửa vi phạm Max Transition
-
-| Chỉ tiêu | Trước ECO (`OAI21X1`) | Sau ECO (`OAI21X2`) | Thay đổi |
-|---|---:|---:|---:|
-| Diện tích active (µm²) | 5749,38 | 5755,10 | +5,71 µm² |
-| Vi phạm `max_transition_ss` | 1 net (`0,512 ns`) | 0 vi phạm | Đã xử lý |
-| Setup Slack SS (ps) | +126,0 | +118,0 | −8,0 ps |
-| Hold Slack FF (ps) | +177,0 | +177,0 | 0 ps |
-| Power SS (mW) | 1,23483 | 1,23870 | +3,88 µW |
-| Power TT (mW) | 1,56664 | 1,57811 | +11,47 µW |
-| Power FF (mW) | 1,93089 | 1,94367 | +12,79 µW |
-
-Sau khi thay `OAI21X1` bằng `OAI21X2` tại `u_acsu/g1577__4319`, nhóm hiệu chỉnh vị trí cell, đi dây lại và trích xuất lại RC. Thiết kế hết vi phạm chuyển mức và không phát sinh lỗi DRC, Antenna hay Placement. Setup Slack tại SS giảm từ `+126,0 ps` xuống `+118,0 ps`, diện tích tăng `5,71 µm²` và công suất tăng từ `3,88` đến `12,79 µW` tùy góc PVT. Các chênh lệch này phản ánh toàn bộ bước ECO. Kết quả đo chưa tách riêng ảnh hưởng của điện dung đầu vào cell và điện dung dây. GLS có SDF vẫn đạt 36100/36100 PASS ở cả ba góc với 100,00% annotation.

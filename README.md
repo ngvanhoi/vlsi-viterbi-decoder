@@ -1,6 +1,6 @@
 # Viterbi Decoder ($K = 3, R = 1/2$)
 
-[Báo cáo PDF](bc_btl_nhom_01.pdf) · [Bản Word](report/Bao_cao_BTL_VLSI_Viterbi_Decoder.docx) · [VPlan](Vplan_Viterbi_Decoder.xlsx) · [Gói nộp V5](btl_nhom_01.zip)
+[Báo cáo PDF](report/Bao_cao_BTL_VLSI_Viterbi_Decoder.pdf) · [Bản Word](report/Bao_cao_BTL_VLSI_Viterbi_Decoder.docx) · [VPlan](Vplan_Viterbi_Decoder.xlsx) · [Gói nộp V5](btl_nhom_01.zip)
 
 ## 1. Tổng quan
 
@@ -72,9 +72,9 @@ Ba bin biểu thức chưa phủ trong `min_selector` đều đòi hỏi đồng
 
 ## 6. Layout năm khối và PPA sau định tuyến
 
-![Layout toàn chip V5 sau khi lắp ghép năm khối và thực hiện ECO](report/diagrams/fig_6_10_macro_top_assembled.png)
+![Layout toàn chip V5 sau khi tích hợp năm khối](report/diagrams/fig_6_10_macro_top_assembled.png)
 
-Nhóm đặt cell và đi dây riêng cho từng khối, sau đó lắp ghép tại `viterbi_top`. Sau ECO, diện tích core là 6375,93 µm². Các cell active chiếm 5755,10 µm², tương ứng 82,47% diện tích die. Ngưỡng 75% trong `verified.csv` chỉ dùng để tham khảo. Đề bài giới hạn diện tích die ở 7000 µm².
+Nhóm đặt cell và đi dây riêng cho từng khối, sau đó tích hợp tại `viterbi_top`. Diện tích core là 6375,93 µm². Các cell active chiếm 5755,10 µm², tương ứng 82,47% diện tích die. Ngưỡng 75% trong `verified.csv` chỉ dùng để tham khảo. Đề bài giới hạn diện tích die ở 7000 µm².
 
 Bảng dưới dùng kết quả sau định tuyến ở 200 MHz (Bảng 6.4 và 7.1). Công suất được tính từ VCD của 256 khung không lỗi liên tiếp, dài 14,08 µs, với SDF tương ứng từng góc PVT. Innovus gán hoạt động chuyển mạch cho 477/477 net.
 
@@ -90,9 +90,7 @@ Bảng dưới dùng kết quả sau định tuyến ở 200 MHz (Bảng 6.4 và
 
 Tại TT, công suất tính từ VCD không SDF tăng từ 0,94830 mW trước placement lên 1,41937 mW sau layout. Khi dùng VCD từ mô phỏng có SDF, công suất tăng lên 1,57811 mW. Từ TT sang FF, điện áp tăng từ 1,80 lên 1,98 V và công suất chuyển mạch (Switching) tăng 20,68%, gần mức 21% dự báo theo $V_{DD}^2$. Tại FF, thanh ghi và cây clock chiếm 59,18% tổng công suất. Cả 57 FF vẫn nhận xung mỗi chu kỳ nên chỉ giảm chuyển mạch trên đường dữ liệu sẽ có hiệu quả hạn chế.
 
-Trong bước ECO cuối, nhóm thay `OAI21X1` bằng `OAI21X2` tại `u_acsu/g1577__4319` vì thời gian chuyển mức tại SS vượt giới hạn 12 ps. Sau ECO, mạch đạt yêu cầu về thời gian chuyển mức và setup slack tại SS giảm 8 ps, từ +126 xuống +118 ps.
-
-Innovus ghi nhận 0 vi phạm placement, DRC, antenna và connectivity. Tệp GDSII tham chiếu các standard cell theo tên. Để xem đầy đủ hình học bên trong từng cell, cần ghép thêm GDS của thư viện 9T tương ứng. Nhóm chưa thực hiện LVS độc lập ở mức transistor.
+Innovus ghi nhận 0 vi phạm max transition, placement, DRC, antenna và connectivity. Tệp GDSII tham chiếu các standard cell theo tên. Để xem đầy đủ hình học bên trong từng cell, cần ghép thêm GDS của thư viện 9T tương ứng. Nhóm chưa thực hiện LVS độc lập ở mức transistor.
 
 ## 7. Cấu trúc repository
 
@@ -147,6 +145,6 @@ Xem log tại `sim/logs/`, báo cáo độ phủ tại `coverage_html/index.html
 
 ## 9. Tài liệu và kết quả thực nghiệm
 
-Chương 4 của [báo cáo](bc_btl_nhom_01.pdf) trình bày kết quả kiểm chứng Baseline V1. Chương 5 mô tả quá trình tối ưu V1–V5, trong đó mục 5.4 kiểm chứng lại V5. Chương 6 trình bày layout và PPA của V5. [VPlan](Vplan_Viterbi_Decoder.xlsx) liên kết từng yêu cầu với phép thử và kết quả.
+Chương 4 của [báo cáo](report/Bao_cao_BTL_VLSI_Viterbi_Decoder.pdf) trình bày kết quả kiểm chứng Baseline V1. Chương 5 mô tả quá trình tối ưu V1–V5, trong đó mục 5.4 kiểm chứng lại V5. Chương 6 trình bày layout và PPA của V5. [VPlan](Vplan_Viterbi_Decoder.xlsx) liên kết từng yêu cầu với phép thử và kết quả.
 
 Tệp `synthesis/reports/steps/ppa9.csv` trong gói nộp chứa kết quả V1–V5 để đối chiếu với Bảng 5.10. Kết quả STA, GLS và công suất sau layout nằm trong `physical_design/reports/`, còn GDSII toàn chip nằm tại `physical_design/viterbi.gds`.

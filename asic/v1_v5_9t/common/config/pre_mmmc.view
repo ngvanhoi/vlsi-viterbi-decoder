@@ -1,0 +1,9 @@
+set lib9 [file normalize ../pdk/sky130_scl_9T_2025_10]
+create_rc_corner -name rc_typ -qx_tech_file $lib9/qrc/qrcTechFile_RCgen
+create_constraint_mode -name cm_func -sdc_files {./syn/pre_mmmc.sdc}
+foreach {c f} {ss sky130_ss_1.62_125_nldm.lib tt sky130_tt_1.8_25_nldm.lib ff sky130_ff_1.98_0_nldm.lib} {
+    create_library_set -name lib_$c -timing [list $lib9/lib/$f]
+    create_delay_corner -name dc_$c -library_set lib_$c -rc_corner rc_typ
+    create_analysis_view -name view_$c -constraint_mode cm_func -delay_corner dc_$c
+}
+set_analysis_view -setup {view_ss view_tt} -hold {view_ff}
